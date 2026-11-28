@@ -26,6 +26,7 @@ export const homeDigitalAssets = {
   heroCoverSakura: `${FIGMA}/hero-cover-sakura.png`,
   heroCoverBridgerton: `${FIGMA}/hero-cover-bridgerton.png`,
   heroCoverMajestic: `${FIGMA}/hero-cover-majestic.png`,
+  heroCoverBrezza: `${FIGMA}/hero-cover-brezza.png`,
   heroCoverCelestial: `${FIGMA}/hero-cover-celestial.png`,
 
   // Best-sellers — Figma Rectangle 53/54/55
@@ -64,6 +65,7 @@ export const homeDigitalAssets = {
   catalogTileSakura: `${FIGMA}/card-sakura.png`,
   screenCapri: `${FIGMA}/screen-capri.png`,
   screenSakura: `${FIGMA}/screen-sakura.png`,
+  screenBrezza: `${FIGMA}/screen-brezza.png`,
   screenCelestial: `${FIGMA}/screen-celestial.png`,
   // Phones seuls (home / other)
   cardSidi: `${FIGMA}/phone-sidi.png`,
@@ -118,6 +120,12 @@ export const homeDigitalAssets = {
   galleryDolce1: `${FIGMA}/gallery-dolce-1.jpg`,
   galleryDolce2: `${FIGMA}/gallery-dolce-2.jpg`,
   galleryDolce3: `${FIGMA}/gallery-dolce-3.jpg`,
+  galleryBrezza1: `${FIGMA}/gallery-brezza-1.jpg`,
+  galleryBrezza2: `${FIGMA}/gallery-brezza-2.jpg`,
+  galleryBrezza3: `${FIGMA}/gallery-brezza-3.jpg`,
+  galleryCelestial1: `${FIGMA}/gallery-celestial-1.jpg`,
+  galleryCelestial2: `${FIGMA}/gallery-celestial-2.jpg`,
+  galleryCelestial3: `${FIGMA}/gallery-celestial-3.jpg`,
   // legacy aliases (home / autres)
   heroSidi1: `${FIGMA}/hero-sidi-1.jpg`,
   heroSidi2: `${FIGMA}/hero-sidi-2.jpg`,

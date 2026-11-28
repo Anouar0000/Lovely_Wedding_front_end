@@ -303,14 +303,14 @@ function SidiBouSaidInvitePage({
     ...invite,
     template: invite?.template || templateConfig.id,
   };
-  /**
-   * Welcome vidéo :
-   * - masqué si « Ouverture Vidéo » = non dans le dashboard
-   * - masqué seulement dans l’aperçu latéral éditeur (editorPreview)
-   * - affiché sur lien public, /preview dashboard, et mockup produit
-   */
   const welcomeEnabled = invite.videoIntroEnabled !== false;
-  const skipWelcome = !welcomeEnabled || Boolean(editorPreview);
+  const skipWelcome =
+    !welcomeEnabled ||
+    Boolean(editorPreview) ||
+    Boolean(previewMode) ||
+    (typeof window !== "undefined" &&
+      (new URLSearchParams(window.location.search).get("skipIntro") === "1" ||
+        new URLSearchParams(window.location.search).get("preview") === "1"));
   const [entered, setEntered] = useState(skipWelcome);
   const [doorFrame, setDoorFrame] = useState(0);
   const doorTimerRef = useRef(null);
@@ -368,9 +368,15 @@ function SidiBouSaidInvitePage({
   };
 
   useEffect(() => {
-    const skip = invite.videoIntroEnabled === false || Boolean(editorPreview);
+    const skip =
+      invite.videoIntroEnabled === false ||
+      Boolean(editorPreview) ||
+      Boolean(previewMode) ||
+      (typeof window !== "undefined" &&
+        (new URLSearchParams(window.location.search).get("skipIntro") === "1" ||
+          new URLSearchParams(window.location.search).get("preview") === "1"));
     setEntered(skip);
-  }, [invite.videoIntroEnabled, editorPreview]);
+  }, [invite.videoIntroEnabled, editorPreview, previewMode]);
 
   const lastEvent = useMemo(() => {
     return invite.timeline && invite.timeline.length > 0

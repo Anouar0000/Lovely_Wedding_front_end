@@ -23,6 +23,7 @@ import {
   FiLayers,
   FiImage,
   FiMusic,
+  FiVideo,
 } from "react-icons/fi";
 import {
   createDigitalInviteDraft,
@@ -1052,7 +1053,7 @@ function DigitalInviteEditorPage() {
           ) : null}
 
           {templateMediaFields.length > 0 ? (
-            <EditorSection icon={FiImage} title="Images & son">
+            <EditorSection icon={FiImage} title="Médias (Photos, Vidéo, Son)">
               <p className="mb-3 text-xs text-gray-600">
                 Colle une URL ou uploade un fichier. Champ vide = média d&apos;origine du template.
               </p>
@@ -1068,6 +1069,7 @@ function DigitalInviteEditorPage() {
                       ? invite.media[field.key] ?? ""
                       : "";
                   const isAudio = field.kind === "audio";
+                  const isVideo = field.kind === "video";
                   const busy = uploadingKey === field.key;
                   const isLocalPreview = typeof value === "string" && value.startsWith("blob:");
                   return (
@@ -1079,6 +1081,8 @@ function DigitalInviteEditorPage() {
                         <div className="flex items-center gap-2">
                           {isAudio ? (
                             <FiMusic className="shrink-0 text-gray-400" aria-hidden />
+                          ) : isVideo ? (
+                            <FiVideo className="shrink-0 text-purple-600" aria-hidden />
                           ) : (
                             <FiImage className="shrink-0 text-gray-400" aria-hidden />
                           )}
@@ -1089,7 +1093,9 @@ function DigitalInviteEditorPage() {
                                 ? "Colle une URL https://… pour remplacer le fichier"
                                 : isAudio
                                   ? "https://…/musique.mp3"
-                                  : "https://…/photo.jpg"
+                                  : isVideo
+                                    ? "https://…/video.mp4"
+                                    : "https://…/photo.jpg"
                             }
                             onChange={(event) => {
                               const next = event.target.value;
@@ -1106,7 +1112,7 @@ function DigitalInviteEditorPage() {
                         {busy ? "Upload…" : "Fichier"}
                         <input
                           type="file"
-                          accept={isAudio ? "audio/*" : "image/*"}
+                          accept={isAudio ? "audio/*" : isVideo ? "video/*,video/mp4" : "image/*"}
                           className="hidden"
                           disabled={busy}
                           onChange={(event) => {

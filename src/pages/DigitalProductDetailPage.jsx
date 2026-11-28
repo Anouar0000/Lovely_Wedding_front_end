@@ -8,7 +8,7 @@ import React, {
   useState,
 } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { FiStar } from "react-icons/fi";
+import { FiPlay, FiVolume2, FiVolumeX, FiStar, FiExternalLink } from "react-icons/fi";
 import DigitalHomeHeader from "../components/home/DigitalHomeHeader";
 import DigitalHomeFooter from "../components/home/DigitalHomeFooter";
 import {
@@ -16,6 +16,7 @@ import {
   DigitalCatalogCard,
 } from "../components/digital/DigitalCatalogCard";
 import { homeDigitalAssets as a } from "../components/home/homeDigitalAssets";
+import { INVITATION_VIDEOS } from "../assets/videos/inviteVideos";
 import { useFavorites } from "../context/FavoritesContext";
 import WriteReviewModal from "../components/catalog/WriteReviewModal";
 import { isFirebaseConfigured } from "../lib/firebase";
@@ -132,6 +133,7 @@ export const DIGITAL_PRODUCTS = {
   "sidi-bousaid": {
     name: "Sidi Bou Said",
     slug: "sidi-bousaid",
+    video: INVITATION_VIDEOS["sidi-bousaid"],
     cover: a.heroCoverSidi,
     invi: a.cardSidi,
     heroGallery: [a.gallerySidi1, a.gallerySidi2, a.gallerySidi3],
@@ -142,6 +144,7 @@ export const DIGITAL_PRODUCTS = {
   "sakura-koi": {
     name: "Sakura Koi",
     slug: "sakura-koi",
+    video: INVITATION_VIDEOS["sakura-koi"],
     cover: a.heroCoverSakura,
     invi: a.cardSakura,
     heroGallery: [a.gallerySakura1, a.gallerySakura2, a.gallerySakura3],
@@ -149,9 +152,32 @@ export const DIGITAL_PRODUCTS = {
     desc: "Classic stationery-inspired design.",
     category: "Romantique",
   },
+  celestial: {
+    name: "Celestial",
+    slug: "celestial",
+    video: INVITATION_VIDEOS["celestial"],
+    cover: a.heroCoverCelestial,
+    invi: a.screenCelestial,
+    heroGallery: [a.galleryCelestial1, a.galleryCelestial2, a.galleryCelestial3],
+    demoTo: "/digital-invitation/celestial",
+    desc: "Une invitation digitale cosmique et mystique inspirée de la lune, du soleil et des constellations.",
+    category: "Moderne",
+  },
+  "brezza-marina": {
+    name: "Brezza Marina",
+    slug: "brezza-marina",
+    video: INVITATION_VIDEOS["brezza-marina"],
+    cover: a.heroCoverBrezza,
+    invi: a.screenBrezza,
+    heroGallery: [a.galleryBrezza1, a.galleryBrezza2, a.galleryBrezza3],
+    demoTo: "/digital-invitation/brezza-marina",
+    desc: "Une invitation digitale côtière et élégante aux teintes marines.",
+    category: "Romantique",
+  },
   "club-capri": {
     name: "Club Capri",
     slug: "club-capri",
+    video: INVITATION_VIDEOS["club-capri"],
     cover: a.heroCoverCapri,
     invi: a.cardCapri,
     heroGallery: [a.galleryCapri1, a.galleryCapri2, a.galleryCapri3],
@@ -162,6 +188,7 @@ export const DIGITAL_PRODUCTS = {
   "dolce-vita": {
     name: "Dolce Vita",
     slug: "dolce-vita",
+    video: INVITATION_VIDEOS["dolce-vita"],
     cover: a.heroCoverDolce,
     invi: a.cardDolce,
     heroGallery: [a.galleryDolce1, a.galleryDolce2, a.galleryDolce3],
@@ -172,6 +199,7 @@ export const DIGITAL_PRODUCTS = {
   bridgerton: {
     name: "Bridgerton",
     slug: "bridgerton",
+    video: INVITATION_VIDEOS["bridgerton"],
     cover: a.heroCoverBridgerton,
     invi: a.themeBridgeton,
     heroGallery: [a.galleryBridgerton1, a.galleryBridgerton2, a.galleryBridgerton3],
@@ -182,6 +210,7 @@ export const DIGITAL_PRODUCTS = {
   "majestic-white": {
     name: "Majestic White",
     slug: "majestic-white",
+    video: INVITATION_VIDEOS["majestic-white"],
     cover: a.heroCoverMajestic,
     invi: a.themeMajesticWhite,
     heroGallery: [a.galleryMajestic1, a.galleryMajestic2, a.galleryMajestic3],
@@ -218,6 +247,14 @@ function DigitalProductDetailPage() {
   const heroRef = useRef(null);
   const slideLockRef = useRef(0);
   const dragRef = useRef({ active: false, startX: 0, moved: false });
+
+  const [isPlayingVideo, setIsPlayingVideo] = useState(false);
+  const [isVideoFading, setIsVideoFading] = useState(false);
+  const [showLiveInvite, setShowLiveInvite] = useState(false);
+  const [isVideoMuted, setIsVideoMuted] = useState(true);
+  const videoRef = useRef(null);
+
+  const productVideo = product.video || INVITATION_VIDEOS[product.slug];
 
   useEffect(() => {
     let active = true;
@@ -306,57 +343,59 @@ function DigitalProductDetailPage() {
 
   useEffect(() => {
     setHeroSlide(0);
-    setDemoOpen(false);
+    setIsPlayingVideo(false);
+    setIsVideoFading(false);
+    setShowLiveInvite(false);
   }, [product.slug]);
 
-  useEffect(() => {
-    setDemoOpen(false);
-  }, [heroSlide]);
-
-  /** Molette + trackpad : changer de slide (sauf quand la démo scrolle dans le mockup) */
-  useEffect(() => {
-    const el = heroRef.current;
-    if (!el) return undefined;
-
-    const onWheel = (e) => {
-      if (demoOpen) {
-        const demoScroller = el.querySelector("[data-demo-scroller]");
-        if (demoScroller && demoScroller.contains(e.target)) return;
-      }
-      const dominant =
-        Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
-      if (Math.abs(dominant) < 8) return;
-      e.preventDefault();
-      goSlide(dominant > 0 ? 1 : -1);
-    };
-
-    el.addEventListener("wheel", onWheel, { passive: false });
-    return () => el.removeEventListener("wheel", onWheel);
-  }, [demoOpen, goSlide]);
-
-  const onHeroPointerDown = (e) => {
-    if (e.button !== 0) return;
-    if (demoOpen && e.target.closest("[data-demo-scroller]")) return;
-    dragRef.current = { active: true, startX: e.clientX, moved: false };
-  };
-
-  const onHeroPointerMove = (e) => {
-    if (!dragRef.current.active) return;
-    if (Math.abs(e.clientX - dragRef.current.startX) > 12) {
-      dragRef.current.moved = true;
+  const handleSelectSlide = (i) => {
+    setHeroSlide(i);
+    if (i !== 0) {
+      setIsPlayingVideo(false);
+      setIsVideoFading(false);
+      setShowLiveInvite(false);
     }
   };
 
-  const onHeroPointerUp = (e) => {
-    if (!dragRef.current.active) return;
-    const { startX, moved } = dragRef.current;
-    dragRef.current.active = false;
-    if (!moved) return;
-    const dx = e.clientX - startX;
-    if (Math.abs(dx) < 40) return;
-    goSlide(dx < 0 ? 1 : -1);
+  const handleVideoEnded = () => {
+    if (isVideoFading) return;
+    setIsVideoFading(true);
+    setTimeout(() => {
+      setIsPlayingVideo(false);
+      setIsVideoFading(false);
+      setShowLiveInvite(true);
+      if (videoRef.current) {
+        videoRef.current.pause();
+      }
+    }, 1000);
   };
 
+  const handleReplayVideo = (e) => {
+    if (e) e.stopPropagation();
+    setShowLiveInvite(false);
+    setIsVideoFading(false);
+    setIsPlayingVideo(true);
+    if (videoRef.current) {
+      videoRef.current.currentTime = 0;
+      videoRef.current.play().catch(() => {});
+    }
+  };
+
+  const handleToggleVideo = () => {
+    if (activeSlide.play) {
+      if (isPlayingVideo) {
+        handleVideoEnded();
+      } else {
+        setIsPlayingVideo(true);
+      }
+    }
+  };
+
+  useEffect(() => {
+    if (isPlayingVideo && videoRef.current) {
+      videoRef.current.play().catch(() => {});
+    }
+  }, [isPlayingVideo]);
   const handleOrder = () => {
     navigate(`/invitations-digital/${product.slug}/extras`, {
       state: { pack: selectedPack.id, fromOverview: true },
@@ -381,137 +420,172 @@ function DigitalProductDetailPage() {
       </nav>
 
       <div className="mx-auto w-full max-w-[428px] px-4 pb-0 pt-5 md:max-w-3xl lg:grid lg:max-w-6xl lg:grid-cols-2 lg:gap-12 lg:px-8 lg:pt-10">
-        {/* Hero 396×538 — fleurs coins (haut-gauche / bas-droite), bg déjà dans la vidéo */}
-        <div
-          ref={heroRef}
-          className="relative mx-auto h-[538px] w-[396px] max-w-full cursor-grab overflow-hidden rounded-[24px] bg-[#F7F6F1] active:cursor-grabbing lg:mx-0"
-          onPointerDown={onHeroPointerDown}
-          onPointerMove={onHeroPointerMove}
-          onPointerUp={onHeroPointerUp}
-          onPointerCancel={onHeroPointerUp}
-          onPointerLeave={onHeroPointerUp}
-        >
-          {decorReady ? (
-            <>
-              <video
-                className="pointer-events-none absolute z-[1] object-cover"
-                style={{
-                  width: 76,
-                  height: 88,
-                  left: -8,
-                  top: -12,
-                  transform: "rotate(-180deg)",
-                  backgroundColor: "#F7F6F1",
-                }}
-                autoPlay
-                loop
-                muted
-                playsInline
-                preload="metadata"
-                aria-hidden
-              >
-                <source src={a.flowerAppear} type="video/mp4" />
-              </video>
-              <video
-                className="pointer-events-none absolute z-[1] object-cover"
-                style={{
-                  width: 76,
-                  height: 88,
-                  right: -8,
-                  bottom: -12,
-                  backgroundColor: "#F7F6F1",
-                }}
-                autoPlay
-                loop
-                muted
-                playsInline
-                preload="metadata"
-                aria-hidden
-              >
-                <source src={a.flowerAppear} type="video/mp4" />
-              </video>
-            </>
-          ) : null}
+        {/* Hero 396×538 — fond Group 555 + téléphone + points (tous produits) */}
+        <div>
+          <div className="relative mx-auto h-[538px] w-[396px] max-w-full overflow-hidden rounded-[24px] bg-[#F7F6F1] lg:mx-0">
+            <img
+              src={`${a.heroFloralBg}?v=g555`}
+              alt=""
+              aria-hidden
+              className="pointer-events-none absolute inset-0 z-0 h-full w-full object-cover"
+              draggable={false}
+            />
 
-          {activeSlide.play && !demoOpen ? (
-            <p className="absolute left-1/2 top-[34px] z-10 w-[273px] -translate-x-1/2 text-center font-glacial text-[14px] leading-[18px] text-[#78716c]">
-              Lancer la vidéo interactive
-            </p>
-          ) : null}
-
-          <div
-            className="absolute left-1/2 top-[72px] z-10 flex h-[370px] w-[166px] -translate-x-1/2 items-center justify-center"
-            style={{ width: MOCK_W, height: MOCK_H }}
-          >
-            <div className="relative h-full w-full overflow-hidden rounded-[28px] border-[2.5px] border-[#131313] bg-[#131313] shadow-[0_18px_40px_-16px_rgba(75,66,66,0.45)]">
-              {demoOpen && DemoComponent ? (
-                <MockupScaledDemo>
-                  <Suspense
-                    fallback={
-                      <div
-                        className="flex items-center justify-center bg-black text-[12px] text-white/70"
-                        style={{ width: 430, height: Math.ceil((430 * 370) / 166) }}
-                      >
-                        Chargement…
-                      </div>
-                    }
+            {activeSlide.play ? (
+              <div className="absolute left-1/2 top-[30px] z-10 -translate-x-1/2 flex items-center gap-2">
+                <p className="text-center font-glacial text-[13px] leading-[18px] text-[#78716c] whitespace-nowrap">
+                  {isPlayingVideo && !isVideoFading
+                    ? "Animation en cours • Touchez pour passer"
+                    : isVideoFading || showLiveInvite
+                    ? "Page principale de l'invitation"
+                    : "Lancer la vidéo interactive"}
+                </p>
+                {showLiveInvite ? (
+                  <button
+                    type="button"
+                    onClick={handleReplayVideo}
+                    className="rounded-full bg-black/5 px-2.5 py-0.5 text-[11px] font-semibold text-[#4B4242] hover:bg-black/10 transition-colors"
                   >
-                    <DemoComponent
-                      invite={demoInvite}
-                      previewMode
-                      demoInMockup
+                    Rejouer vidéo
+                  </button>
+                ) : null}
+              </div>
+            ) : null}
+
+            <div
+              onClick={!isPlayingVideo && !showLiveInvite ? handleToggleVideo : undefined}
+              className={`absolute left-1/2 top-[72px] z-10 flex h-[370px] w-[166px] -translate-x-1/2 items-center justify-center select-none ${
+                activeSlide.play && !showLiveInvite ? "cursor-pointer" : ""
+              }`}
+              role="region"
+              aria-label={product.name}
+            >
+              <div className="relative h-full w-full overflow-hidden rounded-[28px] border-[2.5px] border-[#131313] bg-[#131313] shadow-[0_18px_40px_-16px_rgba(75,66,66,0.45)]">
+                {/* 1. Underlying Live Interactive Invitation (Mounted continuously so it's always ready behind the video) */}
+                {activeSlide.play && (
+                  <div
+                    className={`absolute inset-0 h-full w-full overflow-hidden bg-white ${
+                      showLiveInvite ? "z-10 pointer-events-auto" : "z-0 pointer-events-none"
+                    }`}
+                  >
+                    <iframe
+                      src={`${product.demoTo}?skipIntro=1`}
+                      title={`${product.name} démo`}
+                      className="h-full w-full border-0"
+                      style={{
+                        width: "430px",
+                        height: "958px",
+                        transform: `scale(${166 / 430})`,
+                        transformOrigin: "top left",
+                      }}
                     />
-                  </Suspense>
-                </MockupScaledDemo>
-              ) : (
-                <>
-                  <img
-                    src={`${activeSlide.src}?v=g4`}
-                    alt={product.name}
-                    className="h-full w-full object-cover object-top"
-                    draggable={false}
-                  />
-                  {activeSlide.play ? (
+                  </div>
+                )}
+
+                {/* 2. Video Player Layer (Cross-fades to transparent over 1000ms, cleanly revealing the ready page behind it) */}
+                {activeSlide.play && productVideo && (isPlayingVideo || isVideoFading) && (
+                  <div
+                    onClick={isPlayingVideo && !isVideoFading ? handleVideoEnded : undefined}
+                    style={{ transitionDuration: "1000ms" }}
+                    className={`absolute inset-0 z-10 h-full w-full bg-transparent cursor-pointer transition-opacity ease-in-out ${
+                      isVideoFading ? "opacity-0 pointer-events-none" : "opacity-100 pointer-events-auto"
+                    }`}
+                  >
+                    <video
+                      ref={videoRef}
+                      src={productVideo}
+                      poster={`${activeSlide.src}?v=g4`}
+                      autoPlay
+                      playsInline
+                      muted={isVideoMuted}
+                      onEnded={handleVideoEnded}
+                      className="h-full w-full object-cover object-top"
+                    />
+                    {/* Contrôle du son */}
                     <button
                       type="button"
-                      onClick={() => setDemoOpen(true)}
-                      className="absolute inset-0 flex items-center justify-center bg-black/10"
-                      aria-label="Lancer la démo dans le mockup"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setIsVideoMuted((prev) => !prev);
+                      }}
+                      className={`absolute right-2.5 top-6 z-30 flex size-7 items-center justify-center rounded-full bg-black/60 text-white backdrop-blur hover:bg-black/80 transition-opacity duration-300 ${
+                        isVideoFading ? "opacity-0 pointer-events-none" : "opacity-100"
+                      }`}
+                      aria-label={isVideoMuted ? "Activer le son" : "Couper le son"}
                     >
-                      <img
-                        src={a.vectorPlay}
-                        alt=""
-                        className="object-contain drop-shadow-md"
-                        style={{ width: 22, height: 25 }}
-                        draggable={false}
-                        aria-hidden
-                      />
+                      {isVideoMuted ? <FiVolumeX size={13} /> : <FiVolume2 size={13} />}
                     </button>
-                  ) : null}
-                </>
-              )}
-              <span
-                className="pointer-events-none absolute left-1/2 top-[8px] z-10 h-[8px] w-[40px] -translate-x-1/2 rounded-full bg-[#131313]"
-                aria-hidden
-              />
+                    {/* Bouton pour passer et voir la page principale */}
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleVideoEnded();
+                      }}
+                      className={`absolute bottom-4 left-1/2 -translate-x-1/2 z-30 flex items-center gap-1 rounded-full bg-black/75 px-3 py-1 text-[11px] font-medium text-white backdrop-blur hover:bg-black/95 transition-opacity duration-300 shadow-sm whitespace-nowrap ${
+                        isVideoFading ? "opacity-0 pointer-events-none" : "opacity-100"
+                      }`}
+                    >
+                      <span>Voir la page ›</span>
+                    </button>
+                  </div>
+                )}
+
+                {/* 3. Static Cover Image Layer (Visible initially before video or live page starts) */}
+                {!isPlayingVideo && !isVideoFading && !showLiveInvite && (
+                  <div className="absolute inset-0 z-10 h-full w-full">
+                    <img
+                      src={`${activeSlide.src}?v=g4`}
+                      alt={product.name}
+                      className="h-full w-full object-cover object-top"
+                      draggable={false}
+                    />
+                    {activeSlide.play ? (
+                      <span className="absolute inset-0 flex items-center justify-center bg-black/10">
+                        <span className="flex size-14 items-center justify-center rounded-full bg-white text-[#4B4242] shadow-md ring-1 ring-black/10 transition-transform hover:scale-105">
+                          <FiPlay className="ml-0.5 size-6 fill-current" aria-hidden />
+                        </span>
+                      </span>
+                    ) : null}
+                  </div>
+                )}
+
+                {/* Speaker pill notch */}
+                <span
+                  className="pointer-events-none absolute left-1/2 top-[8px] z-30 h-[8px] w-[40px] -translate-x-1/2 rounded-full bg-[#131313]"
+                  aria-hidden
+                />
+              </div>
+            </div>
+
+            <div className="absolute bottom-5 left-1/2 z-20 flex -translate-x-1/2 items-center gap-1.5">
+              {heroSlides.map((_, i) => (
+                <button
+                  key={i}
+                  type="button"
+                  aria-label={`Slide ${i + 1}`}
+                  aria-current={heroSlide === i ? "true" : undefined}
+                  onClick={() => handleSelectSlide(i)}
+                  className={
+                    heroSlide === i
+                      ? "h-[6px] w-[20px] rounded-full bg-[#332B29]"
+                      : "size-[6px] rounded-full bg-[#C4A69C]/70"
+                  }
+                />
+              ))}
             </div>
           </div>
 
-          <div className="absolute bottom-5 left-1/2 z-20 flex -translate-x-1/2 items-center gap-1.5">
-            {heroSlides.map((_, i) => (
-              <button
-                key={i}
-                type="button"
-                aria-label={`Slide ${i + 1}`}
-                aria-current={heroSlide === i ? "true" : undefined}
-                onClick={() => setHeroSlide(i)}
-                className={
-                  heroSlide === i
-                    ? "h-[6px] w-[20px] rounded-full bg-[#332B29]"
-                    : "size-[6px] rounded-full bg-[#C4A69C]/70"
-                }
-              />
-            ))}
+          {/* Lien direct démo interactive plein écran */}
+          <div className="mx-auto mt-3 flex w-[396px] max-w-full justify-center lg:mx-0">
+            <button
+              type="button"
+              onClick={handlePlayDemo}
+              className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[#4B4242] hover:text-black underline underline-offset-4 transition-colors"
+            >
+              <FiExternalLink size={13} />
+              <span>Tester la démo interactive plein écran</span>
+            </button>
           </div>
         </div>
 

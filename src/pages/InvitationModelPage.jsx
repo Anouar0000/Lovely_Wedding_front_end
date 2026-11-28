@@ -79,16 +79,19 @@ function InvitationModelPage() {
   const { modelName: routeName } = useParams();
     const resolvedName = location.state?.model?.name || decodeURIComponent(routeName || "");
   const catalogHit = CATALOG_BY_NAME[resolvedName];
-  const model =
-    location.state?.model ||
-    (resolvedName
-      ? {
-          name: resolvedName,
-          price: Number(catalogHit?.unitPrice) || UNIT_PRICE,
-          image: catalogHit?.img || `${FIGMA}/catalog-6.png`,
-          templateId: resolvedName,
-        }
-      : null);
+  const model = useMemo(
+    () =>
+      location.state?.model ||
+      (resolvedName
+        ? {
+            name: resolvedName,
+            price: Number(catalogHit?.unitPrice) || UNIT_PRICE,
+            image: catalogHit?.img || `${FIGMA}/catalog-6.png`,
+            templateId: resolvedName,
+          }
+        : null),
+    [location.state?.model, resolvedName, catalogHit]
+  );
   const selectedCategory =
     location.state?.selectedCategory || catalogHit?.category || "Rustique";
   const catalogProductId =
