@@ -58,6 +58,26 @@ export const TEMPLATE_SECTIONS = {
     { id: "rsvp", label: "RSVP", required: false },
     { id: "footer", label: "Footer", required: true },
   ],
+  "brezza-marina": [
+    { id: "hero", label: "Hero", required: true },
+    { id: "countdown", label: "Countdown", required: false },
+    { id: "location", label: "Lieu", required: false },
+    { id: "our-story", label: "Our story", required: false },
+    { id: "timeline", label: "Timeline", required: false },
+    { id: "dress-code", label: "Dress code", required: false },
+    { id: "rsvp", label: "RSVP", required: false },
+    { id: "footer", label: "Footer", required: true },
+  ],
+  celestial: [
+    { id: "hero", label: "Hero", required: true },
+    { id: "our-story", label: "Our story", required: false },
+    { id: "reveal", label: "Reveal", required: false },
+    { id: "venue", label: "Lieu", required: false },
+    { id: "programme", label: "Programme", required: false },
+    { id: "principles", label: "Principles", required: false },
+    { id: "rsvp", label: "RSVP", required: false },
+    { id: "footer", label: "Footer", required: true },
+  ],
 };
 
 export function getTemplateSections(templateId) {

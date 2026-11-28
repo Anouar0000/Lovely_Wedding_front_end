@@ -4,12 +4,16 @@ import SakuraKoiInvitePage from "../pages/SakuraKoiInvitePage";
 import SidiBouSaidInvitePage from "../pages/SidiBouSaidInvitePage";
 import BridgertonInvitePage from "../pages/BridgertonInvitePage";
 import MajesticWhiteInvitePage from "../pages/MajesticWhiteInvitePage";
+import BrezzaMarinaInvitePage from "../pages/BrezzaMarinaInvitePage";
+import CelestialInvitePage from "../pages/CelestialInvitePage";
 import clubCapriTemplate from "../data/digital/templates/club-capri.json";
 import dolceVitaTemplate from "../data/digital/templates/dolce-vita.json";
 import sakuraKoiTemplate from "../data/digital/templates/sakura-koi.json";
 import sidiBouSaidTemplate from "../data/digital/templates/sidi-bousaid.json";
 import bridgertonTemplate from "../data/digital/templates/bridgerton.json";
 import majesticWhiteTemplate from "../data/digital/templates/majestic-white.json";
+import brezzaMarinaTemplate from "../data/digital/templates/brezza-marina.json";
+import celestialTemplate from "../data/digital/templates/celestial.json";
 import {
   TEMPLATE_SECTIONS,
   getDefaultActiveSections,
@@ -26,6 +30,8 @@ export const DIGITAL_TEMPLATE_IDS = {
   SAKURA_KOI: sakuraKoiTemplate.id,
   BRIDGERTON: bridgertonTemplate.id,
   MAJESTIC_WHITE: majesticWhiteTemplate.id,
+  BREZZA_MARINA: brezzaMarinaTemplate.id,
+  CELESTIAL: celestialTemplate.id,
 };
 
 export {
@@ -101,6 +107,30 @@ export const digitalInviteTemplates = [
     ),
     sections: TEMPLATE_SECTIONS[sidiBouSaidTemplate.id],
     fixedTimelineSteps: sidiBouSaidTemplate.fixedTimelineSteps,
+  },
+  {
+    id: brezzaMarinaTemplate.id,
+    label: brezzaMarinaTemplate.label,
+    description: brezzaMarinaTemplate.description,
+    Component: BrezzaMarinaInvitePage,
+    defaults: withActiveSections(
+      brezzaMarinaTemplate.sample || brezzaMarinaTemplate.defaults,
+      brezzaMarinaTemplate.id
+    ),
+    sections: TEMPLATE_SECTIONS[brezzaMarinaTemplate.id],
+    fixedTimelineSteps: brezzaMarinaTemplate.fixedTimelineSteps || [],
+  },
+  {
+    id: celestialTemplate.id,
+    label: celestialTemplate.label,
+    description: celestialTemplate.description,
+    Component: CelestialInvitePage,
+    defaults: withActiveSections(
+      celestialTemplate.sample || celestialTemplate.defaults,
+      celestialTemplate.id
+    ),
+    sections: TEMPLATE_SECTIONS[celestialTemplate.id],
+    fixedTimelineSteps: celestialTemplate.fixedTimelineSteps || [],
   },
 ];
 

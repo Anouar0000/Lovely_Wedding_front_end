@@ -58,6 +58,24 @@ export const TEMPLATE_TEXT_FIELDS = {
     { key: "messageSubtitle", label: "Sous-titre message", multiline: true },
     { key: "rsvpTitle", label: "Titre RSVP" },
   ],
+  "brezza-marina": [
+    { key: "heroQuote", label: "Citation hero", multiline: true },
+    { key: "ourStoryTitle", label: "Titre our story" },
+    { key: "ourStoryText", label: "Texte our story", multiline: true },
+    { key: "dressCodeText", label: "Dress code", multiline: true },
+    { key: "rsvpDeadline", label: "Deadline RSVP" },
+  ],
+  celestial: [
+    { key: "storyTitle", label: "Titre our story" },
+    { key: "storySubtitle", label: "Sous-titre story", multiline: true },
+    { key: "revealTitle", label: "Titre reveal" },
+    { key: "revealSubtitle", label: "Sous-titre reveal", multiline: true },
+    { key: "venueTitle", label: "Titre lieu" },
+    { key: "principlesTitle", label: "Titre principes" },
+    { key: "principlesP1", label: "Paragraphe principes 1", multiline: true },
+    { key: "principlesP2", label: "Paragraphe principes 2", multiline: true },
+    { key: "footerQuote", label: "Citation footer" },
+  ],
 };
 
 const DEFAULTS_FROM_FIXED = {
@@ -115,6 +133,24 @@ const DEFAULTS_FROM_FIXED = {
     messageTitle: "Leave a message",
     messageSubtitle: "Leave A Heartfelt Message To The Brides",
     rsvpTitle: "RSVP",
+  },
+  "brezza-marina": {
+    heroQuote: "L'amour n'est qu'un mot, jusqu'à ce que quelqu'un vienne lui donner un sens.",
+    ourStoryTitle: "Hi, it’s\nUs !",
+    ourStoryText: "Placeat accusamus\n in rem a id et ad. \nAdipisci quia et eos",
+    dressCodeText: "Nous prions nos invités d'éviter de porter du blanc et du noir",
+    rsvpDeadline: "the fifteenth of June, 2026",
+  },
+  celestial: {
+    storyTitle: "OUR STORY",
+    storySubtitle: "To celebrate their wedding ceremony",
+    revealTitle: "REVEAL",
+    revealSubtitle: "Join the moon  to the sun..",
+    venueTitle: "VENUE",
+    principlesTitle: "PRINCIPLES",
+    principlesP1: "Voluptatum non fugiat qui ab non. At ut quasi dolorum numquam voluptas rerum qui. Non rem sunt fugiat numquam molestiae vero dolores dolores.",
+    principlesP2: "Voluptatum non fugiat qui ab non. At ut quasi dolorum numquam voluptas rerum qui.",
+    footerQuote: "Untill infinity",
   },
 };
 

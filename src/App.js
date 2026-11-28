@@ -11,6 +11,8 @@ import ClubCapriInvitePage from './pages/ClubCapriInvitePage';
 import SakuraKoiInvitePage from './pages/SakuraKoiInvitePage';
 import BridgertonInvitePage from './pages/BridgertonInvitePage';
 import MajesticWhiteInvitePage from './pages/MajesticWhiteInvitePage';
+import BrezzaMarinaInvitePage from './pages/BrezzaMarinaInvitePage';
+import CelestialInvitePage from './pages/CelestialInvitePage';
 import SharedDigitalInvitePage from './pages/SharedDigitalInvitePage';
 import { AuthProvider } from './components/auth/AuthProvider';
 import { CartProvider } from './context/CartContext';
@@ -68,6 +70,8 @@ function App() {
             <Route path="/digital-invitation/sakura-koi" element={<SakuraKoiInvitePage />} />
             <Route path="/digital-invitation/bridgerton" element={<BridgertonInvitePage />} />
             <Route path="/digital-invitation/majestic-white" element={<MajesticWhiteInvitePage />} />
+            <Route path="/digital-invitation/brezza-marina" element={<BrezzaMarinaInvitePage />} />
+            <Route path="/digital-invitation/celestial" element={<CelestialInvitePage />} />
             <Route path="/login" element={<LoginPage />} />
             <Route path="/signup" element={<SignUpPage />} />
             <Route path="/cart" element={<CartPage />} />

@@ -123,7 +123,12 @@ function ClubCapriInvitePage({ invite = defaultInvite, previewMode = false }) {
   const [rsvpStatus, setRsvpStatus] = useState("");
   const [rsvpError, setRsvpError] = useState("");
   const [submitting, setSubmitting] = useState(false);
-  const [entered, setEntered] = useState(Boolean(previewMode));
+  const skipEntrance =
+    Boolean(previewMode) ||
+    (typeof window !== "undefined" &&
+      (new URLSearchParams(window.location.search).get("skipIntro") === "1" ||
+        new URLSearchParams(window.location.search).get("preview") === "1"));
+  const [entered, setEntered] = useState(Boolean(skipEntrance));
   const [musicPlaying, setMusicPlaying] = useState(false);
   const musicPlayerRef = useRef(null);
   const canvasRef = useRef(null);
@@ -514,7 +519,7 @@ function ClubCapriInvitePage({ invite = defaultInvite, previewMode = false }) {
         {/* Title — Figma SVG x:93 y:131 */}
         <div
           className="lw-capri-reveal absolute left-[93px] top-[131px] z-[4] flex h-[83px] w-[245px] items-start justify-center"
-          style={{ ["--lw-reveal-delay"]: "0.05s" }}
+          style={{ "--lw-reveal-delay": "0.05s" }}
         >
           <img
             src={heroTitleSvg}
@@ -527,7 +532,7 @@ function ClubCapriInvitePage({ invite = defaultInvite, previewMode = false }) {
         {/* Names — Figma x:125 / x:219 y:201 */}
         <div
           className="lw-capri-reveal absolute left-[125px] top-[201px] z-[4] flex h-[40px] w-[73px] items-center justify-center"
-          style={{ ["--lw-reveal-delay"]: "0.2s" }}
+          style={{ "--lw-reveal-delay": "0.2s" }}
         >
           {names.left.toLowerCase() === "chedy" ? (
             <img src={chedySvg} alt={names.left} className="block h-[12px] w-[47px] max-w-none" draggable={false} />
@@ -539,7 +544,7 @@ function ClubCapriInvitePage({ invite = defaultInvite, previewMode = false }) {
         </div>
         <div
           className="lw-capri-reveal absolute left-[219px] top-[201px] z-[4] flex h-[40px] w-[73px] items-center justify-center"
-          style={{ ["--lw-reveal-delay"]: "0.32s" }}
+          style={{ "--lw-reveal-delay": "0.32s" }}
         >
           {names.right.toLowerCase() === "hela" ? (
             <img src={helaSvg} alt={names.right} className="block h-[12px] w-[37px] max-w-none" draggable={false} />
@@ -553,7 +558,7 @@ function ClubCapriInvitePage({ invite = defaultInvite, previewMode = false }) {
         {/* VOLUME x:102 y:427 */}
         <p
           className="lw-capri-reveal absolute left-[102px] top-[427px] z-[4] flex h-[40px] w-[73px] items-center justify-center text-[16px] uppercase leading-5 tracking-[0.05em]"
-          style={{ color: C.soft, ["--lw-reveal-delay"]: "0.45s" }}
+          style={{ color: C.soft, "--lw-reveal-delay": "0.45s" }}
         >
           Volume
         </p>
@@ -573,7 +578,7 @@ function ClubCapriInvitePage({ invite = defaultInvite, previewMode = false }) {
         {/* Join us in — y:626 → top:25, box 148×46, SVG 78×22 */}
         <div
           className="lw-capri-reveal absolute left-[141px] top-[25px] z-[2] flex h-[46px] w-[148px] items-center justify-center"
-          style={{ ["--lw-reveal-delay"]: "0.05s" }}
+          style={{ "--lw-reveal-delay": "0.05s" }}
         >
           <img src={joinUsTitleSvg} alt="Join us in" className="block h-[22px] w-[78px]" draggable={false} />
         </div>
@@ -581,7 +586,7 @@ function ClubCapriInvitePage({ invite = defaultInvite, previewMode = false }) {
         {/* Month + day/year from eventDate — y:667 → top:66 */}
         <div
           className="lw-capri-reveal absolute left-[96px] top-[66px] z-[2] flex h-[42px] w-[239px] flex-col items-center justify-center"
-          style={{ ["--lw-reveal-delay"]: "0.18s" }}
+          style={{ "--lw-reveal-delay": "0.18s" }}
         >
           {dateParts.month.toLowerCase() === "june" ? (
             <img src={juneTitleSvg} alt={dateParts.monthUpper} className="block h-[31px] w-[89px]" draggable={false} />
@@ -593,7 +598,7 @@ function ClubCapriInvitePage({ invite = defaultInvite, previewMode = false }) {
         </div>
         <p
           className="lw-capri-reveal absolute left-[96px] top-[108px] z-[2] flex h-[24px] w-[239px] items-center justify-center text-center text-[13px] uppercase tracking-[0.18em]"
-          style={{ fontFamily: F.serif, fontWeight: 300, ["--lw-reveal-delay"]: "0.22s" }}
+          style={{ fontFamily: F.serif, fontWeight: 300, "--lw-reveal-delay": "0.22s" }}
         >
           {dateParts.day} · {dateParts.year}
           {invite.time ? ` · ${invite.time}` : ""}
@@ -602,7 +607,7 @@ function ClubCapriInvitePage({ invite = defaultInvite, previewMode = false }) {
         {/* Invite text — pushed down to leave room for day/year */}
         <p
           className="lw-capri-reveal absolute left-[102px] top-[132px] z-[2] flex h-[57px] w-[226px] items-center justify-center text-center text-[12px] uppercase leading-[18px]"
-          style={{ ["--lw-reveal-delay"]: "0.3s" }}
+          style={{ "--lw-reveal-delay": "0.3s" }}
         >
           {getInviteText(invite, "inviteText", fixedText.inviteText)}
         </p>
@@ -619,7 +624,7 @@ function ClubCapriInvitePage({ invite = defaultInvite, previewMode = false }) {
         {/* The Day */}
         <div
           className="lw-capri-reveal absolute left-[141px] top-[237px] z-[2] flex h-[46px] w-[148px] items-center justify-center"
-          style={{ ["--lw-reveal-delay"]: "0.08s" }}
+          style={{ "--lw-reveal-delay": "0.08s" }}
         >
           <img src={theDayTitleSvg} alt="The Day" className="block h-[32px] w-[110px]" draggable={false} />
         </div>
@@ -628,7 +633,7 @@ function ClubCapriInvitePage({ invite = defaultInvite, previewMode = false }) {
         <div
           ref={countdownRef}
           className="lw-capri-reveal absolute left-[40px] top-[312px] z-[3] flex h-[64px] w-[350px] items-start justify-between px-2"
-          style={{ ["--lw-reveal-delay"]: "0.2s" }}
+          style={{ "--lw-reveal-delay": "0.2s" }}
         >
           {[
             [shownCountdown.days, "Days"],
@@ -688,7 +693,7 @@ function ClubCapriInvitePage({ invite = defaultInvite, previewMode = false }) {
 
         <div
           className="lw-capri-reveal relative z-10 mx-auto flex h-[46px] w-[148px] items-center justify-center"
-          style={{ ["--lw-reveal-delay"]: "0.05s" }}
+          style={{ "--lw-reveal-delay": "0.05s" }}
         >
           <img
             src={celebrationsTitleSvg}
@@ -704,7 +709,7 @@ function ClubCapriInvitePage({ invite = defaultInvite, previewMode = false }) {
             <article
               key={item.label}
               className="lw-capri-reveal relative h-[255px] w-[377px] overflow-hidden rounded-[5px] bg-white shadow-[0px_1px_15px_0px_rgba(0,0,0,0.25)]"
-              style={{ ["--lw-reveal-delay"]: `${0.08 + index * 0.12}s` }}
+              style={{ "--lw-reveal-delay": `${0.08 + index * 0.12}s` }}
             >
               {/* Postcard — Figma relative x:26 y:29 */}
               <div className="absolute left-[26px] top-[29px] z-[2] flex h-[39px] w-[148px] items-center justify-center">
@@ -786,7 +791,7 @@ function ClubCapriInvitePage({ invite = defaultInvite, previewMode = false }) {
         {/* Dress Code — y:2005 → top:0, box 148×46, SVG 94×19 */}
         <div
           className="lw-capri-reveal absolute left-[141px] top-0 z-[2] flex h-[46px] w-[148px] items-center justify-center"
-          style={{ ["--lw-reveal-delay"]: "0.05s" }}
+          style={{ "--lw-reveal-delay": "0.05s" }}
         >
           <img src={dressCodeTitleSvg} alt="Dress Code" className="block h-[19px] w-[94px]" draggable={false} />
         </div>
@@ -794,7 +799,7 @@ function ClubCapriInvitePage({ invite = defaultInvite, previewMode = false }) {
         {/* casual chic — y:2046 → top:41, box 253×42, SVG 239×28 */}
         <div
           className="lw-capri-reveal absolute left-[89px] top-[41px] z-[2] flex h-[42px] w-[253px] items-center justify-center"
-          style={{ ["--lw-reveal-delay"]: "0.16s" }}
+          style={{ "--lw-reveal-delay": "0.16s" }}
         >
           {(() => {
             const dress = getInviteText(
@@ -818,7 +823,7 @@ function ClubCapriInvitePage({ invite = defaultInvite, previewMode = false }) {
         {/* Invite copy — y:2094 → top:89, 226×57 */}
         <p
           className="lw-capri-reveal absolute left-[102px] top-[89px] z-[2] flex h-[57px] w-[226px] items-center justify-center text-center text-[12px] uppercase leading-[18px]"
-          style={{ ["--lw-reveal-delay"]: "0.28s" }}
+          style={{ "--lw-reveal-delay": "0.28s" }}
         >
           {getInviteText(invite, "inviteText", fixedText.inviteText)}
         </p>
@@ -828,7 +833,7 @@ function ClubCapriInvitePage({ invite = defaultInvite, previewMode = false }) {
           src={dressCodePhotoSrc}
           alt=""
           className="lw-capri-reveal absolute left-[80px] top-[133px] z-[2] h-[278px] w-[270px] object-cover"
-          style={{ ["--lw-reveal-delay"]: "0.4s" }}
+          style={{ "--lw-reveal-delay": "0.4s" }}
           referrerPolicy="no-referrer"
           draggable={false}
         />
@@ -842,7 +847,7 @@ function ClubCapriInvitePage({ invite = defaultInvite, previewMode = false }) {
         {/* Arrival — y:2422 → top:6, box 148×46, SVG 71×19 */}
         <div
           className="lw-capri-reveal absolute left-[141px] top-[6px] z-[2] flex h-[46px] w-[148px] items-center justify-center"
-          style={{ ["--lw-reveal-delay"]: "0.05s" }}
+          style={{ "--lw-reveal-delay": "0.05s" }}
         >
           <img src={arrivalTitleSvg} alt="Arrival" className="block h-[19px] w-[71px]" draggable={false} />
         </div>
@@ -850,7 +855,7 @@ function ClubCapriInvitePage({ invite = defaultInvite, previewMode = false }) {
         {/* RSVP — y:2463 → top:47, box 253×42, SVG 83×28 */}
         <div
           className="lw-capri-reveal absolute left-[89px] top-[47px] z-[2] flex h-[42px] w-[253px] items-center justify-center"
-          style={{ ["--lw-reveal-delay"]: "0.16s" }}
+          style={{ "--lw-reveal-delay": "0.16s" }}
         >
           <img src={rsvpTitleSvg} alt="RSVP" className="block h-[28px] w-[83px]" draggable={false} />
         </div>
@@ -858,7 +863,7 @@ function ClubCapriInvitePage({ invite = defaultInvite, previewMode = false }) {
         {/* Deadline — y:2511 → top:95, 226×57, 12/18 */}
         <p
           className="lw-capri-reveal absolute left-[102px] top-[95px] z-[2] flex h-[57px] w-[226px] items-center justify-center text-center text-[12px] uppercase leading-[18px]"
-          style={{ ["--lw-reveal-delay"]: "0.28s" }}
+          style={{ "--lw-reveal-delay": "0.28s" }}
         >
           {rsvpDeadlineText}
         </p>
@@ -876,7 +881,7 @@ function ClubCapriInvitePage({ invite = defaultInvite, previewMode = false }) {
         {/* Stamp card — relative to bg: top 45 (2664-2619) */}
         <div
           className="lw-capri-reveal absolute left-[24px] top-[45px] z-[3] h-[517px] w-[382px]"
-          style={{ ["--lw-reveal-delay"]: "0.1s" }}
+          style={{ "--lw-reveal-delay": "0.1s" }}
         >
           {/* Tape — Figma y:2652 → top -12 relative to stamp */}
           <img
@@ -1013,12 +1018,12 @@ function ClubCapriInvitePage({ invite = defaultInvite, previewMode = false }) {
           src={lifebuoy}
           alt=""
           className="lw-capri-reveal absolute left-[160px] top-[12px] z-[2] h-[200px] w-[111px] object-cover"
-          style={{ ["--lw-reveal-delay"]: "0.05s" }}
+          style={{ "--lw-reveal-delay": "0.05s" }}
           draggable={false}
         />
         <div
           className="lw-capri-reveal absolute left-[103px] top-[93px] z-[3] flex h-[41px] w-[221px] items-center justify-center"
-          style={{ ["--lw-reveal-delay"]: "0.18s" }}
+          style={{ "--lw-reveal-delay": "0.18s" }}
         >
           <img src={clubCapriTitleSvg} alt="club Capri" className="block h-[44px] w-[187px]" draggable={false} />
         </div>

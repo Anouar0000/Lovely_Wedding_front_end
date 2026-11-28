@@ -297,8 +297,16 @@ function SidiBouSaidInvitePage({ invite = defaultInvite, previewMode = false }) 
     ...invite,
     template: invite?.template || templateConfig.id,
   };
+  const skipEntrance =
+    Boolean(previewMode) ||
+    (typeof window !== "undefined" &&
+      (new URLSearchParams(window.location.search).get("skipIntro") === "1" ||
+        new URLSearchParams(window.location.search).get("preview") === "1"));
+
   const [isIntroFading, setIsIntroFading] = useState(false);
-  const [isIntroDone, setIsIntroDone] = useState(invite.videoIntroEnabled === false);
+  const [isIntroDone, setIsIntroDone] = useState(
+    Boolean(skipEntrance) || invite.videoIntroEnabled === false
+  );
   const [doorFrame, setDoorFrame] = useState(0);
   const doorTimerRef = useRef(null);
   const [rsvpFirstName, setRsvpFirstName] = useState("");
@@ -355,14 +363,14 @@ function SidiBouSaidInvitePage({ invite = defaultInvite, previewMode = false }) 
   };
 
   useEffect(() => {
-    if (invite.videoIntroEnabled === false) {
+    if (skipEntrance || invite.videoIntroEnabled === false) {
       setIsIntroDone(true);
       setIsIntroFading(false);
     } else {
       setIsIntroDone(false);
       setIsIntroFading(false);
     }
-  }, [invite.videoIntroEnabled]);
+  }, [invite.videoIntroEnabled, skipEntrance]);
 
   const lastEvent = useMemo(() => {
     return invite.timeline && invite.timeline.length > 0

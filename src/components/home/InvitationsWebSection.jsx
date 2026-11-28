@@ -15,7 +15,7 @@ const cards = [
   {
     id: "celestial",
     title: "Celestial",
-    image: a.heroCoverSakura,
+    image: a.heroCoverCelestial,
     to: "/invitations-digital/celestial",
   },
   {
