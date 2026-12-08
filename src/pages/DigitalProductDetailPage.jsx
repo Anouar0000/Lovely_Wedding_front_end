@@ -1,8 +1,5 @@
 import React, {
-  Suspense,
-  useCallback,
   useEffect,
-  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -26,71 +23,6 @@ import {
   ensureDefaultProductReviews,
   listProductReviews,
 } from "../services/productReviews";
-import { getDigitalInviteTemplate } from "../templates/digitalInviteTemplates";
-
-/** Mockup hero 166×370 — design invitation 430px (comme l’éditeur) */
-const MOCK_W = 166;
-const MOCK_H = 370;
-const DESIGN_W = 430;
-const MOCK_SCALE = MOCK_W / DESIGN_W;
-
-/**
- * Scale Safari-safe : `zoom` est ignoré / buggé sur iPhone Safari
- * → transform:scale + boîte de layout à la taille visuelle.
- */
-function MockupScaledDemo({ children }) {
-  const innerRef = useRef(null);
-  const [contentH, setContentH] = useState(Math.ceil(MOCK_H / MOCK_SCALE));
-
-  useLayoutEffect(() => {
-    const el = innerRef.current;
-    if (!el) return undefined;
-    const measure = () => {
-      const next = el.scrollHeight || el.offsetHeight || 0;
-      if (next > 0) setContentH(next);
-    };
-    measure();
-    const ro =
-      typeof ResizeObserver !== "undefined" ? new ResizeObserver(measure) : null;
-    ro?.observe(el);
-    const imgs = el.querySelectorAll("img");
-    imgs.forEach((img) => img.addEventListener("load", measure));
-    return () => {
-      ro?.disconnect();
-      imgs.forEach((img) => img.removeEventListener("load", measure));
-    };
-  }, [children]);
-
-  return (
-    <div
-      data-demo-scroller
-      className="hide-scrollbar h-full w-full overflow-x-hidden overflow-y-auto bg-black"
-      style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
-    >
-      <div
-        style={{
-          width: MOCK_W,
-          height: Math.max(MOCK_H, contentH * MOCK_SCALE),
-          position: "relative",
-        }}
-      >
-        <div
-          ref={innerRef}
-          style={{
-            width: DESIGN_W,
-            position: "absolute",
-            top: 0,
-            left: 0,
-            transform: `scale(${MOCK_SCALE})`,
-            transformOrigin: "top left",
-          }}
-        >
-          {children}
-        </div>
-      </div>
-    </div>
-  );
-}
 
 const PACKS = [
   {
@@ -218,15 +150,6 @@ export const DIGITAL_PRODUCTS = {
     desc: "Classic stationery-inspired design.",
     category: "Romantique",
   },
-  celestial: {
-    name: "Celestial",
-    slug: "celestial",
-    cover: a.heroCoverCelestial,
-    heroGallery: [a.galleryCelestial1, a.galleryCelestial2, a.galleryCelestial3],
-    demoTo: "/digital-invitation/celestial",
-    desc: "Cosmic design inspired by the moon, the sun and the constellations.",
-    category: "Moderne",
-  },
 };
 
 /** Product overview digital — Figma 1238:1953 */
@@ -239,14 +162,8 @@ function DigitalProductDetailPage() {
   const [packId, setPackId] = useState("essentiel");
   const [openAcc, setOpenAcc] = useState(-1);
   const [heroSlide, setHeroSlide] = useState(0);
-  const [demoOpen, setDemoOpen] = useState(false);
   const [reviews, setReviews] = useState(DEFAULT_PRODUCT_REVIEWS);
   const [reviewOpen, setReviewOpen] = useState(false);
-  /** Décor fleurs : différé pour ne pas télécharger ~3 Mo au premier paint */
-  const [decorReady, setDecorReady] = useState(false);
-  const heroRef = useRef(null);
-  const slideLockRef = useRef(0);
-  const dragRef = useRef({ active: false, startX: 0, moved: false });
 
   const [isPlayingVideo, setIsPlayingVideo] = useState(false);
   const [isVideoFading, setIsVideoFading] = useState(false);
@@ -276,21 +193,6 @@ function DigitalProductDetailPage() {
     };
   }, []);
 
-  useEffect(() => {
-    const start = () => setDecorReady(true);
-    let idleId;
-    let timeoutId;
-    if (typeof window !== "undefined" && "requestIdleCallback" in window) {
-      idleId = window.requestIdleCallback(start, { timeout: 2500 });
-    } else {
-      timeoutId = window.setTimeout(start, 1200);
-    }
-    return () => {
-      if (idleId != null && window.cancelIdleCallback) window.cancelIdleCallback(idleId);
-      if (timeoutId != null) window.clearTimeout(timeoutId);
-    };
-  }, []);
-
   const selectedPack = useMemo(
     () => PACKS.find((p) => p.id === packId) || PACKS[0],
     [packId]
@@ -300,13 +202,6 @@ function DigitalProductDetailPage() {
     () => DIGITAL_CATALOG_PRODUCTS.filter((p) => p.id !== product.slug).slice(0, 2),
     [product.slug]
   );
-
-  const inviteTemplate = useMemo(
-    () => getDigitalInviteTemplate(product.slug),
-    [product.slug]
-  );
-  const DemoComponent = inviteTemplate?.Component;
-  const demoInvite = inviteTemplate?.defaults;
 
   const phoneSrc = product.invi || product.cover;
 
@@ -324,22 +219,6 @@ function DigitalProductDetailPage() {
   }, [product.heroGallery, phoneSrc]);
 
   const activeSlide = heroSlides[heroSlide] || heroSlides[0];
-  const slideCount = heroSlides.length;
-
-  const goSlide = useCallback(
-    (dir) => {
-      const now = Date.now();
-      if (now - slideLockRef.current < 350) return;
-      slideLockRef.current = now;
-      setHeroSlide((i) => {
-        const next = i + dir;
-        if (next < 0) return slideCount - 1;
-        if (next >= slideCount) return 0;
-        return next;
-      });
-    },
-    [slideCount]
-  );
 
   useEffect(() => {
     setHeroSlide(0);
@@ -400,6 +279,10 @@ function DigitalProductDetailPage() {
     navigate(`/invitations-digital/${product.slug}/extras`, {
       state: { pack: selectedPack.id, fromOverview: true },
     });
+  };
+
+  const handlePlayDemo = () => {
+    navigate(product.demoTo, { state: { pack: selectedPack.id, fromOverview: true } });
   };
 
   return (

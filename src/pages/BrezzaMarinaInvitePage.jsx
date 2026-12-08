@@ -102,7 +102,7 @@ export default function BrezzaMarinaInvitePage({ invite, editable = false }) {
       // Highlight closest milestone while dragging
       let nearestIndex = 0;
       let minDiff = Infinity;
-      pearlStages.forEach((stage, idx) => {
+      PEARL_STAGES.forEach((stage, idx) => {
         const diff = Math.abs(stage.x - canvasX);
         if (diff < minDiff) {
           minDiff = diff;
