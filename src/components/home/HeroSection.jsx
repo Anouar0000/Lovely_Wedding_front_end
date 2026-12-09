@@ -53,9 +53,11 @@ function InviteRail() {
   );
 }
 
+const HERO_FRONT_VIDEO_SRC = `${process.env.PUBLIC_URL || ""}/assets/videos/hero-front-phone.mp4`;
+
 /** Composition desktop Figma 2036:33 — 2 téléphones, badge RSVP et illustrations */
 function DesktopHeroShowcase({ onOpenCatalog, onOpenMajestic }) {
-  const [playBackPhoneVideo, setPlayBackPhoneVideo] = useState(() => {
+  const [playDesktopVideos, setPlayDesktopVideos] = useState(() => {
     if (typeof window === "undefined" || typeof window.matchMedia !== "function") {
       return false;
     }
@@ -72,7 +74,7 @@ function DesktopHeroShowcase({ onOpenCatalog, onOpenMajestic }) {
     const desktopMq = window.matchMedia("(min-width: 1024px)");
     const motionMq = window.matchMedia("(prefers-reduced-motion: reduce)");
     const update = () => {
-      setPlayBackPhoneVideo(desktopMq.matches && !motionMq.matches);
+      setPlayDesktopVideos(desktopMq.matches && !motionMq.matches);
     };
     desktopMq.addEventListener("change", update);
     motionMq.addEventListener("change", update);
@@ -87,7 +89,7 @@ function DesktopHeroShowcase({ onOpenCatalog, onOpenMajestic }) {
       className="relative hidden w-full select-none justify-self-end lg:mt-0 lg:block"
       style={{
         aspectRatio: "640 / 501",
-        maxWidth: "clamp(380px, calc((100dvh - 265px) * 1.277), 640px)",
+        maxWidth: "clamp(380px, calc((100dvh - 275px) * 1.277), 640px)",
       }}
     >
       {/* Cercle décoratif taupe/marron en arrière-plan (Figma #1912:843 — 573×573) */}
@@ -117,7 +119,7 @@ function DesktopHeroShowcase({ onOpenCatalog, onOpenMajestic }) {
       >
         <div className="relative h-full w-full rounded-[32px] bg-[#1F1C1B] p-[3.77%] shadow-[0_20px_48px_-18px_rgba(62,53,49,0.28)]">
           <div className="h-full w-full overflow-hidden rounded-[25px] bg-[#F7F2EC]">
-            {playBackPhoneVideo ? (
+            {playDesktopVideos ? (
               <video
                 src={INVITATION_VIDEOS["majestic-white"]}
                 poster={a.heroBackPhone}
@@ -155,13 +157,27 @@ function DesktopHeroShowcase({ onOpenCatalog, onOpenMajestic }) {
       >
         <div className="relative h-full w-full rounded-[34px] bg-[#1A1817] p-[3.51%] shadow-[0_24px_56px_-16px_rgba(62,53,49,0.35)]">
           <div className="h-full w-full overflow-hidden rounded-[27px] bg-white">
-            <img
-              src={a.heroFrontPhone}
-              alt="Aperçu invitation Majestic White"
-              fetchPriority="high"
-              className="h-full w-full object-cover object-top transition-transform duration-500 group-hover:scale-[1.02]"
-              draggable={false}
-            />
+            {playDesktopVideos ? (
+              <video
+                src={HERO_FRONT_VIDEO_SRC}
+                poster={a.heroFrontPhone}
+                autoPlay
+                loop
+                muted
+                playsInline
+                preload="metadata"
+                aria-label="Aperçu vidéo défilante Majestic White"
+                className="h-full w-full object-cover object-top transition-transform duration-500 group-hover:scale-[1.02]"
+              />
+            ) : (
+              <img
+                src={a.heroFrontPhone}
+                alt="Aperçu invitation Majestic White"
+                fetchPriority="high"
+                className="h-full w-full object-cover object-top transition-transform duration-500 group-hover:scale-[1.02]"
+                draggable={false}
+              />
+            )}
           </div>
           <span
             className="pointer-events-none absolute left-1/2 top-[4.21%] h-[3.86%] w-[26.67%] -translate-x-1/2 rounded-full bg-[#1A1817]"

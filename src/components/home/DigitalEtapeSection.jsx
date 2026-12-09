@@ -147,11 +147,11 @@ function DigitalEtapeSection() {
         </div>
       </div>
 
-      {/* ─── Desktop — Figma 2042:34 (centré horizontalement) ─── */}
+      {/* ─── Desktop — Figma 2042:34 (aligné gauche/droite comme HeroSection) ─── */}
       <div className="mx-auto hidden w-full max-w-[1440px] lg:block lg:px-12 xl:px-[77px]">
-        <div className="mx-auto flex w-full items-center justify-center gap-10 xl:gap-16">
+        <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1.08fr)] items-center gap-6">
           {/* Left column: Title + 3-step accordion + CTA */}
-          <div className="w-full max-w-[500px] shrink-0">
+          <div className="w-full max-w-[510px]">
             <h2 className="font-lora text-[36px] font-medium leading-[44px] tracking-normal text-[#4B4242] xl:text-[44px] xl:leading-[52px] 2xl:text-[48px] 2xl:leading-[58px]">
               Votre invitation
               <br />
@@ -214,12 +214,12 @@ function DigitalEtapeSection() {
           </div>
 
           {/* Right column: Envelope + 3 cards emerging from inside + floral wax seal + badge */}
-          <div className="relative flex shrink-0 items-center justify-center">
+          <div className="relative flex w-full items-center justify-end justify-self-end">
             <div
               ref={envelopeRef}
-              className="relative"
+              className="relative w-full"
               style={{
-                width: "clamp(340px, calc((100dvh - 150px) * 0.978), 540px)",
+                maxWidth: "clamp(340px, calc((100dvh - 150px) * 0.978), 540px)",
                 aspectRatio: "1152 / 1178",
               }}
             >

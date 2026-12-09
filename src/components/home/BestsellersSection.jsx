@@ -435,7 +435,7 @@ function BestsellersSection() {
               onClick={() => navigate(`/invitations-digital/${activeItem.slug}`)}
               className="mt-[28px] inline-flex h-[48px] w-[246px] items-center justify-center gap-2.5 rounded-full border-[1.5px] border-[#A97C72] bg-white px-5 font-glacial text-[16px] font-bold leading-none text-[#A97C72] transition-colors hover:bg-[#A97C72] hover:text-white xl:mt-[36px]"
             >
-              <span>Personnaliser ce modèle</span>
+              <span>Choisir ce modèle</span>
               <span aria-hidden className="text-[17px] leading-none">
                 →
               </span>
