@@ -59,6 +59,18 @@ export const TEMPLATE_SECTIONS = {
     { id: "rsvp", label: "RSVP", required: false },
     { id: "footer", label: "Footer", required: true },
   ],
+  "roaring-20s": [
+    { id: "hero", label: "Hero", required: true },
+    { id: "reveal", label: "Reveal (vinyle + date)", required: false },
+    { id: "countdown", label: "Countdown", required: false },
+    { id: "our-story", label: "Our story", required: false },
+    { id: "details", label: "The details (lieu)", required: false },
+    { id: "formal-invite", label: "Formal invite", required: false },
+    { id: "timeline", label: "Timeline", required: false },
+    { id: "dresscode", label: "Dresscode", required: false },
+    { id: "rsvp", label: "RSVP", required: false },
+    { id: "footer", label: "Footer", required: true },
+  ],
   "sidi-bousaid": [
     { id: "hero", label: "Hero", required: true },
     { id: "story", label: "Story", required: false },

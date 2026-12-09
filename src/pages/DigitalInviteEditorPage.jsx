@@ -1004,7 +1004,8 @@ function DigitalInviteEditorPage() {
               {(isSidiBouSaid ||
                 invite.template === "club-capri" ||
                 invite.template === "sakura-koi" ||
-                invite.template === "celestial") && (
+                invite.template === "celestial" ||
+                invite.template === "roaring-20s") && (
                 <Field label="Ouverture Vidéo">
                   <select
                     value={invite.videoIntroEnabled !== false ? "yes" : "no"}

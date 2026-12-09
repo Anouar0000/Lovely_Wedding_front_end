@@ -34,6 +34,7 @@ export const homeDigitalAssets = {
   heroCoverMajestic: `${FIGMA}/hero-cover-majestic.png`,
   heroCoverBrezza: `${FIGMA}/hero-cover-brezza.png`,
   heroCoverCelestial: `${FIGMA}/hero-cover-celestial.png`,
+  heroCoverRoaring20s: `${FIGMA}/hero-cover-roaring-20s.png`,
 
   // Best-sellers — Figma Rectangle 53/54/55 + Node 2040:33
   bestsellerCenter: `${FIGMA}/bs-center.png`,
@@ -76,6 +77,7 @@ export const homeDigitalAssets = {
   screenSakura: `${FIGMA}/screen-sakura.png`,
   screenBrezza: `${FIGMA}/screen-brezza.png`,
   screenCelestial: `${FIGMA}/screen-celestial.png`,
+  screenRoaring20s: `${FIGMA}/screen-roaring-20s.png`,
   // Phones seuls (home / other)
   cardSidi: `${FIGMA}/phone-sidi.png`,
   cardDolce: `${FIGMA}/phone-dolce.png`,
@@ -118,6 +120,9 @@ export const homeDigitalAssets = {
   galleryCelestial1: `${FIGMA}/gallery-celestial-1.jpg`,
   galleryCelestial2: `${FIGMA}/gallery-celestial-2.jpg`,
   galleryCelestial3: `${FIGMA}/gallery-celestial-3.jpg`,
+  galleryRoaring20s1: `${FIGMA}/gallery-roaring-20s-1.jpg`,
+  galleryRoaring20s2: `${FIGMA}/gallery-roaring-20s-2.jpg`,
+  galleryRoaring20s3: `${FIGMA}/gallery-roaring-20s-3.jpg`,
   galleryCapri1: `${FIGMA}/gallery-capri-1.jpg`,
   galleryCapri2: `${FIGMA}/gallery-capri-2.jpg`,
   galleryCapri3: `${FIGMA}/gallery-capri-3.jpg`,

@@ -80,12 +80,13 @@ export const DIGITAL_CATALOG_PRODUCTS = [
     priceLabel: "Start at 49$",
   },
   {
-    id: "celestial",
-    name: "Celestial",
-    screen: a.screenCelestial,
-    to: "/invitations-digital/celestial",
+    id: "roaring-20s",
+    name: "Roaring 20's",
+    img: a.screenRoaring20s,
+    screen: a.screenRoaring20s,
+    to: "/invitations-digital/roaring-20s",
     category: "Moderne",
-    priceLabel: "Start at 49$",
+    priceLabel: "À partir de 99 DT",
   },
 ];
 

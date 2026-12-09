@@ -150,6 +150,15 @@ export const DIGITAL_PRODUCTS = {
     desc: "Classic stationery-inspired design.",
     category: "Romantique",
   },
+  "roaring-20s": {
+    name: "Roaring 20's",
+    slug: "roaring-20s",
+    cover: a.heroCoverRoaring20s,
+    heroGallery: [a.galleryRoaring20s1, a.galleryRoaring20s2, a.galleryRoaring20s3],
+    demoTo: "/digital-invitation/roaring-20s",
+    desc: "Art-deco gold, pearls and jazz for a 1920s party.",
+    category: "Moderne",
+  },
 };
 
 /** Product overview digital — Figma 1238:1953 */

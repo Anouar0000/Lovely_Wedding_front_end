@@ -50,6 +50,9 @@ export const TEMPLATE_MEDIA_FIELDS = {
     { key: "storyPhoto", label: "Our story — photo couple", kind: "image" },
     { key: "venuePhoto", label: "Lieu — photo", kind: "image" },
   ],
+  "roaring-20s": [
+    { key: "musicUrl", label: "Musique (URL ou fichier) — lancée par le vinyle", kind: "audio" },
+  ],
   celestial: [
     { key: "musicUrl", label: "Musique (URL ou fichier)", kind: "audio" },
     { key: "storyPhoto", label: "Our story — photo couple", kind: "image" },

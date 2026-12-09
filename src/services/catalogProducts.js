@@ -230,6 +230,16 @@ export const SEED_DIGITAL_PRODUCTS = [
     filled: true,
     sortOrder: 7,
   },
+  {
+    type: CATALOG_TYPES.DIGITAL,
+    name: "Roaring 20's",
+    slug: "roaring-20s",
+    category: "Moderne",
+    priceLabel: "à partir de 99dt",
+    imageUrl: `${FIGMA_DIG}/screen-roaring-20s.png`,
+    filled: true,
+    sortOrder: 8,
+  },
 ];
 
 /** Default physical products (same as shop static catalogue) */
