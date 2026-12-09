@@ -1,6 +1,8 @@
 import React, { useEffect, useRef, useState } from "react";
 import AudioPlayer from "../components/audio/AudioPlayer";
 import ParticleEmitter from "../components/animations/ParticleEmitter";
+import DigitalInviteEntrance from "../components/digital/DigitalInviteEntrance";
+import bridgertonEntranceVideo from "../assets/videos/briderton.mp4";
 import templateConfig from "../data/digital/templates/bridgerton.json";
 import {
   absolutePackLayerStyle,
@@ -270,18 +272,40 @@ export default function BridgertonInvitePage({
     setMessageSent(true);
   };
 
+  const skipEntrance =
+    editable ||
+    (typeof window !== "undefined" &&
+      (new URLSearchParams(window.location.search).get("skipIntro") === "1" ||
+        new URLSearchParams(window.location.search).get("preview") === "1"));
+
+  const [entered, setEntered] = useState(Boolean(skipEntrance));
+
   return (
-    <div
-      style={{
-        position: "relative",
-        width: "100%",
-        minHeight: fixedScale ? undefined : "100vh",
-        backgroundColor: "#F8F6F2",
-        display: "flex",
-        flexDirection: "column",
-        alignItems: "center",
-        overflowX: "hidden",
-      }}
+    <>
+      {!entered && !editable && currentInvite.videoIntroEnabled !== false ? (
+        <DigitalInviteEntrance
+          video={getInviteMedia(currentInvite, "videoUrl", bridgertonEntranceVideo)}
+          alt="Bridgerton invitation entrance"
+          background="#F8F6F2"
+          autoOnly
+          autoOpenAfterMs={6000}
+          onOpen={() => {
+            window.scrollTo(0, 0);
+            setEntered(true);
+          }}
+        />
+      ) : null}
+      <div
+        style={{
+          position: "relative",
+          width: "100%",
+          minHeight: fixedScale ? undefined : "100vh",
+          backgroundColor: "#F8F6F2",
+          display: "flex",
+          flexDirection: "column",
+          alignItems: "center",
+          overflowX: "hidden",
+        }}
     >
       <style>{`
         .reveal {
@@ -1762,5 +1786,6 @@ export default function BridgertonInvitePage({
         </div>
       </div>
     </div>
+    </>
   );
 }

@@ -5,6 +5,7 @@ import sakuraKoiTemplate from "../data/digital/templates/sakura-koi.json";
 import sidiBouSaidTemplate from "../data/digital/templates/sidi-bousaid.json";
 import bridgertonTemplate from "../data/digital/templates/bridgerton.json";
 import majesticWhiteTemplate from "../data/digital/templates/majestic-white.json";
+import brezzaMarinaTemplate from "../data/digital/templates/brezza-marina.json";
 import celestialTemplate from "../data/digital/templates/celestial.json";
 import roaring20sTemplate from "../data/digital/templates/roaring-20s.json";
 import {
@@ -26,6 +27,7 @@ const SakuraKoiInvitePage = lazy(() => import("../pages/SakuraKoiInvitePage"));
 const SidiBouSaidInvitePage = lazy(() => import("../pages/SidiBouSaidInvitePage"));
 const BridgertonInvitePage = lazy(() => import("../pages/BridgertonInvitePage"));
 const MajesticWhiteInvitePage = lazy(() => import("../pages/MajesticWhiteInvitePage"));
+const BrezzaMarinaInvitePage = lazy(() => import("../pages/BrezzaMarinaInvitePage"));
 const CelestialInvitePage = lazy(() => import("../pages/CelestialInvitePage"));
 const Roaring20sInvitePage = lazy(() => import("../pages/Roaring20sInvitePage"));
 
@@ -36,6 +38,7 @@ export const DIGITAL_TEMPLATE_IDS = {
   SAKURA_KOI: sakuraKoiTemplate.id,
   BRIDGERTON: bridgertonTemplate.id,
   MAJESTIC_WHITE: majesticWhiteTemplate.id,
+  BREZZA_MARINA: brezzaMarinaTemplate.id,
   CELESTIAL: celestialTemplate.id,
   ROARING_20S: roaring20sTemplate.id,
 };
@@ -115,6 +118,18 @@ export const digitalInviteTemplates = [
     fixedTimelineSteps: sidiBouSaidTemplate.fixedTimelineSteps,
   },
   {
+    id: brezzaMarinaTemplate.id,
+    label: brezzaMarinaTemplate.label,
+    description: brezzaMarinaTemplate.description,
+    Component: BrezzaMarinaInvitePage,
+    defaults: withActiveSections(
+      brezzaMarinaTemplate.sample || brezzaMarinaTemplate.defaults,
+      brezzaMarinaTemplate.id
+    ),
+    sections: TEMPLATE_SECTIONS[brezzaMarinaTemplate.id],
+    fixedTimelineSteps: brezzaMarinaTemplate.fixedTimelineSteps || [],
+  },
+  {
     id: celestialTemplate.id,
     label: celestialTemplate.label,
     description: celestialTemplate.description,
@@ -125,7 +140,7 @@ export const digitalInviteTemplates = [
     ),
     sections: TEMPLATE_SECTIONS[celestialTemplate.id],
     // Programme steps are edited as texts (programmeStep1…5), not with the timeline editor
-    fixedTimelineSteps: [],
+    fixedTimelineSteps: celestialTemplate.fixedTimelineSteps || [],
   },
   {
     id: roaring20sTemplate.id,

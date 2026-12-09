@@ -41,6 +41,14 @@ const figmaBox = ({ x, y, width, height, zIndex = 2, extra = {} }) => ({
   ...extra
 });
 
+const PEARL_STAGES = [
+  { x: 54, y: 2102 },
+  { x: 134, y: 2068 },
+  { x: 211, y: 2102 },
+  { x: 289, y: 2068 },
+  { x: 362, y: 2102 },
+];
+
 export default function BrezzaMarinaInvitePage({ invite, editable = false }) {
   const currentInvite = invite || templateConfig.sample;
   const overrides = currentInvite.styleOverrides || {};
@@ -53,13 +61,7 @@ export default function BrezzaMarinaInvitePage({ invite, editable = false }) {
   const [isDragging, setIsDragging] = useState(false);
   const [dragPos, setDragPos] = useState(null);
 
-  const pearlStages = [
-    { x: 54, y: 2102 },
-    { x: 134, y: 2068 },
-    { x: 211, y: 2102 },
-    { x: 289, y: 2068 },
-    { x: 362, y: 2102 },
-  ];
+  const pearlStages = PEARL_STAGES;
 
   // Sinusoidal wave equation matching the timeline wave track
   const getWaveY = (x) => {
@@ -100,7 +102,7 @@ export default function BrezzaMarinaInvitePage({ invite, editable = false }) {
       // Highlight closest milestone while dragging
       let nearestIndex = 0;
       let minDiff = Infinity;
-      pearlStages.forEach((stage, idx) => {
+      PEARL_STAGES.forEach((stage, idx) => {
         const diff = Math.abs(stage.x - canvasX);
         if (diff < minDiff) {
           minDiff = diff;

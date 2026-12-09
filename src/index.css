@@ -228,7 +228,30 @@ body.hide-scrollbar::-webkit-scrollbar,
   }
 }
 
+@keyframes lw-hover-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+.lw-float-on-hover {
+  transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1), filter 300ms ease, box-shadow 300ms ease;
+  will-change: transform;
+}
+
+.lw-float-on-hover:hover {
+  animation: lw-hover-float 2.2s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .lw-float-on-hover:hover {
+    animation: none !important;
+    transform: none !important;
+  }
   .hero-marquee {
     animation: none !important;
     transform: none !important;

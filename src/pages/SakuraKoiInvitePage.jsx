@@ -141,7 +141,7 @@ function Ripple({ left, top, size = 176, delay = 0 }) {
         top,
         width: size,
         height: size,
-        ["--lw-ripple-delay"]: `${delay}s`,
+        "--lw-ripple-delay": `${delay}s`,
       }}
       aria-hidden
     >
@@ -177,11 +177,21 @@ function SakuraKoiInvitePage({
   const [rsvpError, setRsvpError] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const welcomeEnabled = invite.videoIntroEnabled !== false;
-  const skipWelcome = !welcomeEnabled || Boolean(editorPreview);
-  const [entered, setEntered] = useState(skipWelcome);
+  const skipEntrance =
+    !welcomeEnabled ||
+    Boolean(editorPreview) ||
+    Boolean(previewMode) ||
+    (typeof window !== "undefined" &&
+      (new URLSearchParams(window.location.search).get("skipIntro") === "1" ||
+        new URLSearchParams(window.location.search).get("preview") === "1"));
+  const [entered, setEntered] = useState(Boolean(skipEntrance));
   useEffect(() => {
-    setEntered(invite.videoIntroEnabled === false || Boolean(editorPreview));
-  }, [invite.videoIntroEnabled, editorPreview]);
+    if (skipEntrance) {
+      setEntered(true);
+    } else {
+      setEntered(invite.videoIntroEnabled === false || Boolean(editorPreview));
+    }
+  }, [invite.videoIntroEnabled, editorPreview, skipEntrance]);
   // Compute scale on first paint — avoids skewed/overflow layout until refresh
   // En previewMode le parent (éditeur) gère déjà le scale — rester à 1.
   const [scale, setScale] = useState(() => {
@@ -564,25 +574,25 @@ function SakuraKoiInvitePage({
         />
         <p
           className="lw-sakura-reveal lw-sakura-cx absolute left-1/2 top-[262px] z-[3] w-[188px] text-center text-[16px] capitalize leading-4 tracking-[0.1em] text-white"
-          style={{ textShadow: "0 1px 8px rgba(0,0,0,0.35)", ["--lw-reveal-delay"]: "0.1s" }}
+          style={{ textShadow: "0 1px 8px rgba(0,0,0,0.35)", "--lw-reveal-delay": "0.1s" }}
         >
           {getInviteText(invite, "heroEyebrow", fixedText.heroEyebrow)}
         </p>
         <h1
           className="lw-sakura-reveal lw-sakura-cx absolute left-1/2 top-[282px] z-[3] w-[338px] text-center text-[38px] leading-[40px] text-white"
-          style={{ fontFamily: F.script, textShadow: "0 2px 12px rgba(0,0,0,0.4)", ["--lw-reveal-delay"]: "0.28s" }}
+          style={{ fontFamily: F.script, textShadow: "0 2px 12px rgba(0,0,0,0.4)", "--lw-reveal-delay": "0.28s" }}
         >
           {couple}
         </h1>
         <p
           className="lw-sakura-reveal lw-sakura-cx absolute left-1/2 top-[330px] z-[3] w-[188px] text-center text-[16px] capitalize leading-4 tracking-[0.1em] text-white"
-          style={{ textShadow: "0 1px 8px rgba(0,0,0,0.35)", ["--lw-reveal-delay"]: "0.45s" }}
+          style={{ textShadow: "0 1px 8px rgba(0,0,0,0.35)", "--lw-reveal-delay": "0.45s" }}
         >
           {dateParts.label}
         </p>
         <div
           className="lw-sakura-reveal absolute left-[185px] top-[357px] z-[3] size-[62px] overflow-hidden rounded-full shadow-md"
-          style={{ ["--lw-reveal-delay"]: "0.6s" }}
+          style={{ "--lw-reveal-delay": "0.6s" }}
         >
           <img src={seal} alt="" className="size-full object-cover" draggable={false} />
         </div>
@@ -599,7 +609,7 @@ function SakuraKoiInvitePage({
             <div
               ref={countdownRef}
               className="lw-sakura-reveal absolute left-[104px] top-[790px] z-[2] flex h-[72px] w-[223px] justify-between text-center"
-              style={{ ["--lw-reveal-delay"]: "0.15s" }}
+              style={{ "--lw-reveal-delay": "0.15s" }}
             >
               {[
                 [displayCountdown.days, "Days"],
@@ -662,7 +672,7 @@ function SakuraKoiInvitePage({
             </h2>
             <p
               className="lw-sakura-reveal absolute left-[104px] top-[1674px] z-[2] w-[226px] text-center text-[14px] capitalize leading-[18px] tracking-[0.1em]"
-              style={{ ["--lw-reveal-delay"]: "0.12s" }}
+              style={{ "--lw-reveal-delay": "0.12s" }}
             >
               {getInviteText(invite, "storyText", fixedText.storyText)}
             </p>
@@ -693,14 +703,14 @@ function SakuraKoiInvitePage({
             </h2>
             <p
               className="lw-sakura-reveal lw-sakura-cx absolute left-1/2 top-[2257px] z-[2] w-[222px] text-center text-[16px] capitalize tracking-[0.1em]"
-              style={{ ["--lw-reveal-delay"]: "0.12s" }}
+              style={{ "--lw-reveal-delay": "0.12s" }}
             >
               {venue}
             </p>
             <div className="absolute left-[147px] top-[2343px] z-[2] size-[132px]">
               <div
                 className="lw-sakura-ripple pointer-events-none absolute left-1/2 top-1/2 z-0 size-[240px] -translate-x-1/2 -translate-y-1/2"
-                style={{ ["--lw-ripple-delay"]: "0.3s" }}
+                style={{ "--lw-ripple-delay": "0.3s" }}
                 aria-hidden
               >
                 <span className="lw-sakura-ripple-ring" />
@@ -719,7 +729,7 @@ function SakuraKoiInvitePage({
               target="_blank"
               rel="noreferrer"
               className="lw-sakura-reveal lw-sakura-cx absolute left-1/2 top-[2541px] z-[2] flex h-[45px] w-[158px] items-center justify-center rounded-full text-[14px] tracking-[0.1em]"
-              style={{ background: C.rsvp, color: C.text, ["--lw-reveal-delay"]: "0.1s" }}
+              style={{ background: C.rsvp, color: C.text, "--lw-reveal-delay": "0.1s" }}
             >
               {getInviteText(invite, "openMaps", fixedText.openMaps)}
             </a>
@@ -741,7 +751,7 @@ function SakuraKoiInvitePage({
               {getInviteText(invite, "rsvp", fixedText.rsvp)}
             </h2>
 
-            <form onSubmit={handleRsvpSubmit} className="lw-sakura-reveal absolute left-[53px] top-[2878px] z-10 w-[320px]" style={{ ["--lw-reveal-delay"]: "0.12s" }}>
+            <form onSubmit={handleRsvpSubmit} className="lw-sakura-reveal absolute left-[53px] top-[2878px] z-10 w-[320px]" style={{ "--lw-reveal-delay": "0.12s" }}>
               <p className="text-[14px] tracking-[0.1em]">Will you attend</p>
               <div className="mt-4 grid grid-cols-2 gap-x-3 text-[12px] leading-[16px] tracking-[0.08em]">
                 <label className="flex items-start gap-2">

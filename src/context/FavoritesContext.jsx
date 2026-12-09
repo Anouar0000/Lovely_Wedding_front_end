@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useEffect, useMemo, useState } from "react";
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 
 const FAVORITES_STORAGE_KEY = "lovely_wedding_favorites_v2";
 const LEGACY_STORAGE_KEY = "lovely_wedding_favorites_v1";
@@ -81,13 +81,16 @@ export function FavoritesProvider({ children }) {
     localStorage.setItem(FAVORITES_STORAGE_KEY, JSON.stringify(items));
   }, [items]);
 
-  const isFavorite = (id) => {
-    const cid = canonicalId(id);
-    if (!cid) return false;
-    return items.some((item) => item.id === cid);
-  };
+  const isFavorite = useCallback(
+    (id) => {
+      const cid = canonicalId(id);
+      if (!cid) return false;
+      return items.some((item) => item.id === cid);
+    },
+    [items]
+  );
 
-  const toggleFavorite = (entry) => {
+  const toggleFavorite = useCallback((entry) => {
     const next = normalizeItem(typeof entry === "string" ? { id: entry } : entry);
     if (!next?.id) return;
 
@@ -96,13 +99,13 @@ export function FavoritesProvider({ children }) {
       if (exists) return current.filter((item) => item.id !== next.id);
       return dedupeItems([...current, next]);
     });
-  };
+  }, []);
 
-  const removeFavorite = (id) => {
+  const removeFavorite = useCallback((id) => {
     const cid = canonicalId(id);
     if (!cid) return;
     setItems((current) => current.filter((item) => item.id !== cid));
-  };
+  }, []);
 
   const value = useMemo(
     () => ({
@@ -113,7 +116,7 @@ export function FavoritesProvider({ children }) {
       removeFavorite,
       count: items.length,
     }),
-    [items]
+    [items, isFavorite, toggleFavorite, removeFavorite]
   );
 
   return <FavoritesContext.Provider value={value}>{children}</FavoritesContext.Provider>;

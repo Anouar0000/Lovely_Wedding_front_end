@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { FiPrinter, FiSmartphone } from "react-icons/fi";
-import { LuMenu, LuSearch, LuShoppingBag, LuUser } from "react-icons/lu";
+import { LuGlobe, LuMenu, LuSearch, LuShoppingBag, LuUser } from "react-icons/lu";
 import { useAuth } from "../auth/AuthProvider";
 import { useCart } from "../../context/CartContext";
 import { useFavorites } from "../../context/FavoritesContext";
@@ -15,11 +15,13 @@ const iconProps = { size: 24, strokeWidth: 1.5, "aria-hidden": true };
  * @param {"digitale" | "imprimee" | "none"} mode
  * @param {"digitale" | "imprimee"} [context] — quand mode=none (catalogue), home / collection / drawer
  * @param {boolean} [catalogMobile] — header mobile Figma : menu seul (pas search)
+ * @param {boolean} [desktopFigmaHero] — barre blanche + switcher Figma 2036:33 sur desktop
  */
 function DigitalHomeHeader({
   mode = "digitale",
   context,
   catalogMobile = false,
+  desktopFigmaHero = false,
 }) {
   const navigate = useNavigate();
   const { user, loading, isAdmin } = useAuth();
@@ -41,6 +43,176 @@ function DigitalHomeHeader({
     }
     navigate(isAdmin ? "/dashboard" : "/espace-client");
   };
+
+  const scrollToSection = (id) => {
+    const el = document.getElementById(id);
+    if (el) {
+      el.scrollIntoView({ behavior: "smooth" });
+    } else {
+      navigate(`/#${id}`);
+    }
+  };
+
+  if (desktopFigmaHero) {
+    return (
+      <>
+        <header className="sticky top-0 z-50 shrink-0 border-b-0 bg-[#F7F2EC] text-lw-text lg:bg-white lg:shadow-[0_5px_45px_rgba(62,53,49,0.08)]">
+          <div className="relative mx-auto flex w-full max-w-[1440px] items-center justify-between px-[19px] pt-[23px] lg:h-[clamp(66px,8.5dvh,86px)] lg:px-12 lg:py-0 xl:px-[77px]">
+            {/* Mobile menu button + Desktop Logo left */}
+            <div className="flex h-[31px] w-[60px] shrink-0 items-center lg:h-auto lg:w-auto">
+              <button
+                type="button"
+                className="inline-flex size-6 items-center justify-center lg:hidden"
+                aria-label="Ouvrir le menu"
+                aria-expanded={menuOpen}
+                aria-controls="lovely-mobile-menu"
+                onClick={() => setMenuOpen(true)}
+              >
+                <LuMenu {...iconProps} />
+              </button>
+              <button
+                type="button"
+                onClick={() => navigate(homePath)}
+                className="hidden items-center lg:inline-flex"
+              >
+                <span className="whitespace-nowrap font-antic text-[28px] font-normal leading-none tracking-normal text-black xl:text-[30px]">
+                  Lovely Invitations
+                </span>
+              </button>
+            </div>
+
+            {/* Mobile Logo centered + Desktop Nav centered */}
+            <button
+              type="button"
+              onClick={() => navigate(homePath)}
+              className="flex h-[31px] min-w-0 items-center justify-center lg:hidden"
+            >
+              <span className="lw-logo whitespace-nowrap text-[26px] leading-none tracking-normal">
+                Lovely Invitations
+              </span>
+            </button>
+
+            <nav
+              aria-label="Navigation principale"
+              className="hidden items-center gap-8 font-glacial text-[18px] font-normal leading-[24px] text-[#4B4242] lg:flex xl:gap-11 xl:text-[20px]"
+            >
+              <button
+                type="button"
+                onClick={() => navigate(collectionPath)}
+                className="hover:text-lw-accent"
+              >
+                Invitations
+              </button>
+              <a
+                href="/#save-the-dates"
+                className="hover:text-lw-accent"
+                onClick={(e) => {
+                  e.preventDefault();
+                  scrollToSection("save-the-dates");
+                }}
+              >
+                Save The Date
+              </a>
+              <a
+                href="/#faq"
+                className="hover:text-lw-accent"
+                onClick={(e) => {
+                  e.preventDefault();
+                  scrollToSection("faq");
+                }}
+              >
+                FAQ
+              </a>
+            </nav>
+
+            {/* Right icons: Globe (desktop), User, ShoppingBag */}
+            <div className="flex h-[31px] w-[60px] shrink-0 items-center justify-end gap-3 lg:h-auto lg:w-auto lg:gap-[18px]">
+              <button
+                type="button"
+                className="hidden size-[30px] items-center justify-center text-[#131313] hover:text-lw-accent lg:inline-flex"
+                aria-label="Langue"
+                onClick={() => scrollToSection("faq")}
+              >
+                <LuGlobe size={26} strokeWidth={1.5} aria-hidden />
+              </button>
+              <button
+                type="button"
+                className="inline-flex size-6 items-center justify-center text-[#131313] hover:text-lw-accent lg:size-[30px]"
+                aria-label="Compte"
+                onClick={goUser}
+              >
+                <LuUser size={25} strokeWidth={1.5} aria-hidden />
+              </button>
+              <button
+                type="button"
+                className="relative inline-flex size-6 items-center justify-center text-[#131313] hover:text-lw-accent lg:size-[30px]"
+                aria-label="Panier"
+                onClick={() => navigate("/cart")}
+              >
+                <LuShoppingBag size={25} strokeWidth={1.5} aria-hidden />
+                {itemCount > 0 ? (
+                  <span className="absolute -right-1.5 -top-1.5 flex h-4 min-w-[1rem] items-center justify-center rounded-full bg-lw-text px-1 text-[10px] text-white">
+                    {itemCount}
+                  </span>
+                ) : null}
+              </button>
+            </div>
+          </div>
+        </header>
+
+        {showToggle ? (
+          <div className="relative z-20 flex justify-center bg-[#F7F2EC] px-4 pb-3 pt-6 lg:pointer-events-none lg:bg-transparent lg:pb-0 lg:pt-[clamp(16px,3.8dvh,48px)]">
+            <div
+              className="inline-flex h-12 w-[244px] items-center gap-1 rounded-full bg-white p-1 lg:pointer-events-auto lg:h-[clamp(50px,6.5dvh,62px)] lg:w-[315px] lg:p-[6px]"
+              role="tablist"
+              aria-label="Type d'invitation"
+            >
+              <button
+                type="button"
+                role="tab"
+                aria-selected={mode === "digitale"}
+                className={
+                  mode === "digitale"
+                    ? "flex h-10 flex-1 items-center justify-center gap-2 rounded-full bg-[#C4A69C] px-3 font-glacial text-[14px] font-semibold leading-none text-white shadow-[0_4px_12px_rgba(196,166,156,0.45)] lg:h-full lg:font-urbanist lg:text-[17px] lg:shadow-[0_4px_10px_rgba(51,43,41,0.18)]"
+                    : "flex h-10 flex-1 items-center justify-center gap-2 rounded-full bg-transparent px-3 font-glacial text-[14px] font-medium leading-none text-[#C4A69C] lg:h-full lg:font-urbanist lg:text-[18px]"
+                }
+                onClick={() => {
+                  if (mode !== "digitale") navigate("/");
+                }}
+              >
+                <FiSmartphone className="size-[16px] shrink-0 lg:size-[22px]" aria-hidden />
+                Digitale
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={mode === "imprimee"}
+                className={
+                  mode === "imprimee"
+                    ? "flex h-10 flex-1 items-center justify-center gap-2 rounded-full bg-[#C4A69C] px-3 font-glacial text-[14px] font-semibold leading-none text-white shadow-[0_4px_12px_rgba(196,166,156,0.45)] lg:h-full lg:font-urbanist lg:text-[17px] lg:shadow-[0_4px_10px_rgba(51,43,41,0.18)]"
+                    : "flex h-10 flex-1 items-center justify-center gap-2 rounded-full bg-transparent px-3 font-glacial text-[14px] font-medium leading-none text-[#C4A69C] lg:h-full lg:font-urbanist lg:text-[18px]"
+                }
+                onClick={() => {
+                  if (mode !== "imprimee") navigate("/imprimee");
+                }}
+              >
+                <FiPrinter className="size-[16px] shrink-0 lg:size-[22px]" aria-hidden />
+                Imprimée
+              </button>
+            </div>
+          </div>
+        ) : null}
+
+        <div id="lovely-mobile-menu">
+          <LovelyMobileDrawer
+            open={menuOpen}
+            onClose={() => setMenuOpen(false)}
+            mode={line}
+          />
+        </div>
+      </>
+    );
+  }
 
   return (
     <>

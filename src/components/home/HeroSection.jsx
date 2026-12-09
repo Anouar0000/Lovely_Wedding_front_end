@@ -1,5 +1,6 @@
 import React from "react";
 import { useNavigate } from "react-router-dom";
+import { FiCheck } from "react-icons/fi";
 import { homeDigitalAssets as a } from "./homeDigitalAssets";
 
 const INVITES = [
@@ -14,10 +15,10 @@ const INVITES = [
 // Double liste : assez de cartes à droite jusqu’à la fin de boucle (évite le trou).
 const RAIL = [...INVITES, ...INVITES];
 
-/** Même mockup que l’ancien (194×389, bord 6px, encoche) — un par invitation. */
+/** Mockup mobile (194×389, bord 4px, encoche) — un par invitation. */
 function InviteCard({ invite, index }) {
   return (
-    <div className="relative h-[428px] w-[200px] shrink-0 rounded-[32px] border-[4px] border-[#131313] shadow-[0_20px_45px_-20px_rgba(75,66,66,0.55)] lg:h-[523px] lg:w-[244px] lg:border-[5px]">
+    <div className="relative h-[428px] w-[200px] shrink-0 rounded-[32px] border-[4px] border-[#131313] shadow-[0_20px_45px_-20px_rgba(75,66,66,0.55)]">
       <div className="h-full w-full overflow-hidden rounded-[26px] bg-[#F7F2EC]">
         <img
           src={invite.cover}
@@ -30,18 +31,18 @@ function InviteCard({ invite, index }) {
         />
       </div>
       <span
-        className="pointer-events-none absolute left-1/2 top-[8px] h-[12px] w-[50px] -translate-x-1/2 rounded-full bg-[#131313] lg:top-[10px] lg:h-[14px] lg:w-[60px]"
+        className="pointer-events-none absolute left-1/2 top-[8px] h-[12px] w-[50px] -translate-x-1/2 rounded-full bg-[#131313]"
         aria-hidden
       />
     </div>
   );
 }
 
-/** Rail horizontal : chaque invitation dans son mockup, défilement continu. */
+/** Rail horizontal mobile : chaque invitation dans son mockup, défilement continu. */
 function InviteRail() {
   return (
-    <div className="relative h-[428px] w-full shrink-0 overflow-hidden lg:h-[523px]">
-      <div className="lw-hero-rail absolute left-1/2 top-0 flex w-max gap-[15px] lg:gap-[20px]">
+    <div className="relative h-[428px] w-full shrink-0 overflow-hidden">
+      <div className="lw-hero-rail absolute left-1/2 top-0 flex w-max gap-[15px]">
         {RAIL.map((invite, i) => (
           <InviteCard key={`${invite.name}-${i}`} invite={invite} index={i} />
         ))}
@@ -50,19 +51,137 @@ function InviteRail() {
   );
 }
 
-/** Hero plein écran — vraies invitations + titre + CTA */
+/** Composition desktop Figma 2036:33 — 2 téléphones, badge RSVP et illustrations */
+function DesktopHeroShowcase({ onOpenCatalog, onOpenMajestic }) {
+  return (
+    <div
+      className="relative hidden w-full select-none justify-self-end lg:mt-2 lg:block"
+      style={{
+        aspectRatio: "640 / 501",
+        maxWidth: "clamp(380px, calc((100dvh - 250px) * 1.277), 640px)",
+      }}
+    >
+      {/* Pendentif cœurs (Figma #1912:858) */}
+      <img
+        src={a.heroHeartPendant}
+        alt=""
+        aria-hidden
+        draggable={false}
+        className="pointer-events-none absolute z-[1] object-contain"
+        style={{ left: "67.81%", top: "-11.5%", width: "13.44%", height: "22.95%" }}
+      />
+
+      {/* Téléphone arrière (Figma Back_Phone #1912:811) */}
+      <button
+        type="button"
+        onClick={onOpenCatalog}
+        aria-label="Découvrir les modèles d'invitations"
+        className="group absolute z-[2] cursor-pointer text-left transition-transform duration-300 ease-out hover:-translate-y-1"
+        style={{ left: "54.96%", top: "7.02%", width: "36.39%", height: "92.11%" }}
+      >
+        <div className="relative h-full w-full rounded-[32px] bg-[#1F1C1B] p-[3.77%] shadow-[0_20px_48px_-18px_rgba(62,53,49,0.28)]">
+          <div className="h-full w-full overflow-hidden rounded-[25px] bg-[#F7F2EC]">
+            <img
+              src={a.heroBackPhone}
+              alt="Aperçu invitation avec ruban blanc"
+              className="h-full w-full object-cover object-center transition-transform duration-500 group-hover:scale-[1.03]"
+              draggable={false}
+            />
+          </div>
+          <span
+            className="pointer-events-none absolute left-1/2 top-[4.38%] h-[3.81%] w-[25.66%] -translate-x-1/2 rounded-full bg-[#1F1C1B]"
+            aria-hidden
+          />
+        </div>
+      </button>
+
+      {/* Téléphone avant (Figma Front_Phone #1912:815 — Majestic White) */}
+      <button
+        type="button"
+        onClick={onOpenMajestic}
+        aria-label="Découvrir l'invitation Majestic White"
+        className="group absolute z-[3] cursor-pointer text-left transition-transform duration-300 ease-out hover:-translate-y-1.5"
+        style={{ left: "20.63%", top: "0%", width: "39.14%", height: "100%" }}
+      >
+        <div className="relative h-full w-full rounded-[34px] bg-[#1A1817] p-[3.51%] shadow-[0_24px_56px_-16px_rgba(62,53,49,0.35)]">
+          <div className="h-full w-full overflow-hidden rounded-[27px] bg-white">
+            <img
+              src={a.heroFrontPhone}
+              alt="Aperçu invitation Majestic White"
+              fetchPriority="high"
+              className="h-full w-full object-cover object-top transition-transform duration-500 group-hover:scale-[1.02]"
+              draggable={false}
+            />
+          </div>
+          <span
+            className="pointer-events-none absolute left-1/2 top-[4.21%] h-[3.86%] w-[26.67%] -translate-x-1/2 rounded-full bg-[#1A1817]"
+            aria-hidden
+          />
+        </div>
+      </button>
+
+      {/* Badge flottant RSVP (Figma Floating_RSVP_Badge #1912:829) */}
+      <div
+        className="lw-float-on-hover absolute z-[4] flex cursor-default items-center gap-2.5 rounded-[12px] bg-white px-3.5 py-2 shadow-[0_6px_22px_rgba(62,53,49,0.08)] hover:shadow-[0_14px_30px_rgba(62,53,49,0.16)]"
+        style={{ left: "0%", top: "26.15%", minWidth: "33.44%" }}
+      >
+        <span className="flex size-[22px] shrink-0 items-center justify-center rounded-full bg-[#B28F85] text-white">
+          <FiCheck size={12} strokeWidth={2.5} aria-hidden />
+        </span>
+        <div className="leading-tight" style={{ fontFamily: "Inter, system-ui, sans-serif" }}>
+          <p className="whitespace-nowrap text-[12px] font-bold leading-[15px] text-[#3E3531]">
+            RSVP en ligne inclus
+          </p>
+          <p className="whitespace-nowrap text-[11px] font-normal leading-[13px] text-[#766B65]">
+            Confirmation en 1 clic
+          </p>
+        </div>
+      </div>
+
+      {/* Illustration couple fontaine (Figma #1912:857) */}
+      <img
+        src={a.heroCoupleDrawing}
+        alt=""
+        aria-hidden
+        draggable={false}
+        className="pointer-events-none absolute z-[4] object-contain"
+        style={{ left: "1.56%", top: "40.92%", width: "19.06%", height: "43.71%" }}
+      />
+
+      {/* Cachet de cire doré SF (Figma #1908:646) */}
+      <img
+        src={a.heroWaxSeal}
+        alt=""
+        aria-hidden
+        draggable={false}
+        className="lw-float-on-hover absolute z-[4] cursor-default object-contain hover:drop-shadow-[0_10px_18px_rgba(62,53,49,0.22)]"
+        style={{ left: "85.78%", top: "62.67%", width: "14.22%", height: "32.53%" }}
+      />
+    </div>
+  );
+}
+
+/** Hero — mobile: rail animé · desktop: composition Figma 2036:33 */
 function HeroSection() {
   const navigate = useNavigate();
 
   return (
-    <section className="flex flex-1 flex-col overflow-x-hidden bg-[#F7F2EC] lg:justify-center lg:pb-20 lg:pt-14">
-      <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col lg:grid lg:flex-none lg:grid-cols-2 lg:items-center lg:gap-12 lg:px-8">
-        <div className="mx-auto flex w-full flex-col items-center px-6 pt-4 text-center lg:mx-0 lg:items-start lg:px-0 lg:pt-0 lg:text-left">
-          <h1 className="lw-hero w-full text-center lg:text-left lg:text-[48px] lg:leading-[1.12]">
+    <section className="flex flex-1 flex-col overflow-x-clip bg-[#F7F2EC] lg:justify-center lg:pb-[clamp(20px,5dvh,68px)] lg:pt-[clamp(16px,3dvh,36px)]">
+      <div className="mx-auto flex w-full max-w-[1440px] flex-1 flex-col lg:grid lg:flex-none lg:grid-cols-[minmax(0,1fr)_minmax(0,1.08fr)] lg:items-center lg:gap-6 lg:px-12 xl:px-[77px]">
+        <div className="mx-auto flex w-full flex-col items-center px-6 pt-4 text-center lg:mx-0 lg:items-start lg:px-0 lg:pt-4 lg:text-left">
+          <h1 className="lw-hero w-full text-center lg:text-left lg:text-[40px] lg:leading-[49px] lg:tracking-normal xl:text-[48px] xl:leading-[58px]">
             <span className="block whitespace-nowrap">Pour tous les moments</span>
-            <span className="block">qui comptent</span>
+            <span className="relative inline-block">
+              qui comptent
+              <img
+                src={a.heroHoliday}
+                alt="Holiday"
+                draggable={false}
+                className="pointer-events-none hidden lg:absolute lg:-top-[3px] lg:left-full lg:ml-[1px] lg:block lg:h-[29px] lg:w-auto lg:max-w-none xl:-top-[5px] xl:ml-[3px] xl:h-[35px]"
+              />
+            </span>
           </h1>
-          <p className="lw-hero-sub mt-[9px] text-center lg:mt-4 lg:max-w-[420px] lg:text-left lg:text-[20px] lg:leading-6">
+          <p className="lw-hero-sub mt-[9px] text-center lg:mt-[25px] lg:max-w-[420px] lg:text-left lg:text-[22px] lg:leading-[30px] xl:text-[26px] xl:leading-[34px]">
             Votre invitation de mariage,
             <br />
             à imprimer ou à partager.
@@ -70,19 +189,25 @@ function HeroSection() {
           <button
             type="button"
             onClick={() => navigate("/invitations-digital")}
-            className="mt-10 hidden h-[48px] items-center justify-center gap-2 rounded-full bg-[#A97C72] px-7 font-glacial text-[15px] font-medium leading-none text-white shadow-[0_8px_20px_rgba(75,66,66,0.18)] hover:bg-[#966B62] lg:inline-flex"
+            className="mt-10 hidden h-[64px] w-[270px] items-center justify-center gap-2.5 rounded-full bg-[#A97C72] px-6 font-glacial text-[18px] font-bold leading-[24px] text-white shadow-[0_8px_20px_rgba(168,125,115,0.28)] transition-colors hover:bg-[#966B62] lg:mt-[28px] lg:inline-flex xl:h-[68px] xl:w-[296px] xl:text-[20px]"
           >
             Découvrir la collection
-            <span aria-hidden className="text-[18px] leading-none">
+            <span aria-hidden className="text-[20px] leading-none">
               →
             </span>
           </button>
         </div>
 
-        {/* Rail full-bleed mobile : pas de margin/padding left-right */}
-        <div className="my-[25px] flex w-full justify-center lg:my-0">
+        {/* Mobile : rail full-bleed */}
+        <div className="my-[25px] flex w-full justify-center lg:hidden">
           <InviteRail />
         </div>
+
+        {/* Desktop : composition Figma 2036:33 */}
+        <DesktopHeroShowcase
+          onOpenCatalog={() => navigate("/invitations-digital")}
+          onOpenMajestic={() => navigate("/invitations-digital/majestic-white")}
+        />
 
         <div className="flex justify-center px-6 pb-[25px] lg:hidden">
           <button

@@ -12,12 +12,18 @@ export const homeDigitalAssets = {
   /** Page Merci — pigeon HD (pigeon 1.png) */
   merciPigeon: `${FIGMA}/merci-pigeon.png`,
 
-  // Hero — Figma Group 30 + slides séparés
+  // Hero — Figma Group 30 + slides séparés + Node 2036:33 desktop composition
   heroVisual: `${FIGMA}/hero-group30.png`,
   heroCenter: `${FIGMA}/hero-center.png`,
   heroSideLeft: `${FIGMA}/hero-side-left.png`,
   heroSideRight: `${FIGMA}/hero-side-right.png`,
   heroMask: `${FIGMA}/hero-mask.png`,
+  heroFrontPhone: `${FIGMA}/hero-front-phone.png`,
+  heroBackPhone: `${FIGMA}/hero-back-phone.png`,
+  heroWaxSeal: `${FIGMA}/hero-wax-seal.png`,
+  heroCoupleDrawing: `${FIGMA}/hero-couple-drawing.png`,
+  heroHeartPendant: `${FIGMA}/hero-heart-pendant.png`,
+  heroHoliday: `${FIGMA}/hero-holiday.png`,
 
   // Hero — covers Figma (dossier hero invi / Group 24–29)
   heroCoverSidi: `${FIGMA}/hero-cover-sidi.png`,
@@ -26,13 +32,17 @@ export const homeDigitalAssets = {
   heroCoverSakura: `${FIGMA}/hero-cover-sakura.png`,
   heroCoverBridgerton: `${FIGMA}/hero-cover-bridgerton.png`,
   heroCoverMajestic: `${FIGMA}/hero-cover-majestic.png`,
+  heroCoverBrezza: `${FIGMA}/hero-cover-brezza.png`,
   heroCoverCelestial: `${FIGMA}/hero-cover-celestial.png`,
   heroCoverRoaring20s: `${FIGMA}/hero-cover-roaring-20s.png`,
 
-  // Best-sellers — Figma Rectangle 53/54/55
+  // Best-sellers — Figma Rectangle 53/54/55 + Node 2040:33
   bestsellerCenter: `${FIGMA}/bs-center.png`,
   bestsellerLeft: `${FIGMA}/bs-left.png`,
   bestsellerRight: `${FIGMA}/bs-right.png`,
+  bsCard1: `${FIGMA}/bs-card-1.png`,
+  bsCard2: `${FIGMA}/bs-card-2.png`,
+  bsCard3: `${FIGMA}/bs-card-3.png`,
 
   // Expérience — hero invi / expr 1–4 (titre + texte dans l’image)
   webCard1: `${FIGMA}/exp-1.png`,
@@ -65,6 +75,7 @@ export const homeDigitalAssets = {
   catalogTileSakura: `${FIGMA}/card-sakura.png`,
   screenCapri: `${FIGMA}/screen-capri.png`,
   screenSakura: `${FIGMA}/screen-sakura.png`,
+  screenBrezza: `${FIGMA}/screen-brezza.png`,
   screenCelestial: `${FIGMA}/screen-celestial.png`,
   screenRoaring20s: `${FIGMA}/screen-roaring-20s.png`,
   // Phones seuls (home / other)
@@ -81,10 +92,11 @@ export const homeDigitalAssets = {
   etapePhone3: `${FIGMA}/etape-phone-3.png`,
   etapePhone4: `${FIGMA}/etape-phone-4.png`,
 
-  // Steps Digital — exports Figma (dossier hero invi)
+  // Steps Digital — exports Figma (dossier hero invi) + Node 2042:34 desktop envelope
   stepDigital1: `${FIGMA}/step-digital-1.png`,
   stepDigital2: `${FIGMA}/step-digital-2.png`,
   stepDigital3: `${FIGMA}/step-digital-3.png`,
+  etapeEnvelopeShowcase: `${FIGMA}/etape-envelope-showcase.png`,
 
   // Product overview digital — Figma 1238:1953
   productOverviewDigital: `${FIGMA}/product-overview-digital.png`,
@@ -123,6 +135,9 @@ export const homeDigitalAssets = {
   galleryDolce1: `${FIGMA}/gallery-dolce-1.jpg`,
   galleryDolce2: `${FIGMA}/gallery-dolce-2.jpg`,
   galleryDolce3: `${FIGMA}/gallery-dolce-3.jpg`,
+  galleryBrezza1: `${FIGMA}/gallery-brezza-1.jpg`,
+  galleryBrezza2: `${FIGMA}/gallery-brezza-2.jpg`,
+  galleryBrezza3: `${FIGMA}/gallery-brezza-3.jpg`,
   // legacy aliases (home / autres)
   heroSidi1: `${FIGMA}/hero-sidi-1.jpg`,
   heroSidi2: `${FIGMA}/hero-sidi-2.jpg`,
@@ -151,4 +166,5 @@ export const homeDigitalAssets = {
   avatar1: `${BASE}/avatar-1.jpg`,
   avatar2: `${BASE}/avatar-2.jpg`,
   avatar3: `${BASE}/avatar-3.jpg`,
+  dottedLine1: `${FIGMA}/dotted-line-1.png`,
 };
