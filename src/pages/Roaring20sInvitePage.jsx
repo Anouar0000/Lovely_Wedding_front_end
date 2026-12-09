@@ -70,11 +70,10 @@ const R20_PACK_RANGES = [
 /** Timeline: car drives on the gold line (x 25 → 406) */
 const CAR_W = 91;
 const CAR_H = 53;
-const CAR_START_X = 40;
+const CAR_START_X = 25;
 const CAR_MIN_X = 25;
 const CAR_MAX_X = 25 + 381 - CAR_W;
 const STEP_CENTERS = [86, 172, 258, 344];
-const STEP_W = 70;
 
 /** Absolute box at Figma coordinates */
 const box = (x, y, w, h, extra = {}) => ({
@@ -352,15 +351,16 @@ function Roaring20sInvitePage({
 
   // ── Timeline car ──────────────────────────────────────────────
   const [carX, setCarX] = useState(CAR_START_X);
-  const [stepsShown, setStepsShown] = useState(1);
+  const [stepsShown, setStepsShown] = useState(0);
   const dragRef = useRef(null);
   const carRef = useRef(null);
 
   const moveCar = (nextX) => {
     const x = Math.min(CAR_MAX_X, Math.max(CAR_MIN_X, nextX));
     setCarX(x);
-    const front = x + CAR_W;
-    const passed = STEP_CENTERS.filter((cx) => front >= cx - STEP_W / 2 + 10).length;
+    // an event appears once the middle of the car reaches it (left → right)
+    const carCenter = x + CAR_W / 2;
+    const passed = STEP_CENTERS.filter((cx) => carCenter >= cx).length;
     setStepsShown((prev) => Math.max(prev, passed));
   };
 
@@ -528,7 +528,8 @@ function Roaring20sInvitePage({
         style={{
           width: "100%",
           minHeight: previewMode || demoInMockup ? undefined : "100vh",
-          background: "#ffffff",
+          // dark art-deco sides so the white invite stands out on wide screens
+          background: "#14110d",
           display: "flex",
           justifyContent: "center",
           overflowX: "hidden",
