@@ -67,6 +67,15 @@ export const DIGITAL_CATALOG_PRODUCTS = [
     category: "Moderne",
     priceLabel: "À partir de 99 DT",
   },
+  {
+    id: "roaring-20s",
+    name: "Roaring 20's",
+    img: a.screenRoaring20s,
+    screen: a.screenRoaring20s,
+    to: "/invitations-digital/roaring-20s",
+    category: "Moderne",
+    priceLabel: "À partir de 99 DT",
+  },
 ];
 
 /** Tuile responsive (ratio Figma 189×224) — chassis iPhone (cadre fin + Dynamic Island). */

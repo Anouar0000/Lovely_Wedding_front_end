@@ -20,6 +20,7 @@ const SakuraKoiInvitePage = lazy(() => import('./pages/SakuraKoiInvitePage'));
 const BridgertonInvitePage = lazy(() => import('./pages/BridgertonInvitePage'));
 const MajesticWhiteInvitePage = lazy(() => import('./pages/MajesticWhiteInvitePage'));
 const CelestialInvitePage = lazy(() => import('./pages/CelestialInvitePage'));
+const Roaring20sInvitePage = lazy(() => import('./pages/Roaring20sInvitePage'));
 const SharedDigitalInvitePage = lazy(() => import('./pages/SharedDigitalInvitePage'));
 const AdminLayout = lazy(() => import('./components/admin/AdminLayout'));
 const LoginPage = lazy(() => import('./pages/LoginPage'));
@@ -83,6 +84,7 @@ function App() {
             <Route path="/digital-invitation/bridgerton" element={<BridgertonInvitePage />} />
             <Route path="/digital-invitation/majestic-white" element={<MajesticWhiteInvitePage />} />
             <Route path="/digital-invitation/celestial" element={<CelestialInvitePage />} />
+            <Route path="/digital-invitation/roaring-20s" element={<Roaring20sInvitePage />} />
             <Route path="/login" element={<LoginPage />} />
             <Route path="/signup" element={<SignUpPage />} />
             <Route path="/cart" element={<CartPage />} />

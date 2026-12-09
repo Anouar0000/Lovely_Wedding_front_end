@@ -6,6 +6,7 @@ import sidiBouSaidTemplate from "../data/digital/templates/sidi-bousaid.json";
 import bridgertonTemplate from "../data/digital/templates/bridgerton.json";
 import majesticWhiteTemplate from "../data/digital/templates/majestic-white.json";
 import celestialTemplate from "../data/digital/templates/celestial.json";
+import roaring20sTemplate from "../data/digital/templates/roaring-20s.json";
 import {
   TEMPLATE_SECTIONS,
   getDefaultActiveSections,
@@ -26,6 +27,7 @@ const SidiBouSaidInvitePage = lazy(() => import("../pages/SidiBouSaidInvitePage"
 const BridgertonInvitePage = lazy(() => import("../pages/BridgertonInvitePage"));
 const MajesticWhiteInvitePage = lazy(() => import("../pages/MajesticWhiteInvitePage"));
 const CelestialInvitePage = lazy(() => import("../pages/CelestialInvitePage"));
+const Roaring20sInvitePage = lazy(() => import("../pages/Roaring20sInvitePage"));
 
 export const DIGITAL_TEMPLATE_IDS = {
   DOLCE_VITA: dolceVitaTemplate.id,
@@ -35,6 +37,7 @@ export const DIGITAL_TEMPLATE_IDS = {
   BRIDGERTON: bridgertonTemplate.id,
   MAJESTIC_WHITE: majesticWhiteTemplate.id,
   CELESTIAL: celestialTemplate.id,
+  ROARING_20S: roaring20sTemplate.id,
 };
 
 export {
@@ -122,6 +125,16 @@ export const digitalInviteTemplates = [
     ),
     sections: TEMPLATE_SECTIONS[celestialTemplate.id],
     // Programme steps are edited as texts (programmeStep1…5), not with the timeline editor
+    fixedTimelineSteps: [],
+  },
+  {
+    id: roaring20sTemplate.id,
+    label: roaring20sTemplate.label,
+    description: roaring20sTemplate.description,
+    Component: Roaring20sInvitePage,
+    defaults: withActiveSections(roaring20sTemplate.sample, roaring20sTemplate.id),
+    sections: TEMPLATE_SECTIONS[roaring20sTemplate.id],
+    // Timeline steps are edited as texts (timelineStep1…4)
     fixedTimelineSteps: [],
   },
 ];
