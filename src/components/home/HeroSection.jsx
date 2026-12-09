@@ -1,7 +1,9 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { FiCheck } from "react-icons/fi";
+import { InvitationModeSwitcher } from "./DigitalHomeHeader";
 import { homeDigitalAssets as a } from "./homeDigitalAssets";
+import { INVITATION_VIDEOS } from "../../assets/videos/inviteVideos";
 
 const INVITES = [
   { name: "Sidi Bou Said", cover: a.heroCoverSidi },
@@ -53,14 +55,48 @@ function InviteRail() {
 
 /** Composition desktop Figma 2036:33 — 2 téléphones, badge RSVP et illustrations */
 function DesktopHeroShowcase({ onOpenCatalog, onOpenMajestic }) {
+  const [playBackPhoneVideo, setPlayBackPhoneVideo] = useState(() => {
+    if (typeof window === "undefined" || typeof window.matchMedia !== "function") {
+      return false;
+    }
+    return (
+      window.matchMedia("(min-width: 1024px)").matches &&
+      !window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    );
+  });
+
+  useEffect(() => {
+    if (typeof window === "undefined" || typeof window.matchMedia !== "function") {
+      return undefined;
+    }
+    const desktopMq = window.matchMedia("(min-width: 1024px)");
+    const motionMq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const update = () => {
+      setPlayBackPhoneVideo(desktopMq.matches && !motionMq.matches);
+    };
+    desktopMq.addEventListener("change", update);
+    motionMq.addEventListener("change", update);
+    return () => {
+      desktopMq.removeEventListener("change", update);
+      motionMq.removeEventListener("change", update);
+    };
+  }, []);
+
   return (
     <div
-      className="relative hidden w-full select-none justify-self-end lg:mt-2 lg:block"
+      className="relative hidden w-full select-none justify-self-end lg:mt-0 lg:block"
       style={{
         aspectRatio: "640 / 501",
-        maxWidth: "clamp(380px, calc((100dvh - 250px) * 1.277), 640px)",
+        maxWidth: "clamp(380px, calc((100dvh - 265px) * 1.277), 640px)",
       }}
     >
+      {/* Cercle décoratif taupe/marron en arrière-plan (Figma #1912:843 — 573×573) */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute z-[0] aspect-square rounded-full bg-[#C4A69C]/20"
+        style={{ left: "11.56%", top: "-7.39%", width: "89.53%" }}
+      />
+
       {/* Pendentif cœurs (Figma #1912:858) */}
       <img
         src={a.heroHeartPendant}
@@ -81,12 +117,26 @@ function DesktopHeroShowcase({ onOpenCatalog, onOpenMajestic }) {
       >
         <div className="relative h-full w-full rounded-[32px] bg-[#1F1C1B] p-[3.77%] shadow-[0_20px_48px_-18px_rgba(62,53,49,0.28)]">
           <div className="h-full w-full overflow-hidden rounded-[25px] bg-[#F7F2EC]">
-            <img
-              src={a.heroBackPhone}
-              alt="Aperçu invitation avec ruban blanc"
-              className="h-full w-full object-cover object-center transition-transform duration-500 group-hover:scale-[1.03]"
-              draggable={false}
-            />
+            {playBackPhoneVideo ? (
+              <video
+                src={INVITATION_VIDEOS["majestic-white"]}
+                poster={a.heroBackPhone}
+                autoPlay
+                loop
+                muted
+                playsInline
+                preload="metadata"
+                aria-label="Aperçu vidéo Majestic White avec ruban blanc"
+                className="h-full w-full object-cover object-center transition-transform duration-500 group-hover:scale-[1.03]"
+              />
+            ) : (
+              <img
+                src={a.heroBackPhone}
+                alt="Aperçu invitation avec ruban blanc"
+                className="h-full w-full object-cover object-center transition-transform duration-500 group-hover:scale-[1.03]"
+                draggable={false}
+              />
+            )}
           </div>
           <span
             className="pointer-events-none absolute left-1/2 top-[4.38%] h-[3.81%] w-[25.66%] -translate-x-1/2 rounded-full bg-[#1F1C1B]"
@@ -122,7 +172,7 @@ function DesktopHeroShowcase({ onOpenCatalog, onOpenMajestic }) {
 
       {/* Badge flottant RSVP (Figma Floating_RSVP_Badge #1912:829) */}
       <div
-        className="lw-float-on-hover absolute z-[4] flex cursor-default items-center gap-2.5 rounded-[12px] bg-white px-3.5 py-2 shadow-[0_6px_22px_rgba(62,53,49,0.08)] hover:shadow-[0_14px_30px_rgba(62,53,49,0.16)]"
+        className="pointer-events-none absolute z-[4] flex items-center gap-2.5 rounded-[12px] bg-white px-3.5 py-2 shadow-[0_6px_22px_rgba(62,53,49,0.08)]"
         style={{ left: "0%", top: "26.15%", minWidth: "33.44%" }}
       >
         <span className="flex size-[22px] shrink-0 items-center justify-center rounded-full bg-[#B28F85] text-white">
@@ -154,7 +204,7 @@ function DesktopHeroShowcase({ onOpenCatalog, onOpenMajestic }) {
         alt=""
         aria-hidden
         draggable={false}
-        className="lw-float-on-hover absolute z-[4] cursor-default object-contain hover:drop-shadow-[0_10px_18px_rgba(62,53,49,0.22)]"
+        className="pointer-events-none absolute z-[4] object-contain"
         style={{ left: "85.78%", top: "62.67%", width: "14.22%", height: "32.53%" }}
       />
     </div>
@@ -166,60 +216,69 @@ function HeroSection() {
   const navigate = useNavigate();
 
   return (
-    <section className="flex flex-1 flex-col overflow-x-clip bg-[#F7F2EC] lg:justify-center lg:pb-[clamp(20px,5dvh,68px)] lg:pt-[clamp(16px,3dvh,36px)]">
-      <div className="mx-auto flex w-full max-w-[1440px] flex-1 flex-col lg:grid lg:flex-none lg:grid-cols-[minmax(0,1fr)_minmax(0,1.08fr)] lg:items-center lg:gap-6 lg:px-12 xl:px-[77px]">
-        <div className="mx-auto flex w-full flex-col items-center px-6 pt-4 text-center lg:mx-0 lg:items-start lg:px-0 lg:pt-4 lg:text-left">
-          <h1 className="lw-hero w-full text-center lg:text-left lg:text-[40px] lg:leading-[49px] lg:tracking-normal xl:text-[48px] xl:leading-[58px]">
-            <span className="block whitespace-nowrap">Pour tous les moments</span>
-            <span className="relative inline-block">
-              qui comptent
-              <img
-                src={a.heroHoliday}
-                alt="Holiday"
-                draggable={false}
-                className="pointer-events-none hidden lg:absolute lg:-top-[3px] lg:left-full lg:ml-[1px] lg:block lg:h-[29px] lg:w-auto lg:max-w-none xl:-top-[5px] xl:ml-[3px] xl:h-[35px]"
-              />
-            </span>
-          </h1>
-          <p className="lw-hero-sub mt-[9px] text-center lg:mt-[25px] lg:max-w-[420px] lg:text-left lg:text-[22px] lg:leading-[30px] xl:text-[26px] xl:leading-[34px]">
-            Votre invitation de mariage,
-            <br />
-            à imprimer ou à partager.
-          </p>
-          <button
-            type="button"
-            onClick={() => navigate("/invitations-digital")}
-            className="mt-10 hidden h-[64px] w-[270px] items-center justify-center gap-2.5 rounded-full bg-[#A97C72] px-6 font-glacial text-[18px] font-bold leading-[24px] text-white shadow-[0_8px_20px_rgba(168,125,115,0.28)] transition-colors hover:bg-[#966B62] lg:mt-[28px] lg:inline-flex xl:h-[68px] xl:w-[296px] xl:text-[20px]"
-          >
-            Découvrir la collection
-            <span aria-hidden className="text-[20px] leading-none">
-              →
-            </span>
-          </button>
-        </div>
-
-        {/* Mobile : rail full-bleed */}
-        <div className="my-[25px] flex w-full justify-center lg:hidden">
-          <InviteRail />
-        </div>
-
-        {/* Desktop : composition Figma 2036:33 */}
-        <DesktopHeroShowcase
-          onOpenCatalog={() => navigate("/invitations-digital")}
-          onOpenMajestic={() => navigate("/invitations-digital/majestic-white")}
+    <section className="flex flex-1 flex-col overflow-x-clip bg-[#F7F2EC] lg:justify-center lg:pb-[clamp(24px,4.5dvh,56px)] lg:pt-[clamp(16px,3dvh,36px)]">
+      <div className="mx-auto flex w-full max-w-[1440px] flex-1 flex-col lg:flex-none lg:px-12 xl:px-[77px]">
+        {/* Desktop Switcher : centré juste au-dessus du sommet du grand téléphone */}
+        <InvitationModeSwitcher
+          mode="digitale"
+          navigate={navigate}
+          wrapperClassName="relative z-20 hidden justify-center lg:mb-2 lg:flex"
         />
 
-        <div className="flex justify-center px-6 pb-[25px] lg:hidden">
-          <button
-            type="button"
-            onClick={() => navigate("/invitations-digital")}
-            className="inline-flex h-[48px] w-auto items-center justify-center gap-2 rounded-full bg-[#A97C72] px-7 font-glacial text-[15px] font-medium leading-none text-white shadow-[0_8px_20px_rgba(75,66,66,0.18)] hover:bg-[#966B62]"
-          >
-            Découvrir la collection
-            <span aria-hidden className="text-[18px] leading-none">
-              →
-            </span>
-          </button>
+        <div className="flex flex-1 flex-col lg:grid lg:flex-none lg:grid-cols-[minmax(0,1fr)_minmax(0,1.08fr)] lg:items-center lg:gap-6">
+          <div className="mx-auto flex w-full flex-col items-center px-6 pt-4 text-center lg:mx-0 lg:items-start lg:px-0 lg:pt-4 lg:text-left">
+            <h1 className="lw-hero w-full text-center lg:text-left lg:text-[40px] lg:leading-[49px] lg:tracking-normal xl:text-[48px] xl:leading-[58px]">
+              <span className="block whitespace-nowrap">Pour tous les moments</span>
+              <span className="relative inline-block">
+                qui comptent
+                <img
+                  src={a.heroHoliday}
+                  alt="Holiday"
+                  draggable={false}
+                  className="pointer-events-none hidden lg:absolute lg:-top-[3px] lg:left-full lg:ml-[1px] lg:block lg:h-[29px] lg:w-auto lg:max-w-none xl:-top-[5px] xl:ml-[3px] xl:h-[35px]"
+                />
+              </span>
+            </h1>
+            <p className="lw-hero-sub mt-[9px] text-center lg:mt-[25px] lg:max-w-[420px] lg:text-left lg:text-[22px] lg:leading-[30px] xl:text-[26px] xl:leading-[34px]">
+              Votre invitation de mariage,
+              <br />
+              à imprimer ou à partager.
+            </p>
+            <button
+              type="button"
+              onClick={() => navigate("/invitations-digital")}
+              className="mt-10 hidden h-[64px] w-[270px] items-center justify-center gap-2.5 rounded-full bg-[#A97C72] px-6 font-glacial text-[18px] font-bold leading-[24px] text-white shadow-none transition-[background-color,box-shadow] duration-200 hover:bg-[#966B62] hover:shadow-[0_8px_20px_rgba(168,125,115,0.28)] lg:mt-[28px] lg:inline-flex xl:h-[68px] xl:w-[296px] xl:text-[20px]"
+            >
+              Découvrir la collection
+              <span aria-hidden className="text-[20px] leading-none">
+                →
+              </span>
+            </button>
+          </div>
+
+          {/* Mobile : rail full-bleed */}
+          <div className="my-[25px] flex w-full justify-center lg:hidden">
+            <InviteRail />
+          </div>
+
+          {/* Desktop : composition Figma 2036:33 */}
+          <DesktopHeroShowcase
+            onOpenCatalog={() => navigate("/invitations-digital")}
+            onOpenMajestic={() => navigate("/invitations-digital/majestic-white")}
+          />
+
+          <div className="flex justify-center px-6 pb-[25px] lg:hidden">
+            <button
+              type="button"
+              onClick={() => navigate("/invitations-digital")}
+              className="inline-flex h-[48px] w-auto items-center justify-center gap-2 rounded-full bg-[#A97C72] px-7 font-glacial text-[15px] font-medium leading-none text-white shadow-[0_8px_20px_rgba(75,66,66,0.18)] hover:bg-[#966B62]"
+            >
+              Découvrir la collection
+              <span aria-hidden className="text-[18px] leading-none">
+                →
+              </span>
+            </button>
+          </div>
         </div>
       </div>
     </section>

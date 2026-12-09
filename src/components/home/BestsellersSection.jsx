@@ -1,12 +1,7 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { FaPause, FaPlay } from "react-icons/fa";
 import { homeDigitalAssets as a } from "./homeDigitalAssets";
 import { INVITATION_VIDEOS } from "../../assets/videos/inviteVideos";
-import majesticInsideVideo from "../../assets/videos/majestic white inside.mp4";
-import sakuraInsideVideo from "../../assets/videos/sakura koi inside.mp4";
-import flowerBranchVideo from "../../assets/videos/Flower_appearing_from_branch_20261015115421.mp4";
-import koiSwimVideo from "../../assets/videos/Animate_fish_swimming_20260930202922.mp4";
 
 /** Mobile : taille dynamique selon la carte centrée */
 const MOBILE_CARDS = [
@@ -27,107 +22,106 @@ const MOBILE_CARDS = [
   },
 ];
 
-/** Desktop : carrousel Figma 2040:33 — 3 cartes info/vidéo par invitation */
+/** Desktop : 6 vidéos individuelles (3 visibles à la fois, style Gisou) */
 const DESKTOP_BESTSELLERS = [
   {
     slug: "bridgerton",
     title: "Bridgerton",
     subtitle: "Enveloppe nacrée · Version Digitale",
-    cards: [
-      { poster: a.bsCard1, video: INVITATION_VIDEOS.bridgerton, label: "Aperçu Bridgerton" },
-      { poster: a.bsCard2, video: flowerBranchVideo, label: "Détail dentelle Bridgerton" },
-      { poster: a.bsCard3, video: majesticInsideVideo, label: "Cachet & papeterie Bridgerton" },
-    ],
+    poster: a.bsCard1,
+    video: INVITATION_VIDEOS.bridgerton,
   },
   {
     slug: "majestic-white",
     title: "Majestic White",
     subtitle: "Dentelle & cachet · Version Digitale",
-    cards: [
-      { poster: a.heroCoverMajestic, video: INVITATION_VIDEOS["majestic-white"], label: "Aperçu Majestic White" },
-      { poster: a.galleryMajestic2, video: majesticInsideVideo, label: "Intérieur Majestic White" },
-      { poster: a.galleryMajestic3, video: flowerBranchVideo, label: "Détails Majestic White" },
-    ],
+    poster: a.heroCoverMajestic,
+    video: INVITATION_VIDEOS["majestic-white"],
   },
   {
     slug: "sidi-bousaid",
     title: "Sidi Bou Said",
     subtitle: "Côte méditerranéenne · Version Digitale",
-    cards: [
-      { poster: a.heroCoverSidi, video: INVITATION_VIDEOS["sidi-bousaid"], label: "Aperçu Sidi Bou Said" },
-      { poster: a.gallerySidi2, video: "/assets/digital/sidi-bousaid/entrance.mp4", label: "Entrée Sidi Bou Said" },
-      { poster: a.gallerySidi3, video: INVITATION_VIDEOS["sidi-bousaid"], label: "Détails Sidi Bou Said" },
-    ],
+    poster: a.heroCoverSidi,
+    video: INVITATION_VIDEOS["sidi-bousaid"],
   },
   {
     slug: "dolce-vita",
     title: "Dolce Vita",
     subtitle: "Riviera italienne · Version Digitale",
-    cards: [
-      { poster: a.heroCoverDolce, video: INVITATION_VIDEOS["dolce-vita"], label: "Aperçu Dolce Vita" },
-      { poster: a.galleryDolce2, video: INVITATION_VIDEOS["dolce-vita"], label: "Programme Dolce Vita" },
-      { poster: a.galleryDolce3, video: INVITATION_VIDEOS["dolce-vita"], label: "Menu & RSVP Dolce Vita" },
-    ],
+    poster: a.heroCoverDolce,
+    video: INVITATION_VIDEOS["dolce-vita"],
   },
   {
     slug: "club-capri",
     title: "Club Capri",
     subtitle: "French Riviera · Version Digitale",
-    cards: [
-      { poster: a.heroCoverCapri, video: INVITATION_VIDEOS["club-capri"], label: "Aperçu Club Capri" },
-      { poster: a.galleryCapri2, video: "/assets/digital/club-capri/entrance.mp4", label: "Cartes postales Club Capri" },
-      { poster: a.galleryCapri3, video: INVITATION_VIDEOS["club-capri"], label: "Détails Club Capri" },
-    ],
+    poster: a.heroCoverCapri,
+    video: INVITATION_VIDEOS["club-capri"],
   },
   {
     slug: "sakura-koi",
     title: "Sakura Koi",
     subtitle: "Jardin japonais · Version Digitale",
-    cards: [
-      { poster: a.heroCoverSakura, video: INVITATION_VIDEOS["sakura-koi"], label: "Aperçu Sakura Koi" },
-      { poster: a.gallerySakura2, video: sakuraInsideVideo, label: "Intérieur Sakura Koi" },
-      { poster: a.gallerySakura3, video: koiSwimVideo, label: "Animation koï Sakura" },
-    ],
-  },
-  {
-    slug: "brezza-marina",
-    title: "Brezza Marina",
-    subtitle: "Vague & perles · Version Digitale",
-    cards: [
-      { poster: a.heroCoverBrezza, video: INVITATION_VIDEOS["brezza-marina"], label: "Aperçu Brezza Marina" },
-      { poster: a.galleryBrezza2, video: INVITATION_VIDEOS["brezza-marina"], label: "Chronologie Brezza Marina" },
-      { poster: a.galleryBrezza3, video: INVITATION_VIDEOS["brezza-marina"], label: "Détails Brezza Marina" },
-    ],
-  },
-  {
-    slug: "celestial",
-    title: "Celestial",
-    subtitle: "Thème astral · Version Digitale",
-    cards: [
-      { poster: a.heroCoverCelestial, video: INVITATION_VIDEOS.celestial, label: "Aperçu Celestial" },
-      { poster: a.galleryCelestial2, video: "/assets/digital/celestial/entrance.mp4", label: "Constellations Celestial" },
-      { poster: a.galleryCelestial3, video: INVITATION_VIDEOS.celestial, label: "Programme Celestial" },
-    ],
+    poster: a.heroCoverSakura,
+    video: INVITATION_VIDEOS["sakura-koi"],
   },
 ];
 
-/** Best-sellers — mobile: rail centré · desktop: Figma 2040:33 */
+const VISIBLE_SLOTS = 3;
+const MAX_WINDOW_START = DESKTOP_BESTSELLERS.length - VISIBLE_SLOTS; // 3
+
+function computeLayoutMetrics(viewportWidth, windowHeight) {
+  const safeViewportW = viewportWidth > 0 ? viewportWidth : 950;
+  const safeWindowH = windowHeight > 0 ? windowHeight : 860;
+  const gap = safeViewportW >= 820 ? 30 : 20;
+  const maxByViewportHeight = Math.min(550, Math.max(330, safeWindowH - 235));
+  const maxByViewportWidth = (safeViewportW - 2 * gap) / 1.6182;
+  const hBig = Math.floor(Math.max(310, Math.min(maxByViewportHeight, maxByViewportWidth)));
+  const wBig = Math.round(hBig * 0.6);
+  const hSmall = Math.round(hBig * (420 / 550));
+  const wSmall = Math.round(hSmall * (280 / 420));
+  return { gap, hBig, wBig, hSmall, wSmall, step: wSmall + gap };
+}
+
+/** Best-sellers — mobile: rail centré · desktop: vitrine 6 vidéos glissables (3 visibles) */
 function BestsellersSection() {
   const navigate = useNavigate();
   const railRef = useRef(null);
   const cardRefs = useRef([]);
-  const videoRefs = useRef([]);
-  const trackRef = useRef(null);
-  const slideTimerRef = useRef(0);
+  const viewportRef = useRef(null);
+  const activeVideoRef = useRef(null);
 
   /** Mobile active card (featured = 1 au chargement) */
   const [mobileActiveIndex, setMobileActiveIndex] = useState(1);
-  /** Desktop active invitation index */
-  const [desktopIndex, setDesktopIndex] = useState(0);
-  const desktopIndexRef = useRef(0);
-  desktopIndexRef.current = desktopIndex;
-  /** Which of the 3 cards (0, 1, 2) is currently playing video, or null */
-  const [playingCardIdx, setPlayingCardIdx] = useState(null);
+
+  /** Desktop: active video index (0..5) + viewport start index (0..3) + manual pause toggle */
+  const [activeIdx, setActiveIdx] = useState(0);
+  const [windowStart, setWindowStart] = useState(0);
+  const [isPausedManually, setIsPausedManually] = useState(false);
+
+  /** Responsive dimensions for exact 3-card fit without overflow */
+  const [metrics, setMetrics] = useState(() =>
+    computeLayoutMetrics(
+      typeof window !== "undefined" ? Math.min(950, window.innerWidth - 460) : 950,
+      typeof window !== "undefined" ? window.innerHeight : 860
+    )
+  );
+
+  /** Smooth pointer drag state */
+  const [isDragging, setIsDragging] = useState(false);
+  const [dragOffsetPx, setDragOffsetPx] = useState(0);
+  const dragStateRef = useRef({
+    pointerId: null,
+    startX: 0,
+    lastX: 0,
+    lastTime: 0,
+    velocityX: 0,
+    deltaX: 0,
+    didMove: false,
+    suppressClick: false,
+  });
+  const suppressTimerRef = useRef(0);
 
   useEffect(() => {
     const rail = railRef.current;
@@ -178,69 +172,179 @@ function BestsellersSection() {
     };
   }, []);
 
+  /** Measure desktop carousel viewport cleanly */
+  const updateMetrics = useCallback(() => {
+    const vp = viewportRef.current;
+    if (!vp) return;
+    const width = vp.clientWidth;
+    if (width <= 0) return;
+    setMetrics(computeLayoutMetrics(width, window.innerHeight));
+  }, []);
+
+  useLayoutEffect(() => {
+    updateMetrics();
+    const vp = viewportRef.current;
+    if (!vp) return undefined;
+
+    let ro = null;
+    if (typeof ResizeObserver !== "undefined") {
+      ro = new ResizeObserver(updateMetrics);
+      ro.observe(vp);
+    }
+    window.addEventListener("resize", updateMetrics);
+    return () => {
+      if (ro) ro.disconnect();
+      window.removeEventListener("resize", updateMetrics);
+    };
+  }, [updateMetrics]);
+
+  /** Auto-play the active video whenever activeIdx changes (unless manually paused) */
   useEffect(() => {
-    videoRefs.current.forEach((el, idx) => {
-      if (!el) return;
-      if (playingCardIdx === idx) {
-        el.currentTime = 0;
-        el.play().catch(() => {});
-      } else {
-        el.pause();
-      }
-    });
-  }, [playingCardIdx, desktopIndex]);
+    const vid = activeVideoRef.current;
+    if (!vid) return;
+    if (isPausedManually) {
+      vid.pause();
+    } else {
+      vid.play().catch(() => {});
+    }
+  }, [activeIdx, isPausedManually]);
 
   useEffect(() => {
     return () => {
-      window.clearTimeout(slideTimerRef.current);
+      window.clearTimeout(suppressTimerRef.current);
     };
   }, []);
 
-  const totalDesktop = DESKTOP_BESTSELLERS.length;
-  const activeItem = DESKTOP_BESTSELLERS[desktopIndex];
+  const selectVideoIndex = useCallback((nextIdx) => {
+    const clamped = Math.max(0, Math.min(DESKTOP_BESTSELLERS.length - 1, nextIdx));
+    const nextStart = Math.min(clamped, MAX_WINDOW_START);
+    setActiveIdx(clamped);
+    setWindowStart(nextStart);
+    setIsPausedManually(false);
+  }, []);
 
-  const selectTemplate = (nextIndex) => {
-    const normalized = ((nextIndex % totalDesktop) + totalDesktop) % totalDesktop;
-    if (normalized === desktopIndexRef.current) return;
+  const handleCardClick = (idx) => {
+    if (dragStateRef.current.suppressClick) return;
+    if (idx === activeIdx) {
+      setIsPausedManually((prev) => !prev);
+    } else {
+      selectVideoIndex(idx);
+    }
+  };
 
-    const dir = normalized > desktopIndexRef.current ? -1 : 1;
-    const track = trackRef.current;
-    window.clearTimeout(slideTimerRef.current);
+  /** Apply rubber-band resistance only when dragging beyond 0 or MAX_WINDOW_START */
+  const clampTrackOffsetWithResistance = (rawTranslateX) => {
+    const minTranslate = -MAX_WINDOW_START * metrics.step;
+    if (rawTranslateX > 0) {
+      return rawTranslateX * 0.25;
+    }
+    if (rawTranslateX < minTranslate) {
+      return minTranslate + (rawTranslateX - minTranslate) * 0.25;
+    }
+    return rawTranslateX;
+  };
 
-    if (!track) {
-      setDesktopIndex(normalized);
-      setPlayingCardIdx(null);
+  const handlePointerDown = (e) => {
+    if (e.button !== 0 && e.pointerType === "mouse") return;
+    const now = performance.now();
+    dragStateRef.current = {
+      active: true,
+      pointerId: e.pointerId,
+      startX: e.clientX,
+      lastX: e.clientX,
+      lastTime: now,
+      velocityX: 0,
+      deltaX: 0,
+      didMove: false,
+      suppressClick: false,
+    };
+  };
+
+  const handlePointerMove = (e) => {
+    const ds = dragStateRef.current;
+    if (!ds.active || ds.pointerId !== e.pointerId) return;
+
+    const now = performance.now();
+    const dt = Math.max(1, now - ds.lastTime);
+    const instVel = (e.clientX - ds.lastX) / dt;
+    ds.velocityX = ds.velocityX * 0.6 + instVel * 0.4;
+    ds.lastX = e.clientX;
+    ds.lastTime = now;
+    ds.deltaX = e.clientX - ds.startX;
+
+    if (!ds.didMove && Math.abs(ds.deltaX) >= 6) {
+      ds.didMove = true;
+      setIsDragging(true);
+      if (e.currentTarget.setPointerCapture) {
+        try {
+          e.currentTarget.setPointerCapture(e.pointerId);
+        } catch {
+          /* ignore pointer capture restrictions */
+        }
+      }
+    }
+    if (ds.didMove) {
+      setDragOffsetPx(ds.deltaX);
+    }
+  };
+
+  const finishDrag = (e) => {
+    const ds = dragStateRef.current;
+    if (!ds.active || ds.pointerId !== e.pointerId) return;
+
+    const didMove = ds.didMove;
+    const deltaX = ds.deltaX;
+    const velocityX = ds.velocityX;
+
+    ds.active = false;
+    ds.pointerId = null;
+    setIsDragging(false);
+    setDragOffsetPx(0);
+
+    if (!didMove) return;
+
+    ds.suppressClick = true;
+    window.clearTimeout(suppressTimerRef.current);
+    suppressTimerRef.current = window.setTimeout(() => {
+      dragStateRef.current.suppressClick = false;
+    }, 80);
+
+    const baseX = -windowStart * metrics.step;
+    const projectedX = baseX + deltaX + velocityX * 110;
+    const rawStep = -projectedX / metrics.step;
+
+    // Last 3 items special behavior:
+    // - Dragging past the end (or swiping left while at windowStart === 3) plays the rightmost video (#5) in place.
+    // - The middle video (#4) among the final 3 stays click-only; dragging back right returns smoothly.
+    if (
+      rawStep > MAX_WINDOW_START + 0.18 ||
+      (windowStart === MAX_WINDOW_START && activeIdx === MAX_WINDOW_START && deltaX < -28)
+    ) {
+      setWindowStart(MAX_WINDOW_START);
+      setActiveIdx(DESKTOP_BESTSELLERS.length - 1);
+      setIsPausedManually(false);
       return;
     }
 
-    track.style.transition =
-      "transform 170ms cubic-bezier(0.4, 0, 1, 1), opacity 170ms ease-out";
-    track.style.transform = `translate3d(${dir * 48}px, 0, 0)`;
-    track.style.opacity = "0";
+    if (windowStart === MAX_WINDOW_START && activeIdx > MAX_WINDOW_START && deltaX > 28 && rawStep > MAX_WINDOW_START - 0.5) {
+      setWindowStart(MAX_WINDOW_START);
+      setActiveIdx(MAX_WINDOW_START);
+      setIsPausedManually(false);
+      return;
+    }
 
-    slideTimerRef.current = window.setTimeout(() => {
-      if (trackRef.current) {
-        trackRef.current.style.transition = "none";
-        trackRef.current.style.transform = `translate3d(${-dir * 40}px, 0, 0)`;
-      }
-      setDesktopIndex(normalized);
-      setPlayingCardIdx(null);
-
-      requestAnimationFrame(() => {
-        requestAnimationFrame(() => {
-          if (!trackRef.current) return;
-          trackRef.current.style.transition =
-            "transform 300ms cubic-bezier(0.22, 1, 0.36, 1), opacity 260ms ease-out";
-          trackRef.current.style.transform = "translate3d(0, 0, 0)";
-          trackRef.current.style.opacity = "1";
-        });
-      });
-    }, 160);
+    const snappedWindow = Math.max(0, Math.min(MAX_WINDOW_START, Math.round(rawStep)));
+    setWindowStart(snappedWindow);
+    setActiveIdx(snappedWindow);
+    setIsPausedManually(false);
   };
 
-  const toggleCardVideo = (cardIdx) => {
-    setPlayingCardIdx((prev) => (prev === cardIdx ? null : cardIdx));
-  };
+  const activeItem = DESKTOP_BESTSELLERS[activeIdx];
+  const baseTranslateX = -windowStart * metrics.step;
+  const currentTranslateX = isDragging
+    ? clampTrackOffsetWithResistance(baseTranslateX + dragOffsetPx)
+    : baseTranslateX;
+  const viewportTrackWidth = metrics.wBig + metrics.wSmall * 2 + metrics.gap * 2;
 
   return (
     <section className="overflow-x-clip bg-white pb-12 pt-8 lg:flex lg:min-h-[100dvh] lg:flex-col lg:justify-center lg:pb-[clamp(24px,4dvh,52px)] lg:pt-[clamp(80px,10dvh,108px)]">
@@ -302,11 +406,11 @@ function BestsellersSection() {
         </div>
       </div>
 
-      {/* ─── Desktop layout (Figma 2040:33) ─── */}
+      {/* ─── Desktop layout (6 videos, 3 visible, Gisou-style track) ─── */}
       <div className="mx-auto hidden w-full max-w-[1440px] lg:block lg:px-12 xl:px-[77px]">
-        <div className="flex items-center gap-8 xl:gap-[20px]">
-          {/* Left column (x: 0..316) */}
-          <div className="w-[290px] shrink-0 xl:w-[316px]">
+        <div className="flex items-center gap-6 xl:gap-[24px]">
+          {/* Left column (active selection details) */}
+          <div className="w-[270px] shrink-0 xl:w-[316px]">
             <h2 className="font-lora text-[42px] font-medium leading-[50px] tracking-normal text-[#4B4242] xl:text-[48px] xl:leading-[58px]">
               Best-Sellers
             </h2>
@@ -316,7 +420,6 @@ function BestsellersSection() {
               le plus aimées.
             </p>
 
-            {/* Thin rose divider line (#1978:606 — 91px) */}
             <div className="mt-[28px] h-px w-[91px] bg-[#A97C72] xl:mt-[32px]" aria-hidden />
 
             {/* Active model details */}
@@ -339,130 +442,109 @@ function BestsellersSection() {
             </button>
           </div>
 
-          {/* Right column: 3 info/video cards for the selected template */}
-          <div
-            ref={trackRef}
-            style={{ willChange: "transform, opacity" }}
-            className="flex min-w-0 flex-1 items-center gap-6 xl:gap-[32px]"
-          >
-            {/* Card 1 — Large Showcase Card (330x550) */}
-            {(() => {
-              const card = activeItem.cards[0];
-              const isPlaying = playingCardIdx === 0;
-              return (
-                <div
-                  className="group relative shrink-0 overflow-hidden rounded-[22px] bg-[#F7F2EC] shadow-[0_14px_38px_rgba(62,53,49,0.12)]"
-                  style={{
-                    height: "clamp(360px, calc(100dvh - 230px), 550px)",
-                    aspectRatio: "330 / 550",
-                  }}
-                >
-                  <button
-                    type="button"
-                    aria-label={isPlaying ? `Mettre en pause ${card.label}` : `Lire ${card.label}`}
-                    onClick={() => toggleCardVideo(0)}
-                    className="relative block h-full w-full cursor-pointer text-left"
-                  >
-                    {isPlaying ? (
-                      <video
-                        ref={(el) => {
-                          videoRefs.current[0] = el;
-                        }}
-                        src={card.video}
-                        playsInline
-                        muted
-                        loop
-                        className="h-full w-full object-cover"
-                      />
-                    ) : (
-                      <img
-                        src={card.poster}
-                        alt={card.label}
-                        className="pointer-events-none h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.02]"
-                        draggable={false}
-                      />
-                    )}
+          {/* Right column: 3-card sliding viewport */}
+          <div className="min-w-0 flex-1 overflow-hidden" ref={viewportRef}>
+            <div
+              onPointerDown={handlePointerDown}
+              onPointerMove={handlePointerMove}
+              onPointerUp={finishDrag}
+              onPointerCancel={finishDrag}
+              onDragStart={(e) => e.preventDefault()}
+              style={{
+                width: viewportTrackWidth,
+                height: metrics.hBig,
+              }}
+              className={`relative select-none touch-pan-y overflow-hidden ${
+                isDragging ? "cursor-grabbing" : "cursor-grab"
+              }`}
+            >
+              <div
+                className="flex h-full items-center"
+                style={{
+                  gap: `${metrics.gap}px`,
+                  transform: `translate3d(${currentTranslateX}px, 0, 0)`,
+                  transition: isDragging
+                    ? "none"
+                    : "transform 460ms cubic-bezier(0.22, 1, 0.36, 1)",
+                  willChange: "transform",
+                }}
+              >
+                {DESKTOP_BESTSELLERS.map((item, idx) => {
+                  const isActive = idx === activeIdx;
+                  const w = isActive ? metrics.wBig : metrics.wSmall;
+                  const h = isActive ? metrics.hBig : metrics.hSmall;
 
-                    {/* Top-right play/pause badge (#1976:133 — 36x36) */}
-                    <span
-                      aria-hidden
-                      className="pointer-events-none absolute right-[20px] top-[20px] z-10 flex size-[36px] items-center justify-center rounded-full bg-[#1A1817]/45 text-white backdrop-blur-sm transition-transform group-hover:scale-105 group-hover:bg-[#1A1817]/70"
-                    >
-                      {isPlaying ? (
-                        <FaPause size={11} />
-                      ) : (
-                        <FaPlay size={11} className="ml-0.5" />
-                      )}
-                    </span>
-                  </button>
-                </div>
-              );
-            })()}
-
-            {/* Cards 2 & 3 — Smaller Detail Video Cards (280x420) */}
-            {[1, 2].map((cardIdx) => {
-              const card = activeItem.cards[cardIdx];
-              const isPlaying = playingCardIdx === cardIdx;
-              return (
-                <button
-                  key={`${activeItem.slug}-card-${cardIdx}`}
-                  type="button"
-                  onClick={() => toggleCardVideo(cardIdx)}
-                  aria-label={isPlaying ? `Mettre en pause ${card.label}` : `Lire ${card.label}`}
-                  className={`group relative shrink-0 cursor-pointer overflow-hidden rounded-[22px] bg-[#F7F2EC] transition-all duration-300 ${
-                    cardIdx === 2 ? "hidden xl:block" : ""
-                  } ${isPlaying ? "opacity-100 shadow-[0_14px_38px_rgba(62,53,49,0.14)]" : "opacity-[0.88] hover:opacity-100"}`}
-                  style={{
-                    height: "clamp(275px, calc((100dvh - 230px) * 0.7636), 420px)",
-                    aspectRatio: "280 / 420",
-                  }}
-                >
-                  {isPlaying ? (
-                    <video
-                      ref={(el) => {
-                        videoRefs.current[cardIdx] = el;
+                  return (
+                    <button
+                      key={item.slug}
+                      type="button"
+                      onClick={() => handleCardClick(idx)}
+                      aria-label={
+                        isActive
+                          ? isPausedManually
+                            ? `Reprendre ${item.title}`
+                            : `Mettre en pause ${item.title}`
+                          : `Afficher et lire ${item.title}`
+                      }
+                      style={{
+                        width: `${w}px`,
+                        height: `${h}px`,
+                        transition: isDragging
+                          ? "none"
+                          : "width 460ms cubic-bezier(0.22, 1, 0.36, 1), height 460ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 300ms ease",
                       }}
-                      src={card.video}
-                      playsInline
-                      muted
-                      loop
-                      className="h-full w-full object-cover"
-                    />
-                  ) : (
-                    <img
-                      src={card.poster}
-                      alt={card.label}
-                      className="pointer-events-none h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
-                      draggable={false}
-                    />
-                  )}
+                      className={`group relative shrink-0 overflow-hidden rounded-[22px] bg-[#1A1817] text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#A97C72] ${
+                        isActive
+                          ? "shadow-[0_14px_38px_rgba(62,53,49,0.18)]"
+                          : "shadow-[0_8px_22px_rgba(62,53,49,0.1)]"
+                      }`}
+                    >
+                      {isActive ? (
+                        <video
+                          key={item.slug}
+                          ref={activeVideoRef}
+                          src={item.video}
+                          poster={item.poster}
+                          autoPlay
+                          muted
+                          loop
+                          playsInline
+                          preload="metadata"
+                          draggable={false}
+                          className="pointer-events-none h-full w-full object-cover"
+                        />
+                      ) : (
+                        <img
+                          src={item.poster}
+                          alt={item.title}
+                          draggable={false}
+                          className="pointer-events-none h-full w-full object-cover brightness-[0.65] transition-all duration-300 group-hover:scale-[1.03] group-hover:brightness-[0.8]"
+                        />
+                      )}
 
-                  <span
-                    aria-hidden
-                    className={`pointer-events-none absolute left-1/2 top-1/2 flex size-[52px] -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-white/85 text-[#3E3531] shadow-sm transition-all group-hover:scale-110 ${
-                      isPlaying ? "opacity-0 group-hover:opacity-100" : "opacity-100"
-                    }`}
-                  >
-                    {isPlaying ? (
-                      <FaPause size={15} />
-                    ) : (
-                      <FaPlay size={15} className="ml-0.5" />
-                    )}
-                  </span>
-                </button>
-              );
-            })}
+                      {/* Dark tint layer on inactive cards */}
+                      {!isActive ? (
+                        <div
+                          aria-hidden
+                          className="pointer-events-none absolute inset-0 bg-[#1A1817]/30 transition-opacity duration-300 group-hover:opacity-60"
+                        />
+                      ) : null}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
           </div>
         </div>
 
-        {/* Pagination dots (centered under carousel area — y: 624 in Figma) */}
+        {/* Pagination dots (1 per video, 0..5) */}
         <div
           className="mt-[clamp(24px,4.5dvh,64px)] flex items-center justify-center gap-[9px]"
           role="tablist"
           aria-label="Modèles best-sellers"
         >
           {DESKTOP_BESTSELLERS.map((item, idx) => {
-            const active = idx === desktopIndex;
+            const active = idx === activeIdx;
             return (
               <button
                 key={item.slug}
@@ -470,7 +552,7 @@ function BestsellersSection() {
                 role="tab"
                 aria-selected={active}
                 aria-label={item.title}
-                onClick={() => selectTemplate(idx)}
+                onClick={() => selectVideoIndex(idx)}
                 className={
                   active
                     ? "h-[7px] w-[25px] rounded-full bg-[#332B29] transition-all"

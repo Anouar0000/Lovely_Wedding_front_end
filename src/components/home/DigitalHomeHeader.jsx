@@ -8,8 +8,51 @@ import { useFavorites } from "../../context/FavoritesContext";
 import FavoritesHeartIcon from "../icons/FavoritesHeartIcon";
 import LovelyMobileDrawer from "./LovelyMobileDrawer";
 
-/** Figma Lucide: 24px, stroke 1.5 */
+/** Lucide SVG : 24px, stroke 1.5 */
 const iconProps = { size: 24, strokeWidth: 1.5, "aria-hidden": true };
+
+/** Switcher Digitale / Imprimée (couleur alignée sur #A97C72) */
+export function InvitationModeSwitcher({ mode, navigate, wrapperClassName }) {
+  const activeClass =
+    "flex h-9 flex-1 items-center justify-center gap-1.5 rounded-full bg-[#A97C72] px-3 font-glacial text-[13px] font-semibold leading-none text-white shadow-[0_6px_16px_rgba(168,125,115,0.32)] transition-colors lg:h-full lg:gap-2 lg:font-urbanist lg:text-[15px]";
+  const inactiveClass =
+    "flex h-9 flex-1 items-center justify-center gap-1.5 rounded-full bg-transparent px-3 font-glacial text-[13px] font-medium leading-none text-[#A97C72] transition-colors hover:bg-[#F7F2EC]/70 lg:h-full lg:gap-2 lg:font-urbanist lg:text-[15px]";
+
+  return (
+    <div className={wrapperClassName}>
+      <div
+        className="inline-flex h-11 w-[228px] items-center gap-1 rounded-full bg-white p-1 shadow-[0_4px_16px_rgba(62,53,49,0.06)] lg:pointer-events-auto lg:h-[46px] lg:w-[258px] lg:p-[4px]"
+        role="tablist"
+        aria-label="Type d'invitation"
+      >
+        <button
+          type="button"
+          role="tab"
+          aria-selected={mode === "digitale"}
+          className={mode === "digitale" ? activeClass : inactiveClass}
+          onClick={() => {
+            if (mode !== "digitale") navigate("/");
+          }}
+        >
+          <FiSmartphone className="size-[15px] shrink-0 lg:size-[17px]" aria-hidden />
+          Digitale
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={mode === "imprimee"}
+          className={mode === "imprimee" ? activeClass : inactiveClass}
+          onClick={() => {
+            if (mode !== "imprimee") navigate("/imprimee");
+          }}
+        >
+          <FiPrinter className="size-[15px] shrink-0 lg:size-[17px]" aria-hidden />
+          Imprimée
+        </button>
+      </div>
+    </div>
+  );
+}
 
 /**
  * @param {"digitale" | "imprimee" | "none"} mode
@@ -161,46 +204,11 @@ function DigitalHomeHeader({
         </header>
 
         {showToggle ? (
-          <div className="relative z-20 flex justify-center bg-[#F7F2EC] px-4 pb-3 pt-6 lg:pointer-events-none lg:bg-transparent lg:pb-0 lg:pt-[clamp(16px,3.8dvh,48px)]">
-            <div
-              className="inline-flex h-12 w-[244px] items-center gap-1 rounded-full bg-white p-1 lg:pointer-events-auto lg:h-[clamp(50px,6.5dvh,62px)] lg:w-[315px] lg:p-[6px]"
-              role="tablist"
-              aria-label="Type d'invitation"
-            >
-              <button
-                type="button"
-                role="tab"
-                aria-selected={mode === "digitale"}
-                className={
-                  mode === "digitale"
-                    ? "flex h-10 flex-1 items-center justify-center gap-2 rounded-full bg-[#C4A69C] px-3 font-glacial text-[14px] font-semibold leading-none text-white shadow-[0_4px_12px_rgba(196,166,156,0.45)] lg:h-full lg:font-urbanist lg:text-[17px] lg:shadow-[0_4px_10px_rgba(51,43,41,0.18)]"
-                    : "flex h-10 flex-1 items-center justify-center gap-2 rounded-full bg-transparent px-3 font-glacial text-[14px] font-medium leading-none text-[#C4A69C] lg:h-full lg:font-urbanist lg:text-[18px]"
-                }
-                onClick={() => {
-                  if (mode !== "digitale") navigate("/");
-                }}
-              >
-                <FiSmartphone className="size-[16px] shrink-0 lg:size-[22px]" aria-hidden />
-                Digitale
-              </button>
-              <button
-                type="button"
-                role="tab"
-                aria-selected={mode === "imprimee"}
-                className={
-                  mode === "imprimee"
-                    ? "flex h-10 flex-1 items-center justify-center gap-2 rounded-full bg-[#C4A69C] px-3 font-glacial text-[14px] font-semibold leading-none text-white shadow-[0_4px_12px_rgba(196,166,156,0.45)] lg:h-full lg:font-urbanist lg:text-[17px] lg:shadow-[0_4px_10px_rgba(51,43,41,0.18)]"
-                    : "flex h-10 flex-1 items-center justify-center gap-2 rounded-full bg-transparent px-3 font-glacial text-[14px] font-medium leading-none text-[#C4A69C] lg:h-full lg:font-urbanist lg:text-[18px]"
-                }
-                onClick={() => {
-                  if (mode !== "imprimee") navigate("/imprimee");
-                }}
-              >
-                <FiPrinter className="size-[16px] shrink-0 lg:size-[22px]" aria-hidden />
-                Imprimée
-              </button>
-            </div>
-          </div>
+          <InvitationModeSwitcher
+            mode={mode}
+            navigate={navigate}
+            wrapperClassName="relative z-20 flex justify-center bg-[#F7F2EC] px-4 pb-3 pt-7 lg:hidden"
+          />
         ) : null}
 
         <div id="lovely-mobile-menu">
@@ -326,47 +334,11 @@ function DigitalHomeHeader({
         </div>
 
         {showToggle ? (
-          <div className="flex justify-center px-4 pb-3 pt-6 lg:pb-7 lg:pt-4">
-            {/* Figma Switcher: 244×48 */}
-            <div
-              className="inline-flex h-12 w-[244px] items-center gap-1 rounded-full bg-white p-1 lg:w-[280px]"
-              role="tablist"
-              aria-label="Type d'invitation"
-            >
-              <button
-                type="button"
-                role="tab"
-                aria-selected={mode === "digitale"}
-                className={
-                  mode === "digitale"
-                    ? "flex h-10 flex-1 items-center justify-center gap-2 rounded-full bg-[#C4A69C] px-3 font-glacial text-[14px] font-semibold leading-none text-white shadow-[0_4px_12px_rgba(196,166,156,0.45)]"
-                    : "flex h-10 flex-1 items-center justify-center gap-2 rounded-full bg-transparent px-3 font-glacial text-[14px] font-medium leading-none text-[#C4A69C]"
-                }
-                onClick={() => {
-                  if (mode !== "digitale") navigate("/");
-                }}
-              >
-                <FiSmartphone className="size-[16px] shrink-0" aria-hidden />
-                Digitale
-              </button>
-              <button
-                type="button"
-                role="tab"
-                aria-selected={mode === "imprimee"}
-                className={
-                  mode === "imprimee"
-                    ? "flex h-10 flex-1 items-center justify-center gap-2 rounded-full bg-[#C4A69C] px-3 font-glacial text-[14px] font-semibold leading-none text-white shadow-[0_4px_12px_rgba(196,166,156,0.45)]"
-                    : "flex h-10 flex-1 items-center justify-center gap-2 rounded-full bg-transparent px-3 font-glacial text-[14px] font-medium leading-none text-[#C4A69C]"
-                }
-                onClick={() => {
-                  if (mode !== "imprimee") navigate("/imprimee");
-                }}
-              >
-                <FiPrinter className="size-[16px] shrink-0" aria-hidden />
-                Imprimée
-              </button>
-            </div>
-          </div>
+          <InvitationModeSwitcher
+            mode={mode}
+            navigate={navigate}
+            wrapperClassName="flex justify-center px-4 pb-3 pt-7 lg:pb-7 lg:pt-6"
+          />
         ) : null}
       </header>
 
