@@ -2,14 +2,14 @@ import React from "react";
 import { useNavigate } from "react-router-dom";
 import { FiPrinter, FiSmartphone } from "react-icons/fi";
 
-/** Switcher Digitale / Imprimée — Figma #1902:498 (desktop 315×62, couleur #A97C72) */
+/** Switcher Digitale / Imprimée — Figma #1902:498 (desktop 315×62, couleur #A1092B) */
 export function InvitationModeSwitcher({ mode, navigate: navigateProp, wrapperClassName }) {
   const routerNavigate = useNavigate();
   const navigate = navigateProp || routerNavigate;
   const activeClass =
-    "flex h-10 flex-1 items-center justify-center gap-2 rounded-full bg-[#A97C72] px-3 font-glacial text-[14px] font-semibold leading-none text-white shadow-[0_6px_16px_rgba(168,125,115,0.32)] transition-colors lg:h-full lg:font-urbanist lg:text-[17px]";
+    "flex h-10 flex-1 items-center justify-center gap-2 rounded-full bg-lw-primary px-3 font-glacial text-[14px] font-semibold leading-none text-white shadow-[0_4px_10px_#332b292e] transition-colors lg:h-full lg:font-urbanist lg:text-[17px]";
   const inactiveClass =
-    "flex h-10 flex-1 items-center justify-center gap-2 rounded-full bg-transparent px-3 font-glacial text-[14px] font-medium leading-none text-[#A97C72] transition-colors hover:bg-[#F7F2EC]/70 lg:h-full lg:font-urbanist lg:text-[18px]";
+    "flex h-10 flex-1 items-center justify-center gap-2 rounded-full bg-transparent px-3 font-glacial text-[14px] font-medium leading-none text-lw-primary transition-colors hover:bg-[#F7F2EC]/70 lg:h-full lg:font-urbanist lg:text-[18px]";
 
   return (
     <div className={wrapperClassName}>

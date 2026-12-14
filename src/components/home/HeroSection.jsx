@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { FiCheck } from "react-icons/fi";
+import { FiArrowRight, FiCheck } from "react-icons/fi";
 import { InvitationModeSwitcher } from "./InvitationModeSwitcher";
 import { homeDigitalAssets as a } from "./homeDigitalAssets";
 import { INVITATION_VIDEOS } from "../../assets/videos/inviteVideos";
@@ -191,7 +191,7 @@ function DesktopHeroShowcase({ onOpenCatalog, onOpenMajestic }) {
         className="pointer-events-none absolute z-[4] flex items-center gap-2.5 rounded-[12px] bg-white px-3.5 py-2 shadow-[0_6px_22px_rgba(62,53,49,0.08)]"
         style={{ left: "0%", top: "26.15%", minWidth: "33.44%" }}
       >
-        <span className="flex size-[22px] shrink-0 items-center justify-center rounded-full bg-[#B28F85] text-white">
+        <span className="flex size-[22px] shrink-0 items-center justify-center rounded-full bg-lw-primary text-white">
           <FiCheck size={12} strokeWidth={2.5} aria-hidden />
         </span>
         <div className="leading-tight" style={{ fontFamily: "Inter, system-ui, sans-serif" }}>
@@ -263,12 +263,10 @@ function HeroSection() {
             <button
               type="button"
               onClick={() => navigate("/invitations-digital")}
-              className="mt-10 hidden h-[64px] w-[270px] items-center justify-center gap-2.5 rounded-full bg-[#A97C72] px-6 font-glacial text-[18px] font-bold leading-[24px] text-white shadow-none transition-[background-color,box-shadow] duration-200 hover:bg-[#966B62] hover:shadow-[0_8px_20px_rgba(168,125,115,0.28)] lg:mt-[28px] lg:inline-flex xl:h-[68px] xl:w-[296px] xl:text-[20px]"
+              className="mt-10 hidden h-[56px] min-w-[285px] items-center whitespace-nowrap justify-center gap-[10px] rounded-full bg-lw-primary pl-6 pr-5 font-glacial text-[20px] font-bold leading-[24px] text-white shadow-[0_8px_10px_#a87d7347] transition-colors duration-200 hover:bg-lw-primaryHover lg:mt-[28px] lg:inline-flex"
             >
               Découvrir la collection
-              <span aria-hidden className="text-[20px] leading-none">
-                →
-              </span>
+              <FiArrowRight aria-hidden className="size-[22px] shrink-0" strokeWidth={1.75} />
             </button>
           </div>
 
@@ -287,12 +285,10 @@ function HeroSection() {
             <button
               type="button"
               onClick={() => navigate("/invitations-digital")}
-              className="inline-flex h-[48px] w-auto items-center justify-center gap-2 rounded-full bg-[#A97C72] px-7 font-glacial text-[15px] font-medium leading-none text-white shadow-[0_8px_20px_rgba(75,66,66,0.18)] hover:bg-[#966B62]"
+              className="inline-flex h-[48px] w-auto items-center justify-center gap-2 rounded-full bg-lw-primary pl-6 pr-5 font-glacial text-[16px] font-bold leading-none text-white shadow-[0_8px_10px_#a87d7347] transition-colors duration-200 hover:bg-lw-primaryHover"
             >
               Découvrir la collection
-              <span aria-hidden className="text-[18px] leading-none">
-                →
-              </span>
+              <FiArrowRight aria-hidden className="size-[18px] shrink-0" strokeWidth={1.75} />
             </button>
           </div>
         </div>

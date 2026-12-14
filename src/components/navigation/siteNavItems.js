@@ -69,9 +69,6 @@ export const SITE_NAV_ITEMS = [
   ...(SHOW_EXTRAS ? [EXTRAS_ITEM] : []),
 ];
 
-/** Primary call to action, right of the bar / bottom of the drawer */
-export const SITE_NAV_CTA = { label: "Créer mon invitation", to: "/invitations-digital" };
-
 /** Section ids that light up a nav item while on screen (home pages only) */
 export const TRACKED_SECTIONS = ["save-the-dates", "forfaits", "our-story", "faq", "livraison"];
 

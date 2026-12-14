@@ -9,7 +9,7 @@ import FavoritesHeartIcon from "../icons/FavoritesHeartIcon";
 import LanguageSwitch from "./LanguageSwitch";
 import SiteMobileDrawer from "./SiteMobileDrawer";
 import { useActiveSection, useNavLinks, useSmartHeader } from "./navHooks";
-import { SITE_NAV_CTA, SITE_NAV_ITEMS, isNavItemActive } from "./siteNavItems";
+import { SITE_NAV_ITEMS, isNavItemActive } from "./siteNavItems";
 
 /** Text link with a red underline that grows from the centre */
 const navLinkClass = (active) =>
@@ -329,7 +329,7 @@ function SiteHeader() {
             </span>
           </a>
 
-          {/* ── Right: language · favourites · account · cart · CTA */}
+          {/* ── Right: language · favourites · account · cart */}
           <div className="flex shrink-0 items-center gap-3 xl:gap-4">
             <LanguageSwitch className="hidden lg:inline-flex" />
             <button
@@ -358,16 +358,6 @@ function SiteHeader() {
               <LuShoppingBag size={25} strokeWidth={1.5} aria-hidden />
               <CountBadge count={itemCount} />
             </button>
-            <a
-              href={SITE_NAV_CTA.to}
-              onClick={(e) => {
-                e.preventDefault();
-                navigate(SITE_NAV_CTA.to);
-              }}
-              className="ml-1 hidden h-11 items-center whitespace-nowrap rounded-full bg-lw-primary px-5 font-glacial text-[15px] font-bold leading-none text-white shadow-[0_8px_10px_rgba(168,125,115,0.28)] transition-[background-color,transform] duration-200 hover:-translate-y-px hover:bg-lw-primaryHover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lw-primary motion-reduce:transition-none lg:inline-flex xl:h-12 xl:px-6 xl:text-[16px]"
-            >
-              {SITE_NAV_CTA.label}
-            </a>
           </div>
         </div>
       </header>

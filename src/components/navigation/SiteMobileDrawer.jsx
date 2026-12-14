@@ -6,7 +6,7 @@ import { useFavorites } from "../../context/FavoritesContext";
 import { homeDigitalAssets as a } from "../home/homeDigitalAssets";
 import LanguageSwitch from "./LanguageSwitch";
 import { useNavLinks } from "./navHooks";
-import { SITE_NAV_CTA, SITE_NAV_ITEMS } from "./siteNavItems";
+import { SITE_NAV_ITEMS } from "./siteNavItems";
 
 /** Rows slide in one after another when the drawer opens */
 const stagger = (open, index) => ({
@@ -177,7 +177,7 @@ function SiteMobileDrawer({ open, onClose, onAccount }) {
           </ul>
         </nav>
 
-        {/* Bottom: favourites · account · language · CTA */}
+        {/* Bottom: favourites · account · language */}
         {(() => {
           const s = stagger(open, SITE_NAV_ITEMS.length);
           return (
@@ -207,13 +207,6 @@ function SiteMobileDrawer({ open, onClose, onAccount }) {
                 </button>
                 <LanguageSwitch className="ml-auto" />
               </div>
-              <button
-                type="button"
-                onClick={() => go(SITE_NAV_CTA.to)}
-                className="mt-4 flex h-[52px] w-full items-center justify-center rounded-full bg-lw-primary font-glacial text-[17px] font-bold text-white shadow-[0_8px_10px_rgba(168,125,115,0.28)] transition-colors hover:bg-lw-primaryHover"
-              >
-                {SITE_NAV_CTA.label}
-              </button>
             </div>
           );
         })()}
