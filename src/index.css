@@ -228,29 +228,23 @@ body.hide-scrollbar::-webkit-scrollbar,
   }
 }
 
-@keyframes lw-hover-float {
-  0%,
-  100% {
-    transform: translateY(0);
+@keyframes lw-spin-slow {
+  from {
+    transform: rotate(0deg);
   }
-  50% {
-    transform: translateY(-10px);
+  to {
+    transform: rotate(360deg);
   }
 }
 
-.lw-float-on-hover {
-  transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1), filter 300ms ease, box-shadow 300ms ease;
-  will-change: transform;
-}
-
-.lw-float-on-hover:hover {
-  animation: lw-hover-float 2.2s ease-in-out infinite;
+.lw-spin-slow {
+  animation: lw-spin-slow 22s linear infinite;
+  transform-origin: center;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .lw-float-on-hover:hover {
+  .lw-spin-slow {
     animation: none !important;
-    transform: none !important;
   }
   .hero-marquee {
     animation: none !important;

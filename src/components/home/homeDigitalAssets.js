@@ -97,6 +97,11 @@ export const homeDigitalAssets = {
   stepDigital2: `${FIGMA}/step-digital-2.png`,
   stepDigital3: `${FIGMA}/step-digital-3.png`,
   etapeEnvelopeShowcase: `${FIGMA}/etape-envelope-showcase.png`,
+  etapeEnvelopeBack: `${FIGMA}/etape-envelope-back.png`,
+  etapeEnvelopeFront: `${FIGMA}/etape-envelope-front.png`,
+  etapeLetterLeft: `${FIGMA}/etape-letter-left.png`,
+  etapeLetterCenter: `${FIGMA}/etape-letter-center.png`,
+  etapeLetterRight: `${FIGMA}/etape-letter-right.png`,
 
   // Product overview digital — Figma 1238:1953
   productOverviewDigital: `${FIGMA}/product-overview-digital.png`,

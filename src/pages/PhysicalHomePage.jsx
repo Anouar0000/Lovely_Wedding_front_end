@@ -1,6 +1,6 @@
 import React, { Suspense, lazy, useEffect } from "react";
 import { useLocation } from "react-router-dom";
-import HomeModeSwitch from "../components/home/HomeModeSwitch";
+import InvitationModeSwitcher from "../components/home/InvitationModeSwitcher";
 import SiteHeader from "../components/navigation/SiteHeader";
 import DigitalHomeFooter from "../components/home/DigitalHomeFooter";
 import PhysicalHeroSection from "../components/home/physical/PhysicalHeroSection";
@@ -50,7 +50,10 @@ function PhysicalHomePage() {
     <div className="min-h-screen overflow-x-hidden bg-[#F7F2EC] font-glacial text-lw-text">
       <div className="flex flex-col bg-[#F7F2EC] lg:min-h-[100dvh]">
         <SiteHeader />
-        <HomeModeSwitch mode="imprimee" />
+        <InvitationModeSwitcher
+          mode="imprimee"
+          wrapperClassName="flex justify-center px-4 pb-3 pt-7 lg:pb-7 lg:pt-6"
+        />
         <PhysicalHeroSection />
       </div>
       <main>
