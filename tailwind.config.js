@@ -18,6 +18,10 @@ module.exports = {
           line: "#E8E2DC",
           sage: "#BAB8A3",
           footer: "#D0C7BE",
+          // Figma "Lovely Wedding" variables (node 14:6)
+          primary: "#A1092B", // main color 5 — buttons, active states, links
+          primaryHover: "#B11A3C", // main color 4
+          ink: "#332B29", // text & icon 2 — nav text
         },
         customColor: {
           1: "#EFEBE4",

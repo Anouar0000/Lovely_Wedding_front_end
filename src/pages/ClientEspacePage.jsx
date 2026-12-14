@@ -6,7 +6,7 @@ import { useAuth } from "../components/auth/AuthProvider";
 import { listDigitalInvitesForClient } from "../services/digitalInvites";
 import { getDigitalInviteTemplate } from "../templates/digitalInviteTemplates";
 import { isAdminEmail } from "../services/users";
-import DigitalHomeHeader from "../components/home/DigitalHomeHeader";
+import SiteHeader from "../components/navigation/SiteHeader";
 import DigitalHomeFooter from "../components/home/DigitalHomeFooter";
 
 function ClientEspacePage() {
@@ -45,7 +45,7 @@ function ClientEspacePage() {
 
   return (
     <div className="flex min-h-screen flex-col overflow-x-hidden bg-white font-glacial text-lw-text">
-      <DigitalHomeHeader mode="none" />
+      <SiteHeader />
 
       <main className="mx-auto w-full max-w-6xl flex-1 px-5 py-10 lg:px-8 lg:py-14">
         <div className="flex flex-wrap items-end justify-between gap-4">

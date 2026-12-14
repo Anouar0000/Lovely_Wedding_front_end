@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter, Routes, Route, useLocation } from "react-router-dom";
 import HomePage from "./HomePage";
@@ -50,5 +50,6 @@ test("renders Main Digital landmark sections", () => {
 test("Imprimée toggle navigates to physical home", async () => {
   renderHome();
   await userEvent.click(screen.getByRole("tab", { name: /imprimée/i }));
-  expect(screen.getByTestId("location")).toHaveTextContent("/imprimee");
+  // the pill slides first, then the page changes
+  await waitFor(() => expect(screen.getByTestId("location")).toHaveTextContent("/imprimee"));
 });

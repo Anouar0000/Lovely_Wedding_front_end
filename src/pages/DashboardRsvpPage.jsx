@@ -4,7 +4,7 @@ import { FiArrowLeft, FiRefreshCw, FiUsers } from "react-icons/fi";
 import { useAuth } from "../components/auth/AuthProvider";
 import { getDigitalInviteById } from "../services/digitalInvites";
 import { listRsvpByInviteId } from "../services/rsvp";
-import DigitalHomeHeader from "../components/home/DigitalHomeHeader";
+import SiteHeader from "../components/navigation/SiteHeader";
 import DigitalHomeFooter from "../components/home/DigitalHomeFooter";
 
 function formatDate(value) {
@@ -193,7 +193,7 @@ function DashboardRsvpPage({ clientMode = false }) {
   if (clientMode) {
     return (
       <div className="flex min-h-screen flex-col overflow-x-hidden bg-white font-glacial text-lw-text">
-        <DigitalHomeHeader mode="none" />
+        <SiteHeader />
         <div className="flex-1">{body}</div>
         <DigitalHomeFooter />
       </div>

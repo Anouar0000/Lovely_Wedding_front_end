@@ -13,7 +13,7 @@ import {
   normalizeEmail,
   recordLoginFailure,
 } from "../lib/authSecurity";
-import DigitalHomeHeader from "../components/home/DigitalHomeHeader";
+import SiteHeader from "../components/navigation/SiteHeader";
 import DigitalHomeFooter from "../components/home/DigitalHomeFooter";
 
 const fieldClass =
@@ -103,7 +103,7 @@ function LoginPage() {
 
   return (
     <div className="flex min-h-screen flex-col overflow-x-hidden bg-white font-glacial text-[#4B4242]">
-      <DigitalHomeHeader mode="none" context="digitale" />
+      <SiteHeader />
 
       <main className="flex flex-1 items-center justify-center bg-[#F7F2EC] px-4 py-12 lg:py-16">
         <section className="w-full max-w-[428px] border border-[#A19A9A] bg-white px-5 py-10 md:max-w-md md:px-10">

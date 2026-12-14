@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import { FiChevronDown, FiStar, FiX } from "react-icons/fi";
-import DigitalHomeHeader from "../components/home/DigitalHomeHeader";
+import SiteHeader from "../components/navigation/SiteHeader";
 import DigitalHomeFooter from "../components/home/DigitalHomeFooter";
 import WriteReviewModal from "../components/catalog/WriteReviewModal";
 import {
@@ -196,7 +196,7 @@ function InvitationModelPage() {
   if (!model) {
     return (
       <div className="flex min-h-screen flex-col bg-white font-glacial text-lw-text">
-        <DigitalHomeHeader mode="none" context="imprimee" />
+        <SiteHeader />
         <p className="flex-1 p-10 text-center text-lw-muted">Aucun modèle sélectionné.</p>
         <DigitalHomeFooter />
       </div>
@@ -245,7 +245,7 @@ function InvitationModelPage() {
   return (
     <>
     <div className="flex min-h-screen flex-col overflow-x-hidden bg-white pb-[max(96px,calc(72px+env(safe-area-inset-bottom,0px)))] font-glacial text-lw-text lg:pb-0">
-      <DigitalHomeHeader mode="none" context="imprimee" />
+      <SiteHeader />
 
       <nav className="mx-auto flex w-full max-w-[428px] flex-wrap items-center gap-x-2 gap-y-1 px-4 pt-6 text-[14px] text-lw-text lg:max-w-6xl lg:px-8 lg:pt-10">
         <Link to="/imprimee" className="hover:text-lw-accent">

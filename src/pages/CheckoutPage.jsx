@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from "react";
 import { Link, Navigate } from "react-router-dom";
-import DigitalHomeHeader from "../components/home/DigitalHomeHeader";
+import SiteHeader from "../components/navigation/SiteHeader";
 import DigitalHomeFooter from "../components/home/DigitalHomeFooter";
 import { useCart } from "../context/CartContext";
 import { useAuth } from "../components/auth/AuthProvider";
@@ -80,7 +80,7 @@ function CheckoutPage() {
 
   return (
     <div className="flex min-h-screen flex-col overflow-x-hidden bg-white font-glacial text-[#4B4242]">
-      <DigitalHomeHeader mode="none" />
+      <SiteHeader />
 
       <main className="mx-auto w-full max-w-[428px] flex-1 px-4 pb-12 pt-6 md:max-w-3xl lg:grid lg:max-w-6xl lg:grid-cols-[1.2fr_0.8fr] lg:gap-10 lg:px-8 lg:pb-16 lg:pt-10">
         <section>

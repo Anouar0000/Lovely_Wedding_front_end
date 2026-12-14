@@ -1,7 +1,7 @@
 import React from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { FiMinus, FiPlus, FiTrash2 } from "react-icons/fi";
-import DigitalHomeHeader from "../components/home/DigitalHomeHeader";
+import SiteHeader from "../components/navigation/SiteHeader";
 import DigitalHomeFooter from "../components/home/DigitalHomeFooter";
 import { useCart } from "../context/CartContext";
 
@@ -11,7 +11,7 @@ function CartPage() {
 
   return (
     <div className="flex min-h-screen flex-col overflow-x-hidden bg-white font-glacial text-[#4B4242]">
-      <DigitalHomeHeader mode="none" />
+      <SiteHeader />
 
       <main className="mx-auto w-full max-w-[428px] flex-1 px-4 pb-12 pt-6 md:max-w-3xl lg:max-w-6xl lg:px-8 lg:pb-16 lg:pt-10">
         <nav className="flex flex-wrap items-center gap-2 text-[14px] leading-[18px] text-[#4B4242]">

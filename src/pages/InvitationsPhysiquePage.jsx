@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import { FiFilter, FiX } from "react-icons/fi";
 import FavoritesHeartIcon from "../components/icons/FavoritesHeartIcon";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import DigitalHomeHeader from "../components/home/DigitalHomeHeader";
+import SiteHeader from "../components/navigation/SiteHeader";
 import DigitalHomeFooter from "../components/home/DigitalHomeFooter";
 import CatalogFilterSheet from "../components/catalog/CatalogFilterSheet";
 import { useFavorites } from "../context/FavoritesContext";
@@ -138,7 +138,7 @@ function InvitationsPhysiquePage() {
 
   return (
     <div className="flex min-h-screen flex-col overflow-x-hidden bg-white font-glacial text-lw-text">
-      <DigitalHomeHeader mode="none" context="imprimee" />
+      <SiteHeader />
 
       <main className="mx-auto w-full max-w-[428px] flex-1 px-4 pb-[18px] lg:max-w-6xl lg:px-8 lg:pb-[18px]">
         <nav className="flex flex-wrap items-center gap-2 pt-6 text-[14px] text-lw-text lg:pt-10">

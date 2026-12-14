@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import DigitalHomeHeader from "../components/home/DigitalHomeHeader";
+import SiteHeader from "../components/navigation/SiteHeader";
 import DigitalHomeFooter from "../components/home/DigitalHomeFooter";
 import { useCart } from "../context/CartContext";
 import { getOrderById } from "../services/orders";
@@ -80,7 +80,7 @@ function PaymentResultPage() {
 
   return (
     <div className="flex min-h-screen flex-col overflow-x-hidden bg-white font-glacial text-lw-text">
-      <DigitalHomeHeader mode="none" />
+      <SiteHeader />
 
       <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-10 lg:px-8 lg:py-16">
         <p className="text-center font-glacial text-xs font-semibold uppercase tracking-[0.22em] text-lw-accent lg:text-left">
