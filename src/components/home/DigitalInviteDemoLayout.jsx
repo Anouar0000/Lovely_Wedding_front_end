@@ -1,6 +1,6 @@
 import React from "react";
 import { Outlet } from "react-router-dom";
-import DigitalHomeHeader from "./DigitalHomeHeader";
+import SiteHeader from "../navigation/SiteHeader";
 
 /**
  * Shell vitrine pour les démos /digital-invitation/* —
@@ -10,7 +10,7 @@ import DigitalHomeHeader from "./DigitalHomeHeader";
 function DigitalInviteDemoLayout() {
   return (
     <div className="flex min-h-screen flex-col bg-[#F7F2EC]">
-      <DigitalHomeHeader mode="none" />
+      <SiteHeader />
       <div className="min-h-0 flex-1">
         <Outlet />
       </div>

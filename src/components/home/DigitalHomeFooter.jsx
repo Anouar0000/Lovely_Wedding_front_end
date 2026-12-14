@@ -51,7 +51,7 @@ function DigitalHomeFooter() {
           />
           <button
             type="submit"
-            className="absolute right-0 top-1/2 flex h-[42px] w-[96px] -translate-y-1/2 items-center justify-center rounded-full bg-[#A97C72] font-glacial text-[14px] font-bold leading-6 text-white hover:bg-[#966B62]"
+            className="absolute right-0 top-1/2 flex h-[42px] w-[96px] -translate-y-1/2 items-center justify-center rounded-full bg-lw-primary font-glacial text-[14px] font-bold leading-6 text-white hover:bg-lw-primaryHover"
           >
             S&apos;inscrire
           </button>

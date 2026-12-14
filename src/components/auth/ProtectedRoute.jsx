@@ -3,7 +3,7 @@ import { Navigate, useLocation } from "react-router-dom";
 import { sendEmailVerification } from "firebase/auth";
 import { isAdminMfaRequired } from "../../lib/adminMfa";
 import { useAuth } from "./AuthProvider";
-import DigitalHomeHeader from "../home/DigitalHomeHeader";
+import SiteHeader from "../navigation/SiteHeader";
 import DigitalHomeFooter from "../home/DigitalHomeFooter";
 
 function VerifyEmailGate() {
@@ -45,7 +45,7 @@ function VerifyEmailGate() {
 
   return (
     <div className="flex min-h-screen flex-col overflow-x-hidden bg-white font-glacial text-lw-text">
-      <DigitalHomeHeader mode="none" />
+      <SiteHeader />
       <main className="flex flex-1 items-center justify-center px-4 py-12 lg:py-20">
         <section className="w-full max-w-md rounded-[5px] bg-white px-6 py-10 text-center shadow-sm lg:px-10">
           <p className="text-xs font-semibold uppercase tracking-[0.22em] text-lw-accent">Compte</p>
@@ -94,7 +94,7 @@ function AdminMfaGate() {
   const { user, logout } = useAuth();
   return (
     <div className="flex min-h-screen flex-col overflow-x-hidden bg-white font-glacial text-lw-text">
-      <DigitalHomeHeader mode="none" />
+      <SiteHeader />
       <main className="flex flex-1 items-center justify-center px-4 py-12">
         <section className="w-full max-w-md rounded-[5px] bg-white px-6 py-10 text-center shadow-sm">
           <p className="text-xs font-semibold uppercase tracking-[0.22em] text-lw-accent">Sécurité</p>

@@ -6,7 +6,7 @@ import React, {
 } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { FiPlay, FiVolume2, FiVolumeX, FiStar, FiExternalLink } from "react-icons/fi";
-import DigitalHomeHeader from "../components/home/DigitalHomeHeader";
+import SiteHeader from "../components/navigation/SiteHeader";
 import DigitalHomeFooter from "../components/home/DigitalHomeFooter";
 import {
   DIGITAL_CATALOG_PRODUCTS,
@@ -297,7 +297,7 @@ function DigitalProductDetailPage() {
   return (
     <>
     <div className="flex min-h-screen flex-col overflow-x-hidden bg-white pb-[max(96px,calc(72px+env(safe-area-inset-bottom,0px)))] font-glacial text-lw-text">
-      <DigitalHomeHeader mode="none" context="digitale" />
+      <SiteHeader />
 
       <nav className="mx-auto flex w-full max-w-[428px] flex-wrap items-center gap-x-2 gap-y-1 px-4 pt-6 text-[14px] leading-[18px] text-[#4B4242] md:max-w-3xl lg:max-w-6xl lg:px-8 lg:pt-10">
         <Link to="/" className="font-normal hover:text-lw-accent">

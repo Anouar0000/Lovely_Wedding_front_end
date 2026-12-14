@@ -113,7 +113,7 @@ function ReviewsSection() {
 
         <a
           href="#our-story"
-          className="mx-auto mt-8 flex h-12 w-fit items-center gap-2.5 px-1 font-glacial text-[14px] font-bold leading-6 text-[#a97c72]"
+          className="mx-auto mt-8 flex h-12 w-fit items-center gap-2.5 px-1 font-glacial text-[14px] font-bold leading-6 text-lw-primary"
         >
           Lire tous les avis
           <ArrowIcon />

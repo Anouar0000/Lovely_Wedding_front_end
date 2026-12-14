@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useId, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { FiChevronDown } from "react-icons/fi";
+import { FiArrowRight, FiChevronDown } from "react-icons/fi";
 import useHorizontalWheelScroll from "../../hooks/useHorizontalWheelScroll";
 import { homeDigitalAssets as a } from "./homeDigitalAssets";
 
@@ -173,7 +173,7 @@ function DigitalEtapeSection() {
                       className="flex w-full cursor-pointer items-center justify-between gap-2.5 px-[18px] py-[clamp(12px,1.8dvh,18px)] text-left"
                     >
                       <div className="flex min-w-0 items-center gap-[12px]">
-                        <span className="flex size-[34px] shrink-0 items-center justify-center rounded-full bg-[#A97C72] font-lora text-[15px] font-bold leading-none text-white xl:size-[36px] xl:text-[16px]">
+                        <span className="flex size-[34px] shrink-0 items-center justify-center rounded-full bg-lw-primary font-lora text-[15px] font-bold leading-none text-white xl:size-[36px] xl:text-[16px]">
                           {item.num}
                         </span>
                         <span className="whitespace-nowrap font-glacial text-[18px] font-normal leading-[24px] text-[#3E3531] xl:text-[21px] xl:leading-[27px] 2xl:text-[22px]">
@@ -204,12 +204,10 @@ function DigitalEtapeSection() {
             <button
               type="button"
               onClick={() => navigate("/invitations-digital")}
-              className="mt-[clamp(16px,2.6dvh,32px)] inline-flex h-[64px] w-[270px] items-center justify-center gap-2.5 rounded-full bg-[#A97C72] px-6 font-glacial text-[18px] font-bold leading-[24px] text-white shadow-none transition-[background-color,box-shadow] duration-200 hover:bg-[#966B62] hover:shadow-[0_8px_20px_rgba(168,125,115,0.28)] xl:h-[68px] xl:w-[296px] xl:text-[20px]"
+              className="mt-[clamp(16px,2.6dvh,32px)] inline-flex h-[56px] min-w-[285px] items-center whitespace-nowrap justify-center gap-[10px] rounded-full bg-lw-primary pl-6 pr-5 font-glacial text-[20px] font-bold leading-[24px] text-white shadow-[0_8px_10px_#a87d7347] transition-colors duration-200 hover:bg-lw-primaryHover"
             >
               <span>Découvrir la collection</span>
-              <span aria-hidden className="text-[20px] leading-none">
-                →
-              </span>
+              <FiArrowRight aria-hidden className="size-[22px] shrink-0" strokeWidth={1.75} />
             </button>
           </div>
 

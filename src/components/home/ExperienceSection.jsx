@@ -142,7 +142,7 @@ function ExperienceSection() {
               Découvrez tout ce qui rend votre invitation unique.
             </p>
           </div>
-          <span className="shrink-0 font-glacial text-[24px] font-normal uppercase leading-[54px] tracking-[0.04em] text-[#A97C72]">
+          <span className="shrink-0 font-glacial text-[24px] font-normal uppercase leading-[54px] tracking-[0.04em] text-lw-primary">
             Authentique
           </span>
         </div>

@@ -246,7 +246,7 @@ function InvitationsWebSection() {
           <button
             type="button"
             onClick={() => navigate("/invitations-digital")}
-            className="inline-flex h-12 items-center gap-1.5 font-glacial text-[14px] font-bold leading-[24px] text-[#A97C72] underline-offset-4 hover:underline"
+            className="inline-flex h-12 items-center gap-1.5 font-glacial text-[14px] font-bold leading-[24px] text-lw-primary underline-offset-4 hover:underline"
           >
             Découvrir toute la collection
             <span aria-hidden className="text-[14px] font-bold leading-[24px]">
@@ -260,7 +260,7 @@ function InvitationsWebSection() {
       <div className="relative z-20 mx-auto hidden w-full max-w-[1297px] lg:block">
         {/* Header */}
         <div className="mx-auto flex max-w-3xl flex-col items-center text-center">
-          <span className="font-glacial text-[24px] font-normal leading-[36px] tracking-[0.04em] text-[#A97C72]">
+          <span className="font-glacial text-[24px] font-normal leading-[36px] tracking-[0.04em] text-lw-primary">
             LA COLLECTION
           </span>
           <h2 className="mt-1 font-lora text-[48px] font-medium leading-[58px] text-[#4B4242]">
@@ -288,7 +288,7 @@ function InvitationsWebSection() {
                 onClick={() => setActiveCategory(category)}
                 className={`inline-flex h-[36px] items-center justify-center rounded-full px-6 font-glacial text-[15px] transition-colors duration-200 ${
                   active
-                    ? "bg-[#A97C72] font-bold text-white"
+                    ? "bg-lw-primary font-bold text-white"
                     : "bg-[#F7F2EC] font-normal text-[#332B29] hover:bg-[#EFE6DB]"
                 }`}
               >
@@ -310,8 +310,8 @@ function InvitationsWebSection() {
                     <span
                       className={`pointer-events-none absolute left-5 top-5 z-20 inline-flex h-[26px] items-center justify-center rounded-full px-3.5 font-glacial text-[13px] font-bold leading-none ${
                         c.badge.variant === "accent"
-                          ? "bg-[#A97C72] text-white"
-                          : "bg-white text-[#A97C72]"
+                          ? "bg-lw-primary text-white"
+                          : "bg-white text-lw-primary"
                       }`}
                     >
                       {c.badge.text}
@@ -393,7 +393,7 @@ function InvitationsWebSection() {
           <button
             type="button"
             onClick={() => navigate("/invitations-digital")}
-            className="inline-flex h-[64px] w-[296px] items-center justify-center gap-3 rounded-full border-[1.5px] border-[#A97C72] bg-white font-glacial text-[20px] font-bold text-[#A97C72] transition-colors duration-200 hover:bg-[#A97C72] hover:text-white xl:h-[68px]"
+            className="inline-flex h-[64px] w-[296px] items-center justify-center gap-3 rounded-full border-[1.5px] border-lw-primary bg-white font-glacial text-[20px] font-bold text-lw-primary transition-colors duration-200 hover:bg-lw-primary hover:text-white xl:h-[68px]"
           >
             Voir tous les designs
             <span aria-hidden>→</span>

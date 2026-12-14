@@ -396,7 +396,7 @@ function BestsellersSection() {
           <button
             type="button"
             onClick={() => navigate("/invitations-digital")}
-            className="mt-5 inline-flex h-[44px] items-center justify-center gap-2 rounded-full border border-[#A97C72] px-6 font-glacial text-[14px] font-bold leading-none text-[#A97C72] transition-colors hover:bg-[#A97C72] hover:text-white"
+            className="mt-5 inline-flex h-[44px] items-center justify-center gap-2 rounded-full border border-lw-primary px-6 font-glacial text-[14px] font-bold leading-none text-lw-primary transition-colors hover:bg-lw-primary hover:text-white"
           >
             Créer mon invitation
             <span aria-hidden className="text-[16px] leading-none">
@@ -423,7 +423,7 @@ function BestsellersSection() {
             <div className="mt-[28px] h-px w-[91px] bg-[#A97C72] xl:mt-[32px]" aria-hidden />
 
             {/* Active model details */}
-            <h3 className="mt-[14px] font-glacial text-[26px] font-bold leading-[44px] text-[#A97C72] xl:mt-[17px] xl:text-[30px] xl:leading-[54px]">
+            <h3 className="mt-[14px] font-glacial text-[26px] font-normal leading-[44px] text-lw-ink xl:mt-[17px] xl:text-[30px] xl:leading-[54px]">
               {activeItem.title}
             </h3>
             <p className="mt-[2px] min-h-[56px] font-glacial text-[20px] font-normal leading-[28px] text-[#78716C] xl:min-h-[60px] xl:text-[22px] xl:leading-[30px]">
@@ -433,7 +433,7 @@ function BestsellersSection() {
             <button
               type="button"
               onClick={() => navigate(`/invitations-digital/${activeItem.slug}`)}
-              className="mt-[28px] inline-flex h-[48px] w-[246px] items-center justify-center gap-2.5 rounded-full border-[1.5px] border-[#A97C72] bg-white px-5 font-glacial text-[16px] font-bold leading-none text-[#A97C72] transition-colors hover:bg-[#A97C72] hover:text-white xl:mt-[36px]"
+              className="mt-[28px] inline-flex h-[48px] w-[246px] items-center justify-center gap-2.5 rounded-full border-[1.5px] border-lw-primary bg-white px-5 font-glacial text-[16px] font-bold leading-none text-lw-primary transition-colors hover:bg-lw-primary hover:text-white xl:mt-[36px]"
             >
               <span>Choisir ce modèle</span>
               <span aria-hidden className="text-[17px] leading-none">

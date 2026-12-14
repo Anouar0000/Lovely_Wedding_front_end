@@ -1,6 +1,7 @@
 import React, { Suspense, lazy, useEffect } from "react";
 import { useLocation } from "react-router-dom";
-import DigitalHomeHeader from "../components/home/DigitalHomeHeader";
+import InvitationModeSwitcher from "../components/home/InvitationModeSwitcher";
+import SiteHeader from "../components/navigation/SiteHeader";
 import HeroSection from "../components/home/HeroSection";
 import HomeEntranceOverlay from "../components/home/HomeEntranceOverlay";
 import BestsellersSection from "../components/home/BestsellersSection";
@@ -38,7 +39,12 @@ function HomePage() {
     <div className="min-h-screen overflow-x-hidden bg-[#F7F2EC] font-glacial text-lw-text">
       <HomeEntranceOverlay />
       <div className="flex flex-col bg-[#F7F2EC] lg:min-h-[100dvh]">
-        <DigitalHomeHeader mode="digitale" desktopFigmaHero />
+        <SiteHeader />
+        {/* mobile only: on desktop the switcher sits in the hero */}
+        <InvitationModeSwitcher
+          mode="digitale"
+          wrapperClassName="relative z-20 flex justify-center bg-[#F7F2EC] px-4 pb-3 pt-7 lg:hidden"
+        />
         <HeroSection />
       </div>
       <main>
