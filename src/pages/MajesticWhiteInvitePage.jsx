@@ -1,5 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { toSafeHttpUrl } from "../lib/safeUrl";
+import { isFirebaseConfigured } from "../lib/firebase";
+import { submitRsvpResponse } from "../services/rsvp";
 import AudioPlayer from "../components/audio/AudioPlayer";
 import ParticleEmitter from "../components/animations/ParticleEmitter";
 import templateConfig from "../data/digital/templates/majestic-white.json";
@@ -175,29 +177,94 @@ export default function MajesticWhiteInvitePage({
   // Guestbook Message State
   const [guestMessage, setGuestMessage] = useState("");
   const [messageSent, setMessageSent] = useState(false);
+  const [messageSubmitting, setMessageSubmitting] = useState(false);
 
-  const handleRsvpSubmit = (e) => {
+  const inviteId = currentInvite?.id || currentInvite?.slug || "";
+  const canSubmitRsvp = Boolean(
+    currentInvite?.ownerId && inviteId && isFirebaseConfigured && !previewMode && !editable && !demoInMockup
+  );
+
+  const handleRsvpSubmit = async (e) => {
     e?.preventDefault?.();
     if (!guestName.trim()) {
       alert("Veuillez indiquer votre nom.");
       return;
     }
+    if (!canSubmitRsvp) {
+      setRsvpSubmitting(true);
+      setTimeout(() => {
+        setRsvpSubmitting(false);
+        setRsvpSuccess(true);
+        setTimeout(() => setRsvpSuccess(false), 5000);
+      }, 700);
+      return;
+    }
+
     setRsvpSubmitting(true);
-    setTimeout(() => {
-      setRsvpSubmitting(false);
+    try {
+      await submitRsvpResponse({
+        inviteId,
+        ownerId: currentInvite.ownerId,
+        clientUserId: currentInvite.clientUserId || "",
+        clientEmail: currentInvite.clientEmail || "",
+        inviteSlug: currentInvite.slug || inviteId,
+        fullName: guestName,
+        lastName: guestSirName,
+        email: guestEmail,
+        guestCount: guestCount || 1,
+        attending: true,
+        message: guestMessage.trim(),
+      });
       setRsvpSuccess(true);
+      setGuestName("");
+      setGuestSirName("");
+      setGuestEmail("");
+      setGuestCount("");
       setTimeout(() => setRsvpSuccess(false), 5000);
-    }, 700);
+    } catch (error) {
+      alert(error?.message || "Impossible d'enregistrer votre RSVP.");
+    } finally {
+      setRsvpSubmitting(false);
+    }
   };
 
-  const handleMessageSubmit = (e) => {
+  const handleMessageSubmit = async (e) => {
     e?.preventDefault?.();
-    if (!guestMessage.trim()) return;
-    setMessageSent(true);
-    setTimeout(() => {
-      setGuestMessage("");
-      setMessageSent(false);
-    }, 4000);
+    if (!guestMessage.trim() || messageSubmitting) return;
+    if (!canSubmitRsvp) {
+      setMessageSent(true);
+      setTimeout(() => {
+        setGuestMessage("");
+        setMessageSent(false);
+      }, 4000);
+      return;
+    }
+
+    setMessageSubmitting(true);
+    try {
+      const authorName = [guestName.trim(), guestSirName.trim()].filter(Boolean).join(" ") || "Un invité";
+      await submitRsvpResponse({
+        inviteId,
+        ownerId: currentInvite.ownerId,
+        clientUserId: currentInvite.clientUserId || "",
+        clientEmail: currentInvite.clientEmail || "",
+        inviteSlug: currentInvite.slug || inviteId,
+        fullName: authorName,
+        lastName: guestSirName,
+        email: guestEmail,
+        message: guestMessage.trim(),
+        entryType: "message",
+      });
+      setMessageSent(true);
+      setTimeout(() => {
+        setGuestMessage("");
+        setMessageSent(false);
+      }, 4000);
+    } catch (error) {
+      alert(error?.message || "Impossible d'envoyer votre message.");
+    } finally {
+      setMessageSubmitting(false);
+    }
   };
 
   // Dynamic values
@@ -1482,6 +1549,7 @@ export default function MajesticWhiteInvitePage({
               <button
                 type="button"
                 onClick={handleMessageSubmit}
+                disabled={messageSubmitting}
                 style={{
                   alignSelf: "flex-end",
                   backgroundColor: COLOR_TAUPE,
@@ -1491,11 +1559,12 @@ export default function MajesticWhiteInvitePage({
                   padding: "4px 14px",
                   fontSize: "13px",
                   fontFamily: FONT_CORMORANT,
-                  cursor: "pointer",
+                  cursor: messageSubmitting ? "default" : "pointer",
+                  opacity: messageSubmitting ? 0.7 : 1,
                   marginTop: "-10px",
                 }}
               >
-                Envoyer
+                {messageSubmitting ? "Envoi..." : "Envoyer"}
               </button>
             )}
           </div>

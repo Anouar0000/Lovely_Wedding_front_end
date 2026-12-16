@@ -5,7 +5,12 @@ import DigitalHomeFooter from "../components/home/DigitalHomeFooter";
 import { useCart } from "../context/CartContext";
 import { useAuth } from "../components/auth/AuthProvider";
 import { createOrder } from "../services/orders";
+import { provisionClientInviteForOrder } from "../services/digitalInvites";
 import { createFlouciPaymentSession, isFlouciLiveMode } from "../services/payments";
+import { getDigitalInviteTemplate } from "../templates/digitalInviteTemplates";
+import DigitalInvitationCheckoutFields, {
+  DEFAULT_INVITATION_DETAILS,
+} from "../components/checkout/DigitalInvitationCheckoutFields";
 
 const fieldClass =
   "w-full rounded-[5px] border border-[#A19A9A] bg-white px-4 py-3 font-glacial text-[14px] leading-[18px] tracking-normal text-[#4B4242] outline-none transition focus:border-[#A97C72] disabled:opacity-60";
@@ -18,13 +23,29 @@ function CheckoutPage() {
     () => items.some((item) => item.productType === "physical"),
     [items]
   );
+  const digitalItems = useMemo(
+    () =>
+      items.filter(
+        (item) => item.productType === "digital" || String(item.productId || "").startsWith("digital")
+      ),
+    [items]
+  );
+  const hasDigital = digitalItems.length > 0;
+  const primaryDigitalTemplate = useMemo(() => {
+    const first = digitalItems[0];
+    if (!first) return "invitation";
+    return String(first.meta?.slug || first.productId || "invitation").toLowerCase();
+  }, [digitalItems]);
 
-  const [fullName, setFullName] = useState("");
+  const [fullName, setFullName] = useState(user?.displayName || "");
   const [email, setEmail] = useState(user?.email || "");
   const [phone, setPhone] = useState("");
   const [address, setAddress] = useState("");
   const [city, setCity] = useState("");
   const [notes, setNotes] = useState("");
+  const [invitationDetails, setInvitationDetails] = useState(
+    DEFAULT_INVITATION_DETAILS
+  );
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
@@ -41,9 +62,32 @@ function CheckoutPage() {
       if (hasPhysical && (!address.trim() || !city.trim())) {
         throw new Error("Adresse et ville requises pour les invitations imprimées.");
       }
+      if (
+        hasDigital &&
+        (!invitationDetails.brideName.trim() ||
+          !invitationDetails.groomName.trim() ||
+          !invitationDetails.eventDate.trim() ||
+          !invitationDetails.venueName.trim() ||
+          !invitationDetails.city.trim())
+      ) {
+        throw new Error(
+          "Veuillez renseigner les prénoms des mariés, la date, le lieu et la ville pour votre invitation digitale."
+        );
+      }
+
+      const orderItems = hasDigital
+        ? items.map((item) =>
+            item.productType === "digital" || String(item.productId || "").startsWith("digital")
+              ? {
+                  ...item,
+                  meta: { ...(item.meta || {}), invitationDetails },
+                }
+              : item
+          )
+        : items;
 
       const orderId = await createOrder({
-        items,
+        items: orderItems,
         userId: user?.uid || null,
         customer: { fullName, email, phone },
         shipping: hasPhysical
@@ -51,7 +95,33 @@ function CheckoutPage() {
           : notes.trim()
             ? { address: "", city: "", notes }
             : null,
+        invitationDetails: hasDigital ? invitationDetails : null,
       });
+
+      if (hasDigital && user?.uid) {
+        const provisionedTemplates = new Set();
+        for (const item of digitalItems) {
+          const templateId = String(
+            item.meta?.template || item.meta?.slug || item.productId || ""
+          ).toLowerCase();
+          if (!templateId || provisionedTemplates.has(templateId)) continue;
+          provisionedTemplates.add(templateId);
+          try {
+            const templateEntry = getDigitalInviteTemplate(templateId);
+            await provisionClientInviteForOrder({
+              user,
+              orderId,
+              templateId,
+              templateDefaults: templateEntry?.defaults || {},
+              customerEmail: email,
+              invitationDetails,
+              packLabel: item.title || "",
+            });
+          } catch {
+            // Best-effort: /espace-client can also backfill once rules are active.
+          }
+        }
+      }
 
       const origin = window.location.origin;
       const successLink = `${origin}/payment/result?status=success&orderId=${encodeURIComponent(orderId)}`;
@@ -174,6 +244,16 @@ function CheckoutPage() {
                   />
                 </label>
               </>
+            ) : null}
+
+            {hasDigital ? (
+              <DigitalInvitationCheckoutFields
+                values={invitationDetails}
+                onChange={setInvitationDetails}
+                templateId={primaryDigitalTemplate}
+                disabled={submitting}
+                fieldClass={fieldClass}
+              />
             ) : null}
 
             <label className="block">

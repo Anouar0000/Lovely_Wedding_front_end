@@ -1,4 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
+import { isFirebaseConfigured } from "../lib/firebase";
+import { submitRsvpResponse } from "../services/rsvp";
 import AudioPlayer from "../components/audio/AudioPlayer";
 import ParticleEmitter from "../components/animations/ParticleEmitter";
 import DigitalInviteEntrance from "../components/digital/DigitalInviteEntrance";
@@ -253,23 +255,83 @@ export default function BridgertonInvitePage({
   });
   const [rsvpStatus, setRsvpStatus] = useState("idle"); // idle | sending | success
 
-  const handleRsvpSubmit = (e) => {
-    if (e) e.preventDefault();
-    if (editable) return; // don't submit during editor mode
-    setRsvpStatus("sending");
-    setTimeout(() => {
-      setRsvpStatus("success");
-    }, 800);
-  };
-
   // Guestbook Message Interactive State
   const [guestMessage, setGuestMessage] = useState("");
   const [messageSent, setMessageSent] = useState(false);
+  const [messageSending, setMessageSending] = useState(false);
 
-  const handleMessageSubmit = (e) => {
+  const inviteId = currentInvite?.id || currentInvite?.slug || "";
+  const canSubmitRsvp = Boolean(
+    currentInvite?.ownerId && inviteId && isFirebaseConfigured && !previewMode && !editable && !demoInMockup
+  );
+
+  const handleRsvpSubmit = async (e) => {
     if (e) e.preventDefault();
-    if (!guestMessage.trim() || editable) return;
-    setMessageSent(true);
+    if (editable) return; // don't submit during editor mode
+    if (!rsvpData.name.trim()) {
+      alert("Please enter your name.");
+      return;
+    }
+    if (!canSubmitRsvp) {
+      setRsvpStatus("sending");
+      setTimeout(() => {
+        setRsvpStatus("success");
+      }, 800);
+      return;
+    }
+
+    setRsvpStatus("sending");
+    try {
+      await submitRsvpResponse({
+        inviteId,
+        ownerId: currentInvite.ownerId,
+        clientUserId: currentInvite.clientUserId || "",
+        clientEmail: currentInvite.clientEmail || "",
+        inviteSlug: currentInvite.slug || inviteId,
+        fullName: rsvpData.name,
+        lastName: rsvpData.sirName,
+        email: rsvpData.email,
+        guestCount: rsvpData.guests || 1,
+        attending: true,
+        message: guestMessage.trim(),
+      });
+      setRsvpStatus("success");
+      setRsvpData({ name: "", sirName: "", email: "", guests: "" });
+    } catch (error) {
+      setRsvpStatus("idle");
+      alert(error?.message || "Unable to submit RSVP.");
+    }
+  };
+
+  const handleMessageSubmit = async (e) => {
+    if (e) e.preventDefault();
+    if (!guestMessage.trim() || editable || messageSending) return;
+    if (!canSubmitRsvp) {
+      setMessageSent(true);
+      return;
+    }
+
+    setMessageSending(true);
+    try {
+      const authorName = [rsvpData.name.trim(), rsvpData.sirName.trim()].filter(Boolean).join(" ") || "A Guest";
+      await submitRsvpResponse({
+        inviteId,
+        ownerId: currentInvite.ownerId,
+        clientUserId: currentInvite.clientUserId || "",
+        clientEmail: currentInvite.clientEmail || "",
+        inviteSlug: currentInvite.slug || inviteId,
+        fullName: authorName,
+        lastName: rsvpData.sirName,
+        email: rsvpData.email,
+        message: guestMessage.trim(),
+        entryType: "message",
+      });
+      setMessageSent(true);
+    } catch (error) {
+      alert(error?.message || "Unable to send your message.");
+    } finally {
+      setMessageSending(false);
+    }
   };
 
   const skipEntrance =

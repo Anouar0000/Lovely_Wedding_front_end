@@ -67,6 +67,9 @@ export async function submitRsvpResponse({
   guestCount = 1,
   attending = true,
   lastName = "",
+  message = "",
+  gift = "",
+  entryType = "rsvp",
 }) {
   assertFirestoreReady();
   assertRsvpRateLimit(inviteId);
@@ -79,10 +82,15 @@ export async function submitRsvpResponse({
     throw new Error("RSVP disponible uniquement sur une invitation publiee depuis le dashboard.");
   }
 
+  const normalizedType =
+    entryType === "message" || entryType === "gift" ? entryType : "rsvp";
   const name = String(fullName || "").trim();
   if (!name) {
     throw new Error("Le nom est requis.");
   }
+
+  const cleanMessage = String(message || "").trim().slice(0, 1200);
+  const cleanGift = String(gift || "").trim().slice(0, 240);
 
   const payload = {
     inviteId: String(inviteId),
@@ -94,8 +102,13 @@ export async function submitRsvpResponse({
     lastName: String(lastName || "").trim(),
     email: String(email || "").trim(),
     phone: String(phone || "").trim(),
-    guestCount: Math.max(1, Number(guestCount) || 1),
-    attending: Boolean(attending),
+    entryType: normalizedType,
+    attending: normalizedType === "message" ? null : Boolean(attending),
+    ...(normalizedType === "rsvp"
+      ? { guestCount: Math.max(1, Math.min(50, Number(guestCount) || 1)) }
+      : {}),
+    ...(cleanMessage ? { message: cleanMessage } : {}),
+    ...(cleanGift ? { gift: cleanGift } : {}),
     createdAt: serverTimestamp(),
   };
 
@@ -201,4 +214,34 @@ export async function listRsvpByInviteId(
   }
 
   return [];
+}
+
+/** Merge toutes les réponses RSVP/messages accessibles au client connecté (UID + email vérifié + owner). */
+export async function listRsvpForClientAccount(user, invites = []) {
+  assertFirestoreReady();
+  if (!user?.uid) return [];
+
+  const queries = [listRsvpByClient(user.uid)];
+  if (user.email) {
+    queries.push(listRsvpByClientEmail(user.email));
+  }
+  const ownedIds = Array.from(
+    new Set(invites.map((inv) => inv.ownerId).filter((oid) => oid && oid === user.uid))
+  );
+  ownedIds.forEach((oid) => queries.push(listRsvpByOwner(oid)));
+
+  const results = await Promise.allSettled(queries);
+  const byId = new Map();
+  results.forEach((res) => {
+    if (res.status !== "fulfilled" || !Array.isArray(res.value)) return;
+    res.value.forEach((item) => {
+      byId.set(item.id, item);
+    });
+  });
+
+  return Array.from(byId.values()).sort((a, b) => {
+    const aTime = a.createdAt?.toMillis?.() || a.createdAt?.seconds * 1000 || 0;
+    const bTime = b.createdAt?.toMillis?.() || b.createdAt?.seconds * 1000 || 0;
+    return bTime - aTime;
+  });
 }
