@@ -351,8 +351,8 @@ function PacksSection() {
                         : "bg-white py-7 text-[#3A2E2A]"
                   }`}
                 >
-                  {/* Starry texture overlay only when active (Crimson on Signature/Essentiel-hover, Dark on Sur Mesure hover) */}
-                  {isCrimsonActive ? (
+                  {/* Starry texture overlay only on Signature (when active) and Sur Mesure (when hovered) */}
+                  {plan.id === "signature" && isCrimsonActive ? (
                     <img
                       src={a.pricingStarsCrimson}
                       alt=""
