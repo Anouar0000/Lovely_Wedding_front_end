@@ -188,7 +188,7 @@ function DesktopHeroShowcase({ onOpenCatalog, onOpenMajestic }) {
 
       {/* Badge flottant RSVP (Figma Floating_RSVP_Badge #1912:829) */}
       <div
-        className="pointer-events-none absolute z-[4] flex items-center gap-2.5 rounded-[12px] bg-white px-3.5 py-2 shadow-[0_6px_22px_rgba(62,53,49,0.08)]"
+        className="lw-float-rsvp pointer-events-none absolute z-[4] flex items-center gap-2.5 rounded-[12px] bg-white px-3.5 py-2 shadow-[0_6px_22px_rgba(62,53,49,0.08)]"
         style={{ left: "0%", top: "26.15%", minWidth: "33.44%" }}
       >
         <span className="flex size-[22px] shrink-0 items-center justify-center rounded-full bg-lw-primary text-white">

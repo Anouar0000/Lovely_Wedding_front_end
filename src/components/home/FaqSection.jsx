@@ -1,69 +1,97 @@
 import React, { useState } from "react";
+import { WHATSAPP_URL } from "../../config/siteContact";
 
-/** FAQ — Figma 1741:326 */
-const faqs = [
-  "How long until I receive my invitation ?",
-  "How long until I receive my invitation ?",
-  "How long until I receive my invitation ?",
-  "How long until I receive my invitation ?",
+const FAQ_ITEMS = [
+  {
+    q: "Quel est le délai pour recevoir mon invitation ?",
+    a: "Votre invitation digitale est prête sous 24h à 48h après réception de vos informations. Pour les créations Sur Mesure ou imprimées, comptez 3 à 5 jours ouvrés.",
+  },
+  {
+    q: "Puis-je modifier mon invitation après sa création ?",
+    a: "Oui ! Vous bénéficiez de 30 jours de modifications illimitées après l'envoi, et vous pouvez aussi ajuster vos informations mariés & lien directement depuis votre Espace Client.",
+  },
+  {
+    q: "Mes invités ont-ils besoin d'une application pour l'ouvrir ?",
+    a: "Aucune application n'est nécessaire : votre invitation s'ouvre instantanément dans n'importe quel navigateur mobile ou ordinateur sur WhatsApp, Instagram, Messenger ou SMS.",
+  },
+  {
+    q: "Proposez-vous des invitations bilingues (français / arabe) ?",
+    a: "Oui, la formule Signature inclut 2 langues (FR / AR ou FR / EN) et la formule Sur Mesure prend en charge jusqu'à 3 langues avec calligraphie soignée.",
+  },
+  {
+    q: "Comment fonctionne le suivi des confirmations (RSVP) ?",
+    a: "Chaque réponse et mot doux saisi sur votre invitation est publié en direct dans votre Espace Client, avec compteur d'invités, check-list d'envoi et export CSV.",
+  },
 ];
 
-function Chevron({ open }) {
-  return (
-    <svg
-      width={12}
-      height={8}
-      viewBox="0 0 12 8"
-      fill="none"
-      aria-hidden
-      className={`shrink-0 text-[#332b29] transition-transform duration-200 ${
-        open ? "rotate-180" : ""
-      }`}
-    >
-      <path
-        d="M1 1.5L6 6.5L11 1.5"
-        stroke="currentColor"
-        strokeWidth="1.5"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
-}
-
+/** FAQ — Mobile accordéon · Desktop Figma 2148:1295 */
 function FaqSection() {
-  const [open, setOpen] = useState(-1);
+  const [openIdx, setOpenIdx] = useState(0);
 
   return (
-    <section id="faq" className="scroll-mt-24 bg-white px-4 py-12 lg:px-8 lg:py-20">
-      <div className="mx-auto w-full max-w-[397px] lg:max-w-3xl">
-        <h2 className="text-center font-lora text-[26px] font-medium leading-9 tracking-[-0.26px] text-lw-text lg:text-[40px] lg:leading-tight">
-          FAQ
-        </h2>
-        <p className="mx-auto mt-2 max-w-[241px] text-center font-glacial text-[18px] font-normal leading-6 text-lw-muted">
-          Frequently asked questions
-        </p>
+    <section id="faq" className="scroll-mt-24 bg-white px-4 py-12 lg:px-8 lg:py-24">
+      <div className="mx-auto w-full max-w-[428px] lg:grid lg:max-w-[1280px] lg:grid-cols-[minmax(0,440px)_minmax(0,1fr)] lg:items-start lg:gap-16">
+        {/* Left Title Block */}
+        <div className="text-center lg:text-left">
+          <h2 className="font-lora text-[30px] font-medium leading-9 tracking-[-0.01em] text-[#332B29] lg:text-[42px] lg:leading-[52px]">
+            Questions fréquentes
+          </h2>
+          <p className="mx-auto mt-2.5 max-w-[290px] font-glacial text-[16px] font-normal leading-6 text-[#4B4242] lg:mx-0 lg:max-w-md lg:text-[18px] lg:leading-[28px]">
+            Tout ce que vous devez savoir avant de créer votre invitation.
+          </p>
+        </div>
 
-        <div className="mt-10 space-y-[11px]">
-          {faqs.map((q, i) => {
-            const isOpen = open === i;
+        {/* Right Minimalist Accordion List (Figma FAQ_Minimal_List 2148:1300) */}
+        <div className="mt-8 border-t border-[#E6DCD2] lg:mt-0">
+          {FAQ_ITEMS.map((item, i) => {
+            const isOpen = openIdx === i;
             return (
-              <div
-                key={`${q}-${i}`}
-                className="overflow-hidden rounded-[5px] border border-lw-accent bg-white"
-              >
+              <div key={item.q} className="border-b border-[#E6DCD2]">
                 <button
                   type="button"
-                  className="flex h-[64px] w-full items-center justify-between gap-4 px-4 text-left font-glacial text-[14px] font-normal leading-5 text-[#332b29]"
                   aria-expanded={isOpen}
-                  onClick={() => setOpen(isOpen ? -1 : i)}
+                  onClick={() => setOpenIdx(isOpen ? -1 : i)}
+                  className="flex w-full items-center justify-between gap-4 py-5 text-left focus-visible:outline-none"
                 >
-                  <span>{q}</span>
-                  <Chevron open={isOpen} />
+                  <span className="font-lora text-[17px] font-normal leading-snug text-[#3E3531] lg:text-[19px]">
+                    {item.q}
+                  </span>
+                  <span
+                    aria-hidden
+                    className="flex h-6 w-6 shrink-0 items-center justify-center font-glacial text-[22px] font-normal leading-none text-lw-primary transition-transform duration-200"
+                  >
+                    {isOpen ? "−" : "+"}
+                  </span>
                 </button>
+
+                <div
+                  className="grid transition-[grid-template-rows,opacity] duration-300 ease-out"
+                  style={{
+                    gridTemplateRows: isOpen ? "1fr" : "0fr",
+                    opacity: isOpen ? 1 : 0,
+                  }}
+                >
+                  <div className="overflow-hidden">
+                    <p className="pb-5 pr-8 font-glacial text-[15px] font-normal leading-[22px] text-[#766B65] lg:text-[15.5px]">
+                      {item.a}
+                    </p>
+                  </div>
+                </div>
               </div>
             );
           })}
+
+          <p className="mt-6 text-center font-glacial text-[14.5px] text-[#766B65] lg:text-left">
+            Une autre question ?{" "}
+            <a
+              href={WHATSAPP_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-bold text-lw-primary underline underline-offset-4 hover:text-lw-primaryHover"
+            >
+              Écrivez-nous sur WhatsApp →
+            </a>
+          </p>
         </div>
       </div>
     </section>

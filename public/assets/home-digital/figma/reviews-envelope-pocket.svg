@@ -1,0 +1,23 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="409.852" height="350.318" viewBox="0 0 409.852 350.318" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Envelope_Front_Pocket" filter="url(#filter0_d_0_4)">
+<path id="Vector" d="M1.17575 96.487L204.676 221.131L408.176 96.487V327.968C408.176 339.161 399.018 348.318 387.826 348.318H21.5258C10.3333 348.318 1.17575 339.161 1.17575 327.968V96.487Z" fill="#F7F2EC"/>
+<path id="Vector 1" d="M1.59948 23.1234V104.307L205.392 222L407.176 105.467V23.1234C407.176 0.629563 384.086 -1.31187 372.541 0.529144H36.2341C3.70767 0.529144 -0.408319 15.592 1.59948 23.1234Z" fill="#F7F2EC"/>
+<path id="Line 2" d="M1.3 102.497L204.676 219.918" stroke-width="1.2" stroke="#A97C72"/>
+<path id="Line 3" d="M408.552 103.179L205.176 220.599" stroke-width="1.2" stroke="#A97C72"/>
+<path id="Vector_2" d="M8.80701 341.959L169.063 199.509" stroke-width="1.2" stroke="#A97C72"/>
+<path id="Vector_3" d="M400.544 341.959L240.288 199.509" stroke-width="1.2" stroke="#A97C72"/>
+<path id="Vector_4" d="M206.908 203.597C214.917 193.154 224.725 199.384 226.818 205.258C230.525 216.069 215.468 229.611 206.782 233.574C198.157 229.72 183.2 216.457 187.01 205.583C189.122 199.781 198.967 193.258 206.908 203.597Z" fill="#A1092B"/>
+</g>
+<defs>
+<filter id="filter0_d_0_4" x="4.47035e-08" y="0" width="409.852" height="350.318" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+<feOffset dy="1"/>
+<feGaussianBlur stdDeviation="0.5"/>
+<feComposite in2="hardAlpha" operator="out"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.25 0"/>
+<feBlend mode="normal" in2="BackgroundImageFix" result="effect1_dropShadow_0_4"/>
+<feBlend mode="normal" in="SourceGraphic" in2="effect1_dropShadow_0_4" result="shape"/>
+</filter>
+</defs>
+</svg>

@@ -545,3 +545,22 @@ body.hide-scrollbar::-webkit-scrollbar,
 @media (prefers-reduced-motion: reduce) {
   .lw-badge-pop { animation: none; }
 }
+
+/* Hero: floating RSVP online badge */
+@keyframes lw-float-rsvp {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-7px);
+  }
+}
+.lw-float-rsvp {
+  animation: lw-float-rsvp 3.4s ease-in-out infinite;
+  will-change: transform;
+}
+@media (prefers-reduced-motion: reduce) {
+  .lw-float-rsvp {
+    animation: none;
+  }
+}

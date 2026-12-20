@@ -164,6 +164,68 @@ function DesktopPhonePreview({ src, title }) {
   );
 }
 
+/** Tracé pointillé gris + enveloppe bordeaux à cœur doré (Figma 1989:1714 — crop 326×792 exact) */
+function DottedLineBurgundy() {
+  return (
+    <div
+      aria-hidden
+      className="pointer-events-none absolute -top-[42px] left-0 z-0 hidden select-none overflow-hidden lg:block lg:w-[270px] xl:w-[326px]"
+      style={{ aspectRatio: "326 / 792" }}
+    >
+      {/* Canvas Figma complet 554×792 décalé de -229px à gauche pour correspondre au crop 326×792 */}
+      <div
+        className="absolute top-0 h-full"
+        style={{ left: "-70.25%", width: "170.03%" }}
+      >
+        <img
+          src={a.dottedCurveV2}
+          alt=""
+          draggable={false}
+          className="absolute left-1/2 top-1/2 max-w-none"
+          style={{
+            width: "147.32%",
+            height: "21.3%",
+            transform: "translate(-50%, -50%) rotate(-61deg)",
+          }}
+        />
+      </div>
+
+      {/* Enveloppe bordeaux (#A1092B) + cœur doré centrée sur le tracé Figma (x=212/326, y=169.5/792) */}
+      <div
+        className="absolute drop-shadow-[0_6px_12px_rgba(51,43,41,0.22)]"
+        style={{
+          left: "65.03%",
+          top: "21.40%",
+          width: "22.1%",
+          aspectRatio: "72 / 50",
+          transform: "translate(-50%, -50%) rotate(-54deg)",
+        }}
+      >
+        <svg viewBox="0 0 72 50" fill="none" className="h-full w-full overflow-visible">
+          <defs>
+            <linearGradient id="lwDottedLetterGoldHeart" x1="29" y1="21" x2="43" y2="35" gradientUnits="userSpaceOnUse">
+              <stop stopColor="#FFE7B8" />
+              <stop offset="0.35" stopColor="#D4B27D" />
+              <stop offset="0.7" stopColor="#9E7B47" />
+              <stop offset="1" stopColor="#F0D5A8" />
+            </linearGradient>
+          </defs>
+          <rect width="72" height="50" rx="2" fill="#A1092B" />
+          <path d="M1 49L26 24" stroke="#7A0620" strokeWidth="1.2" />
+          <path d="M71 49L46 24" stroke="#7A0620" strokeWidth="1.2" />
+          <path d="M0 1L36 29L72 1" stroke="#B81D3F" strokeWidth="1.2" fill="#8C0725" />
+          <path d="M0 1L36 29L72 1" stroke="#7A0620" strokeWidth="1.1" />
+          {/* Cœur doré aligné avec le rabat de l'enveloppe */}
+          <path
+            d="M36 33.8C36 33.8 29.2 29.4 29.2 24.9C29.2 22.8 30.8 21.3 32.8 21.3C34.2 21.3 35.4 22.1 36 23.2C36.6 22.1 37.8 21.3 39.2 21.3C41.2 21.3 42.8 22.8 42.8 24.9C42.8 29.4 36 33.8 36 33.8Z"
+            fill="url(#lwDottedLetterGoldHeart)"
+          />
+        </svg>
+      </div>
+    </div>
+  );
+}
+
 function InvitationsWebSection() {
   const navigate = useNavigate();
   const { isFavorite, toggleFavorite } = useFavorites();
@@ -177,13 +239,7 @@ function InvitationsWebSection() {
   return (
     <section className="relative overflow-x-clip bg-white px-0 py-8 lg:px-8 lg:py-24">
       {/* Tracé pointillé + enveloppe Figma 1989:1714 (desktop uniquement) */}
-      <img
-        src={a.dottedLine1}
-        alt=""
-        aria-hidden
-        draggable={false}
-        className="pointer-events-none absolute -top-[42px] left-0 z-10 hidden h-auto w-[270px] select-none lg:block xl:w-[342px]"
-      />
+      <DottedLineBurgundy />
 
       {/* ── MOBILE (< lg) — conservé intact ── */}
       <div className="mx-auto w-full max-w-[428px] lg:hidden">
@@ -299,7 +355,7 @@ function InvitationsWebSection() {
         </div>
 
         {/* 4×2 Card Grid */}
-        <div className="mt-14 grid grid-cols-4 gap-x-[29px] gap-y-[56px]">
+        <div className="relative z-10 mt-14 grid grid-cols-4 gap-x-[29px] gap-y-[56px]">
           {filteredDesktopCards.map((c) => {
             const liked = isFavorite(c.id);
             return (

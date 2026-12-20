@@ -9,49 +9,46 @@ const CARDS = [
   { title: "Espace Client", image: a.webCard4 },
 ];
 
-const DESKTOP_STRIPS = [
+const EXPERIENCE_STEPS = [
   {
     num: "01",
     title: "Enveloppe animée",
-    collapsedTitle: ["Enveloppe", "animée"],
-    description: "Une ouverture animée pour créer une première impression mémorable.",
-    image: a.expEnv,
-    cropBottomText: false,
+    description:
+      "Une ouverture fluide avec sceau de cire et musique pour créer une première impression mémorable.",
   },
   {
     num: "02",
-    title: "Thèmes exclusifs",
-    collapsedTitle: ["Thèmes", "exclusifs"],
-    description: "Choisissez le thème qui vous ressemble.",
-    image: a.expThemes,
-    cropBottomText: false,
+    title: "Thèmes exclusifs & multilingues",
+    description:
+      "Des créations inspirées de notre patrimoine et adaptées à votre histoire, en français, anglais et arabe.",
   },
   {
     num: "03",
-    title: "Accompagnement",
-    collapsedTitle: ["Accompag-", "nement"],
-    description: "Nous sommes là pour vous accompagner à chaque étape.",
-    image: a.webCard3,
-    cropBottomText: true,
+    title: "Support dédié sur WhatsApp",
+    description:
+      "Notre équipe vous accompagne à chaque étape pour ajuster vos textes, photos et derniers préparatifs.",
   },
   {
     num: "04",
-    title: "Espace Client",
-    collapsedTitle: ["Espace", "Client"],
-    description: "Suivez et gérez les réponses de vos invités en temps réel.",
-    image: a.webCard4,
-    cropBottomText: true,
+    title: "Espace Client & suivi RSVP",
+    description:
+      "Centralisez vos confirmés, messages d'invités et vitrine cadeaux en temps réel depuis votre espace.",
   },
 ];
 
-/** L'expérience — mobile scroll · desktop accordéon interactif Figma 2047:36 */
+/** L'expérience — mobile scroll · desktop Figma Y:4330-4900 avec révélation au scroll */
 function ExperienceSection() {
   const scrollerRef = useRef(null);
-  const [activeDesktopIdx, setActiveDesktopIdx] = useState(0);
+  const desktopTrackRef = useRef(null);
+  const [scrollActiveIdx, setScrollActiveIdx] = useState(0);
+  const [manualIdx, setManualIdx] = useState(null);
+
   /** Figma mini-bar : 93×1.5 sur piste 396 (même Save The Dates) */
   const THUMB_W = 93;
   const TRACK_W = 396;
   const [thumbLeft, setThumbLeft] = useState(0);
+
+  const activeIdx = manualIdx !== null ? manualIdx : scrollActiveIdx;
 
   const updateProgress = useCallback(() => {
     const el = scrollerRef.current;
@@ -79,10 +76,51 @@ function ExperienceSection() {
 
   useHorizontalWheelScroll(scrollerRef);
 
+  // Desktop scroll-linked step progression as visitor scrolls through L'expérience
+  useEffect(() => {
+    if (typeof window === "undefined") return undefined;
+    const reducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
+    if (reducedMotion) return undefined;
+
+    let rafId = null;
+    const handleScroll = () => {
+      if (rafId !== null) return;
+      rafId = window.requestAnimationFrame(() => {
+        rafId = null;
+        const track = desktopTrackRef.current;
+        if (!track || window.innerWidth < 1024) return;
+
+        const rect = track.getBoundingClientRect();
+        const scrollableSpan = Math.max(1, rect.height - window.innerHeight * 0.65);
+        const passed = Math.max(0, Math.min(scrollableSpan, window.innerHeight * 0.28 - rect.top));
+        const ratio = passed / scrollableSpan;
+        const nextIdx = Math.min(
+          EXPERIENCE_STEPS.length - 1,
+          Math.floor(ratio * EXPERIENCE_STEPS.length)
+        );
+        setScrollActiveIdx((prev) => {
+          if (prev !== nextIdx) {
+            setManualIdx(null);
+          }
+          return nextIdx;
+        });
+      });
+    };
+
+    handleScroll();
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    window.addEventListener("resize", handleScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", handleScroll);
+      window.removeEventListener("resize", handleScroll);
+      if (rafId !== null) window.cancelAnimationFrame(rafId);
+    };
+  }, []);
+
   return (
     <section
       id="experience"
-      className="scroll-mt-24 bg-[#F7F2EC] px-0 pt-8 pb-[92px] lg:bg-white lg:px-8 lg:pb-24 lg:pt-8"
+      className="scroll-mt-24 bg-[#F7F2EC] px-0 pt-8 pb-[92px] lg:bg-white lg:px-8 lg:py-16"
     >
       {/* ── MOBILE (< lg) — conservé intact ── */}
       <div className="mx-auto w-full max-w-[428px] lg:hidden">
@@ -127,91 +165,114 @@ function ExperienceSection() {
         </div>
       </div>
 
-      {/* ── DESKTOP (lg+) — Figma 2047:36 "L’expérience" ── */}
-      <div className="mx-auto hidden w-full max-w-[1278px] lg:block">
-        {/* Top divider line */}
-        <div className="h-[1.5px] w-full bg-[#332B29]" aria-hidden />
+      {/* ── DESKTOP (lg+) — Figma L'EXPÉRIENCE (écrin, ruban LW & scroll reveal) ── */}
+      <div ref={desktopTrackRef} className="relative mx-auto hidden w-full max-w-[1280px] lg:block lg:min-h-[145vh]">
+        <div className="grid grid-cols-[minmax(0,593px)_minmax(0,1fr)] items-start gap-14 xl:gap-[67px] lg:sticky lg:top-24">
+          {/* Left Visual Showcase Card (Figma 2146:1024 ruban derrière → 2108:770 écrin → 2146:1025 cœur) */}
+          <div className="relative aspect-[593/559] w-full">
+            {/* Ruban satin bordeaux "lovely wedding LW" derrière l'écrin (Figma 2146:1024) */}
+            <img
+              src={a.expRibbonBurgundy}
+              alt=""
+              aria-hidden
+              draggable={false}
+              className="pointer-events-none absolute z-0 w-[83.6%] max-w-none object-contain transition-transform duration-700 ease-out"
+              style={{
+                left: "-22.8%",
+                bottom: "-16%",
+                transform: `translateY(${activeIdx * 3}px)`,
+              }}
+            />
 
-        {/* Header row */}
-        <div className="mt-11 flex items-start justify-between gap-8 px-1">
-          <div>
-            <h2 className="font-lora text-[48px] font-medium leading-[58px] text-[#4B4242]">
-              L&apos;expérience
-            </h2>
-            <p className="mt-3 font-glacial text-[22px] font-normal leading-[30px] text-[#78716C]">
-              Découvrez tout ce qui rend votre invitation unique.
-            </p>
+            <div className="relative z-10 h-full w-full overflow-hidden rounded-[20px]">
+              <img
+                src={a.expRingBox}
+                alt="Écrin de bague Lovely Wedding"
+                draggable={false}
+                className="pointer-events-none absolute left-[12.5%] top-[-19.3%] h-[138.8%] w-[74.7%] max-w-none object-contain transition-transform duration-700 ease-out"
+                style={{
+                  transform: `scale(${1 + activeIdx * 0.015}) translateY(${-activeIdx * 3}px)`,
+                }}
+              />
+            </div>
+
+            {/* Cœur dentelle bordeaux "I said yes" (Figma 2146:1025) */}
+            <img
+              src={a.expISaidYes}
+              alt=""
+              aria-hidden
+              draggable={false}
+              className="pointer-events-none absolute z-20 w-[26%] max-w-none object-contain drop-shadow-[0_10px_22px_rgba(51,43,41,0.14)] transition-transform duration-700 ease-out"
+              style={{
+                left: "53.8%",
+                top: "22.9%",
+                transform: `translateY(${(activeIdx % 2 === 0 ? -1 : 1) * 4}px)`,
+              }}
+            />
           </div>
-          <span className="shrink-0 font-glacial text-[24px] font-normal uppercase leading-[54px] tracking-[0.04em] text-lw-primary">
-            Authentique
-          </span>
-        </div>
 
-        {/* 4 Interactive Accordion Strips (540 / 228 / 228 / 228 ratio) */}
-        <div className="mt-9 flex h-[420px] w-full gap-[18px]">
-          {DESKTOP_STRIPS.map((strip, idx) => {
-            const isActive = idx === activeDesktopIdx;
-            return (
-              <button
-                key={strip.num}
-                type="button"
-                aria-expanded={isActive}
-                onClick={() => setActiveDesktopIdx(idx)}
-                onMouseEnter={() => setActiveDesktopIdx(idx)}
-                style={{ flexGrow: isActive ? 540 : 228 }}
-                className="group relative h-full min-w-0 basis-0 overflow-hidden rounded-[8px] text-left transition-[flex-grow] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#A97C72]"
-              >
-                <img
-                  src={strip.image}
-                  alt={strip.title}
-                  draggable={false}
-                  className={
-                    strip.cropBottomText
-                      ? "pointer-events-none absolute left-0 top-0 h-[145%] w-full object-cover object-top transition-transform duration-700 ease-out group-hover:scale-[1.03]"
-                      : "pointer-events-none absolute inset-0 h-full w-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-[1.03]"
-                  }
-                />
+          {/* Right Editorial Text & Scroll-Animated Accordion */}
+          <div className="pt-1">
+            <p className="font-glacial text-[24px] font-normal uppercase leading-[40px] tracking-[0.04em] text-lw-primary">
+              L&apos;EXPÉRIENCE
+            </p>
+            <h2 className="mt-1 font-lora text-[44px] font-medium leading-[54px] text-[#332B29] xl:text-[48px] xl:leading-[58px]">
+              Tout ce qui rend votre invitation unique.
+            </h2>
 
-                {/* Bottom dark brown vignette matching Figma fill_a9f9d39e */}
-                <div
-                  className={`pointer-events-none absolute inset-x-0 bottom-0 transition-all duration-500 ${
-                    isActive ? "h-[260px]" : "h-[230px]"
-                  }`}
-                  style={{
-                    background:
-                      "linear-gradient(180deg, rgba(34, 27, 24, 0) 0%, rgba(34, 27, 24, 0.32) 50%, rgba(34, 27, 24, 0.78) 100%)",
-                  }}
-                  aria-hidden
-                />
+            <div className="mt-9 border-t border-[#E6DCD2]">
+              {EXPERIENCE_STEPS.map((step, idx) => {
+                const isActive = idx === activeIdx;
+                return (
+                  <button
+                    key={step.num}
+                    type="button"
+                    aria-expanded={isActive}
+                    onClick={() => setManualIdx(idx)}
+                    onMouseEnter={() => setManualIdx(idx)}
+                    className="group block w-full border-b border-[#E6DCD2] py-5 text-left transition-colors duration-300 focus-visible:outline-none"
+                  >
+                    <div className="flex items-baseline gap-5">
+                      <span
+                        className={`shrink-0 font-lora text-[24px] leading-[34px] transition-colors duration-300 ${
+                          isActive
+                            ? "font-semibold text-lw-primary"
+                            : "font-normal text-[#B5A99E] group-hover:text-lw-primary/70"
+                        }`}
+                      >
+                        {step.num}
+                      </span>
+                      <span
+                        className={`font-lora text-[26px] leading-[34px] tracking-[-0.01em] transition-colors duration-300 xl:text-[28px] ${
+                          isActive
+                            ? "font-medium text-[#332B29]"
+                            : "font-normal text-[#78716C] group-hover:text-[#332B29]"
+                        }`}
+                      >
+                        {step.title}
+                      </span>
+                    </div>
 
-                {/* Copy overlay */}
-                {isActive ? (
-                  <div className="absolute inset-x-0 bottom-0 flex flex-col justify-end p-[34px] pb-[27px]">
-                    <span className="font-glacial text-[30px] font-normal leading-[38px] text-white">
-                      {strip.num}
-                    </span>
-                    <h3 className="mt-1 whitespace-nowrap font-lora text-[28px] font-normal leading-[36px] text-white">
-                      {strip.title}
-                    </h3>
-                    <p className="mt-2 w-[366px] max-w-full font-glacial text-[18px] font-normal leading-[24px] text-white/95">
-                      {strip.description}
-                    </p>
-                  </div>
-                ) : (
-                  <div className="absolute inset-x-0 bottom-0 flex flex-col justify-end px-[26px] pb-[20px]">
-                    <span className="font-glacial text-[30px] font-normal leading-[38px] text-white">
-                      {strip.num}
-                    </span>
-                    <h3 className="mt-2 font-lora text-[28px] font-normal leading-[36px] text-white">
-                      {strip.collapsedTitle[0]}
-                      <br />
-                      {strip.collapsedTitle[1]}
-                    </h3>
-                  </div>
-                )}
-              </button>
-            );
-          })}
+                    {/* Appearing description controlled by scroll + interaction */}
+                    <div
+                      className="grid transition-[grid-template-rows,opacity,transform] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
+                      style={{
+                        gridTemplateRows: isActive ? "1fr" : "0fr",
+                        opacity: isActive ? 1 : 0,
+                        transform: isActive ? "translateY(0)" : "translateY(-6px)",
+                      }}
+                    >
+                      <div className="overflow-hidden">
+                        <p className="pl-[48px] pt-2.5 font-glacial text-[18px] font-normal leading-[27px] text-[#78716C] xl:text-[19px] xl:leading-[28px]">
+                          {step.description}
+                        </p>
+                      </div>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
         </div>
       </div>
     </section>
