@@ -166,7 +166,7 @@ function ReviewsSection() {
               <p className="mt-1.5 font-glacial text-[14px] font-bold leading-tight text-[#332B29]">
                 Plus de 250 couples satisfaits
               </p>
-              <p className="mt-0.5 font-glacial text-[12.5px] font-normal text-[#766B65]">
+              <p className="mt-0.5 font-glacial text-[13px] font-normal leading-[18px] tracking-[0.02em] text-[#766B65]">
                 95% de recommandations positives
               </p>
             </div>
