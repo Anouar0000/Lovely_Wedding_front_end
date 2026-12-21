@@ -407,10 +407,10 @@ function BestsellersSection() {
       </div>
 
       {/* ─── Desktop layout (6 videos, 3 visible, Gisou-style track) ─── */}
-      <div className="mx-auto hidden w-full max-w-[1440px] lg:block lg:px-12 xl:px-[77px]">
+      <div className="mx-auto hidden w-full lg:block lg:px-12 xl:px-[160px]">
         <div className="flex items-center gap-6 xl:gap-[24px]">
           {/* Left column (active selection details) */}
-          <div className="w-[270px] shrink-0 xl:w-[316px]">
+          <div className="w-[260px] shrink-0 min-[1440px]:w-[316px]">
             <h2 className="font-lora text-[42px] font-medium leading-[50px] tracking-normal text-[#4B4242] xl:text-[48px] xl:leading-[58px]">
               Best-Sellers
             </h2>

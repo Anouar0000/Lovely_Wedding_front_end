@@ -190,7 +190,7 @@ function SiteHeader() {
     <>
       <header ref={headerRef} className={shellClass} onFocusCapture={reveal}>
         <div
-          className={`relative mx-auto flex w-full max-w-[1440px] items-center justify-between gap-4 px-[19px] transition-[height] duration-300 ease-out motion-reduce:transition-none lg:px-8 xl:px-[77px] ${
+          className={`relative mx-auto flex w-full items-center justify-between gap-4 px-[19px] transition-[height] duration-300 ease-out motion-reduce:transition-none md:px-8 lg:px-12 xl:px-[160px] ${
             scrolled ? "h-[60px] lg:h-16" : "h-[64px] lg:h-[86px]"
           }`}
         >
@@ -217,7 +217,7 @@ function SiteHeader() {
               className="hidden shrink-0 lg:inline-flex"
             >
               <span
-                className={`origin-left whitespace-nowrap font-antic text-[24px] font-normal leading-none text-black xl:text-[30px] ${logoScale}`}
+                className={`origin-left whitespace-nowrap font-antic text-[24px] font-normal leading-none text-black xl:text-[25px] min-[1440px]:text-[30px] ${logoScale}`}
               >
                 Lovely Invitations
               </span>
@@ -226,7 +226,7 @@ function SiteHeader() {
             <nav
               ref={navRef}
               aria-label="Navigation principale"
-              className="hidden items-center gap-5 font-glacial text-[16px] leading-[24px] text-lw-ink lg:flex xl:gap-[30px] xl:text-[18px]"
+              className="hidden items-center gap-5 font-glacial text-[16px] leading-[24px] text-lw-ink lg:flex xl:gap-5 xl:text-[16px] min-[1440px]:gap-[30px] min-[1440px]:text-[18px]"
             >
               {SITE_NAV_ITEMS.map((item) => {
                 const active = isNavItemActive(item, pathname, activeSection);

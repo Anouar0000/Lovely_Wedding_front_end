@@ -67,7 +67,7 @@ function PhysicalHeroSection() {
 
   return (
     <section className="flex flex-1 flex-col overflow-x-hidden bg-[#F7F2EC] lg:justify-center lg:pb-20 lg:pt-14">
-      <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col lg:grid lg:flex-none lg:grid-cols-2 lg:items-center lg:gap-12 lg:px-8">
+      <div className="mx-auto flex w-full flex-1 flex-col lg:grid lg:flex-none lg:grid-cols-2 lg:items-center lg:gap-12 lg:px-12 xl:px-[160px]">
         <div className="mx-auto flex w-full flex-col items-center px-6 pt-4 text-center lg:mx-0 lg:items-start lg:px-0 lg:pt-0 lg:text-left">
           <h1 className="lw-hero w-full text-center lg:text-left lg:text-[48px] lg:leading-[1.12]">
             <span className="block whitespace-nowrap">Pour tous les moments</span>

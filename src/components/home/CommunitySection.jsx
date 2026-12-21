@@ -23,7 +23,7 @@ function CommunitySection() {
 
   return (
     <section id="communaute" className="scroll-mt-24 overflow-x-hidden bg-white py-12 lg:py-24">
-      <div className="mx-auto w-full max-w-[428px] lg:max-w-[1280px] lg:px-8">
+      <div className="mx-auto w-full max-w-[428px] lg:max-w-none lg:px-12 xl:px-[160px]">
         <div className="px-4 text-center lg:px-0">
           <div className="flex items-center justify-center gap-3.5">
             <h2 className="lw-h1 lg:font-lora lg:text-[48px] lg:font-medium lg:leading-[1.12] lg:tracking-[-0.02em] lg:text-[#332B29]">

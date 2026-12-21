@@ -247,7 +247,7 @@ function InvitationModelPage() {
     <div className="flex min-h-screen flex-col overflow-x-hidden bg-white pb-[max(96px,calc(72px+env(safe-area-inset-bottom,0px)))] font-glacial text-lw-text lg:pb-0">
       <SiteHeader />
 
-      <nav className="mx-auto flex w-full max-w-[428px] flex-wrap items-center gap-x-2 gap-y-1 px-4 pt-6 text-[14px] text-lw-text lg:max-w-6xl lg:px-8 lg:pt-10">
+      <nav className="mx-auto flex w-full max-w-[428px] flex-wrap items-center gap-x-2 gap-y-1 px-4 pt-6 text-[14px] text-lw-text lg:max-w-none lg:px-12 lg:pt-10 xl:px-[160px]">
         <Link to="/imprimee" className="hover:text-lw-accent">
           Accueil
         </Link>
@@ -273,7 +273,7 @@ function InvitationModelPage() {
         <span className="font-bold">{model.name}</span>
       </nav>
 
-      <div className="mx-auto w-full max-w-[428px] px-4 pb-0 pt-5 lg:max-w-6xl lg:px-8 lg:pb-0 lg:pt-8">
+      <div className="mx-auto w-full max-w-[428px] px-4 pb-0 pt-5 lg:max-w-none lg:px-12 lg:pb-0 lg:pt-8 xl:px-[160px]">
         <div className="lg:grid lg:grid-cols-2 lg:items-start lg:gap-12">
           <div>
             <div className="mx-auto h-[537px] w-[396px] max-w-full overflow-hidden rounded-[20px] bg-[#fffaed] lg:mx-0">

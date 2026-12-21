@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { FiArrowRight, FiCheck } from "react-icons/fi";
 import { InvitationModeSwitcher } from "./InvitationModeSwitcher";
@@ -54,9 +54,11 @@ function InviteRail() {
 }
 
 const HERO_FRONT_VIDEO_SRC = `${process.env.PUBLIC_URL || ""}/assets/videos/hero-front-phone.mp4`;
+const HERO_FRONT_PLAYBACK_RATE = 0.72;
 
 /** Composition desktop Figma 2036:33 — 2 téléphones, badge RSVP et illustrations */
 function DesktopHeroShowcase({ onOpenCatalog, onOpenMajestic }) {
+  const frontVideoRef = useRef(null);
   const [playDesktopVideos, setPlayDesktopVideos] = useState(() => {
     if (typeof window === "undefined" || typeof window.matchMedia !== "function") {
       return false;
@@ -83,6 +85,13 @@ function DesktopHeroShowcase({ onOpenCatalog, onOpenMajestic }) {
       motionMq.removeEventListener("change", update);
     };
   }, []);
+
+  useEffect(() => {
+    const video = frontVideoRef.current;
+    if (!playDesktopVideos || !video) return;
+    video.defaultPlaybackRate = HERO_FRONT_PLAYBACK_RATE;
+    video.playbackRate = HERO_FRONT_PLAYBACK_RATE;
+  }, [playDesktopVideos]);
 
   return (
     <div
@@ -159,6 +168,7 @@ function DesktopHeroShowcase({ onOpenCatalog, onOpenMajestic }) {
           <div className="h-full w-full overflow-hidden rounded-[27px] bg-white">
             {playDesktopVideos ? (
               <video
+                ref={frontVideoRef}
                 src={HERO_FRONT_VIDEO_SRC}
                 poster={a.heroFrontPhone}
                 autoPlay
@@ -166,6 +176,13 @@ function DesktopHeroShowcase({ onOpenCatalog, onOpenMajestic }) {
                 muted
                 playsInline
                 preload="metadata"
+                onLoadedMetadata={(e) => {
+                  e.currentTarget.defaultPlaybackRate = HERO_FRONT_PLAYBACK_RATE;
+                  e.currentTarget.playbackRate = HERO_FRONT_PLAYBACK_RATE;
+                }}
+                onPlay={(e) => {
+                  e.currentTarget.playbackRate = HERO_FRONT_PLAYBACK_RATE;
+                }}
                 aria-label="Aperçu vidéo défilante Majestic White"
                 className="h-full w-full object-cover object-top transition-transform duration-500 group-hover:scale-[1.02]"
               />
@@ -233,7 +250,7 @@ function HeroSection() {
 
   return (
     <section className="flex flex-1 flex-col overflow-x-clip bg-[#F7F2EC] lg:justify-center lg:pb-[clamp(24px,4.5dvh,56px)] lg:pt-[clamp(16px,3dvh,36px)]">
-      <div className="mx-auto flex w-full max-w-[1440px] flex-1 flex-col lg:flex-none lg:px-12 xl:px-[77px]">
+      <div className="mx-auto flex w-full flex-1 flex-col lg:flex-none lg:px-12 xl:px-[160px]">
         {/* Desktop Switcher : centré juste au-dessus du sommet du grand téléphone */}
         <InvitationModeSwitcher
           mode="digitale"
@@ -243,7 +260,7 @@ function HeroSection() {
 
         <div className="flex flex-1 flex-col lg:grid lg:flex-none lg:grid-cols-[minmax(0,1fr)_minmax(0,1.08fr)] lg:items-center lg:gap-6">
           <div className="mx-auto flex w-full flex-col items-center px-6 pt-4 text-center lg:mx-0 lg:items-start lg:px-0 lg:pt-4 lg:text-left">
-            <h1 className="lw-hero w-full text-center lg:text-left lg:text-[40px] lg:leading-[49px] lg:tracking-normal xl:text-[48px] xl:leading-[58px]">
+            <h1 className="lw-hero w-full text-center text-[#332B29] lg:text-left lg:text-[38px] lg:leading-[47px] lg:tracking-normal min-[1440px]:text-[48px] min-[1440px]:leading-[58px]">
               <span className="block whitespace-nowrap">Pour tous les moments</span>
               <span className="relative inline-block">
                 qui comptent
@@ -251,7 +268,7 @@ function HeroSection() {
                   src={a.heroHoliday}
                   alt="Holiday"
                   draggable={false}
-                  className="pointer-events-none hidden lg:absolute lg:-top-[3px] lg:left-full lg:ml-[1px] lg:block lg:h-[29px] lg:w-auto lg:max-w-none xl:-top-[5px] xl:ml-[3px] xl:h-[35px]"
+                  className="pointer-events-none hidden lg:absolute lg:-top-[3px] lg:left-full lg:ml-[1px] lg:block lg:h-[28px] lg:w-auto lg:max-w-none min-[1440px]:-top-[5px] min-[1440px]:ml-[3px] min-[1440px]:h-[35px]"
                 />
               </span>
             </h1>
@@ -263,7 +280,7 @@ function HeroSection() {
             <button
               type="button"
               onClick={() => navigate("/invitations-digital")}
-              className="mt-10 hidden h-[56px] min-w-[285px] items-center whitespace-nowrap justify-center gap-[10px] rounded-full bg-lw-primary pl-6 pr-5 font-glacial text-[20px] font-bold leading-[24px] text-white shadow-[0_8px_10px_#a87d7347] transition-colors duration-200 hover:bg-lw-primaryHover lg:mt-[28px] lg:inline-flex"
+              className="mt-10 hidden h-[64px] w-[270px] items-center justify-center gap-2.5 whitespace-nowrap rounded-full bg-lw-primary px-6 font-glacial text-[18px] font-bold leading-[24px] text-white shadow-none transition-[background-color,box-shadow] duration-200 hover:bg-lw-primaryHover hover:shadow-[0_8px_20px_rgba(168,125,115,0.28)] lg:mt-[28px] lg:inline-flex xl:h-[68px] xl:w-[296px] xl:text-[20px]"
             >
               Découvrir la collection
               <FiArrowRight aria-hidden className="size-[22px] shrink-0" strokeWidth={1.75} />
@@ -285,7 +302,7 @@ function HeroSection() {
             <button
               type="button"
               onClick={() => navigate("/invitations-digital")}
-              className="inline-flex h-[48px] w-auto items-center justify-center gap-2 rounded-full bg-lw-primary pl-6 pr-5 font-glacial text-[16px] font-bold leading-none text-white shadow-[0_8px_10px_#a87d7347] transition-colors duration-200 hover:bg-lw-primaryHover"
+              className="inline-flex h-[48px] w-auto items-center justify-center gap-2 rounded-full bg-lw-primary pl-6 pr-5 font-glacial text-[16px] font-bold leading-none text-white shadow-none transition-[background-color,box-shadow] duration-200 hover:bg-lw-primaryHover hover:shadow-[0_8px_20px_rgba(168,125,115,0.28)]"
             >
               Découvrir la collection
               <FiArrowRight aria-hidden className="size-[18px] shrink-0" strokeWidth={1.75} />

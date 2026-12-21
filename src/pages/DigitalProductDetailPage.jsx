@@ -299,7 +299,7 @@ function DigitalProductDetailPage() {
     <div className="flex min-h-screen flex-col overflow-x-hidden bg-white pb-[max(96px,calc(72px+env(safe-area-inset-bottom,0px)))] font-glacial text-lw-text">
       <SiteHeader />
 
-      <nav className="mx-auto flex w-full max-w-[428px] flex-wrap items-center gap-x-2 gap-y-1 px-4 pt-6 text-[14px] leading-[18px] text-[#4B4242] md:max-w-3xl lg:max-w-6xl lg:px-8 lg:pt-10">
+      <nav className="mx-auto flex w-full max-w-[428px] flex-wrap items-center gap-x-2 gap-y-1 px-4 pt-6 text-[14px] leading-[18px] text-[#4B4242] md:max-w-3xl lg:max-w-none lg:px-12 lg:pt-10 xl:px-[160px]">
         <Link to="/" className="font-normal hover:text-lw-accent">
           Accueil
         </Link>
@@ -311,7 +311,7 @@ function DigitalProductDetailPage() {
         <span className="font-bold">{product.name}</span>
       </nav>
 
-      <div className="mx-auto w-full max-w-[428px] px-4 pb-0 pt-5 md:max-w-3xl lg:grid lg:max-w-6xl lg:grid-cols-2 lg:gap-12 lg:px-8 lg:pt-10">
+      <div className="mx-auto w-full max-w-[428px] px-4 pb-0 pt-5 md:max-w-3xl lg:grid lg:max-w-none lg:grid-cols-2 lg:gap-12 lg:px-12 lg:pt-10 xl:px-[160px]">
         {/* Hero 396×538 — fond Group 555 + téléphone + points (tous produits) */}
         <div>
           <div className="relative mx-auto h-[538px] w-[396px] max-w-full overflow-hidden rounded-[24px] bg-[#F7F6F1] lg:mx-0">
@@ -625,8 +625,8 @@ function DigitalProductDetailPage() {
         </div>
       </div>
 
-      <section className="mt-[53px] bg-white px-4 pb-[max(100px,calc(80px+env(safe-area-inset-bottom,0px)))] pt-0 lg:px-8 lg:pb-[53px]">
-        <div className="mx-auto w-full max-w-[428px] md:max-w-3xl lg:max-w-6xl">
+      <section className="mt-[53px] bg-white px-4 pb-[max(100px,calc(80px+env(safe-area-inset-bottom,0px)))] pt-0 lg:px-12 lg:pb-[53px] xl:px-[160px]">
+        <div className="mx-auto w-full max-w-[428px] md:max-w-3xl lg:max-w-none">
           <h2 className="text-center font-lora text-[26px] font-medium leading-9 tracking-[-0.26px] text-[#4B4242]">
             Autres recommandations
           </h2>
@@ -659,8 +659,8 @@ function DigitalProductDetailPage() {
 
     {/* Hors overflow-x-hidden : Safari iOS casse sinon le position:fixed — masquée si modale avis ouverte */}
     {!reviewOpen ? (
-      <div className="fixed inset-x-0 bottom-0 z-[60] border-t border-[#C4BBB3] bg-white px-4 pt-3 pb-[max(12px,env(safe-area-inset-bottom,0px))] shadow-[0_-4px_24px_rgba(75,66,66,0.12)]">
-        <div className="mx-auto flex w-full max-w-[428px] items-center justify-between gap-3 lg:max-w-6xl">
+      <div className="fixed inset-x-0 bottom-0 z-[60] border-t border-[#C4BBB3] bg-white px-4 pt-3 pb-[max(12px,env(safe-area-inset-bottom,0px))] shadow-[0_-4px_24px_rgba(75,66,66,0.12)] lg:px-12 xl:px-[160px]">
+        <div className="mx-auto flex w-full max-w-[428px] items-center justify-between gap-3 lg:max-w-none">
           <div className="min-w-0">
             <p className="truncate font-lora text-[18px] font-normal leading-[34px] tracking-[-0.18px] text-[#4B4242]">
               {selectedPack.label}

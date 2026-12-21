@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { WHATSAPP_URL } from "../../config/siteContact";
 import { homeDigitalAssets as a } from "./homeDigitalAssets";
 
@@ -34,10 +34,12 @@ const TEAM_MEMBERS = [
 ];
 
 const TEAM_STATS = [
-  { value: "+250", label: "Mariages accompagnés" },
-  { value: "30+", label: "Créations exclusives" },
-  { value: "< 2h", label: "Réponse sur WhatsApp" },
+  { prefix: "+", target: 250, suffix: "", label: "Mariages accompagnés", finalValue: "+250" },
+  { prefix: "", target: 30, suffix: "+", label: "Créations exclusives", finalValue: "30+" },
+  { prefix: "< ", target: 2, suffix: "h", label: "Réponse sur WhatsApp", finalValue: "< 2h" },
 ];
+
+const STATS_DURATION_MS = 1600;
 
 function TeamMemberCard({ member }) {
   return (
@@ -73,13 +75,64 @@ function TeamMemberCard({ member }) {
 function TeamSection() {
   const leftMembers = TEAM_MEMBERS.filter((m) => m.col === "left");
   const rightMembers = TEAM_MEMBERS.filter((m) => m.col === "right");
+  const statsRef = useRef(null);
+  const [hasStarted, setHasStarted] = useState(false);
+  const [counts, setCounts] = useState(() => TEAM_STATS.map(() => 0));
+
+  useEffect(() => {
+    const el = statsRef.current;
+    if (!el || hasStarted) return undefined;
+
+    if (typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
+      setCounts(TEAM_STATS.map((s) => s.target));
+      setHasStarted(true);
+      return undefined;
+    }
+
+    if (typeof IntersectionObserver === "undefined") {
+      setCounts(TEAM_STATS.map((s) => s.target));
+      setHasStarted(true);
+      return undefined;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setHasStarted(true);
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.3 }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [hasStarted]);
+
+  useEffect(() => {
+    if (!hasStarted) return undefined;
+
+    let rafId = 0;
+    const startTime = performance.now();
+
+    const step = (now) => {
+      const t = Math.min(1, (now - startTime) / STATS_DURATION_MS);
+      const eased = 1 - Math.pow(1 - t, 3);
+      setCounts(TEAM_STATS.map((s) => Math.round(s.target * eased)));
+      if (t < 1) {
+        rafId = requestAnimationFrame(step);
+      }
+    };
+
+    rafId = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(rafId);
+  }, [hasStarted]);
 
   return (
     <section
       id="equipe"
-      className="scroll-mt-24 overflow-x-clip bg-white px-4 py-14 lg:px-8 lg:py-24"
+      className="scroll-mt-24 overflow-x-clip bg-white px-4 py-14 lg:px-12 lg:py-24 xl:px-[160px]"
     >
-      <div className="mx-auto grid w-full max-w-[1280px] grid-cols-1 items-center gap-12 lg:grid-cols-[minmax(0,550px)_minmax(0,1fr)] xl:gap-16">
+      <div className="mx-auto grid w-full grid-cols-1 items-center gap-12 lg:grid-cols-[minmax(0,460px)_minmax(0,1fr)] min-[1440px]:grid-cols-[minmax(0,550px)_minmax(0,1fr)] min-[1440px]:gap-16">
         {/* Left Staggered 2×2 Collage (Figma Collage_4_Members 2225:939) */}
         <div className="relative mx-auto w-full max-w-[530px] lg:mx-0">
           <img
@@ -87,15 +140,15 @@ function TeamSection() {
             alt=""
             aria-hidden
             draggable={false}
-            className="pointer-events-none absolute left-[4%] top-[10%] z-0 w-[92%] select-none opacity-90"
+            className="pointer-events-none absolute left-1/2 top-[51%] z-0 aspect-square w-[108%] max-w-none -translate-x-1/2 -translate-y-1/2 select-none opacity-95"
           />
           <div className="relative z-10 grid grid-cols-2 items-start gap-4 sm:gap-5">
-            <div className="flex flex-col gap-4 sm:gap-5">
+            <div className="flex flex-col gap-4 pb-6 sm:gap-5 sm:pb-10">
               {leftMembers.map((member) => (
                 <TeamMemberCard key={member.name} member={member} />
               ))}
             </div>
-            <div className="flex flex-col gap-4 pt-8 sm:gap-5 sm:pt-14">
+            <div className="flex flex-col gap-4 pt-16 sm:gap-5 sm:pt-28">
               {rightMembers.map((member) => (
                 <TeamMemberCard key={member.name} member={member} />
               ))}
@@ -119,12 +172,14 @@ function TeamSection() {
             histoire et émouvoir vos proches dès la première seconde.
           </p>
 
-          <div className="mt-8 border-t border-[#E6DCD2] pt-7">
+          <div ref={statsRef} className="mt-8 border-t border-[#E6DCD2] pt-7">
             <div className="grid grid-cols-3 gap-4 sm:gap-6">
-              {TEAM_STATS.map((stat) => (
+              {TEAM_STATS.map((stat, idx) => (
                 <div key={stat.label}>
-                  <p className="font-lora text-[24px] font-normal leading-tight text-[#3A2E2A] sm:text-[30px]">
-                    {stat.value}
+                  <p className="font-lora text-[24px] font-normal tabular-nums leading-tight text-[#3A2E2A] sm:text-[30px]">
+                    {counts[idx] >= stat.target
+                      ? stat.finalValue
+                      : `${stat.prefix}${counts[idx]}${stat.suffix}`}
                   </p>
                   <p className="mt-1 font-glacial text-[13px] leading-tight text-[#766B65] sm:text-[15px]">
                     {stat.label}

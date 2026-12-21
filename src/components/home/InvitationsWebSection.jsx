@@ -164,7 +164,31 @@ function DesktopPhonePreview({ src, title }) {
   );
 }
 
-/** Tracé pointillé gris + enveloppe bordeaux à cœur doré (Figma 1989:1714 — crop 326×792 exact) */
+const LETTER_V2_PARTS = [
+  { src: a.letterV2Part0, left: "73.73%", top: "56.91%", width: "41.89%", height: "51.65%" },
+  { src: a.letterV2Part1, left: "26.37%", top: "43.26%", width: "41.89%", height: "51.65%" },
+  { src: a.letterV2Part2, left: "46.71%", top: "70.47%", width: "67.21%", height: "40.89%" },
+  { src: a.letterV2Part3, left: "54.39%", top: "31.44%", width: "67.21%", height: "45.20%" },
+  {
+    src: a.letterV2Part4,
+    left: "72.13%",
+    top: "55.97%",
+    width: "33.41%",
+    height: "45.52%",
+    multiply: true,
+  },
+  {
+    src: a.letterV2Part5,
+    left: "27.42%",
+    top: "45.02%",
+    width: "32.29%",
+    height: "45.52%",
+    multiply: true,
+  },
+  { src: a.letterV2Part6, left: "50.49%", top: "52.65%", width: "16.56%", height: "17.22%" },
+];
+
+/** Tracé pointillé gris + enveloppe Figma 1989:1714 exacte (Group 56 = letter-v2-part0..6) */
 function DottedLineBurgundy() {
   return (
     <div
@@ -173,54 +197,46 @@ function DottedLineBurgundy() {
       style={{ aspectRatio: "326 / 792" }}
     >
       {/* Canvas Figma complet 554×792 décalé de -229px à gauche pour correspondre au crop 326×792 */}
-      <div
-        className="absolute top-0 h-full"
-        style={{ left: "-70.25%", width: "170.03%" }}
-      >
-        <img
-          src={a.dottedCurveV2}
-          alt=""
-          draggable={false}
-          className="absolute left-1/2 top-1/2 max-w-none"
+      <div className="absolute top-0 h-full" style={{ left: "-70.25%", width: "170.03%" }}>
+        {/* Calque 2 + Group 56 (816.619×168.61) pivotés ensemble à -61deg */}
+        <div
+          className="absolute left-1/2 top-1/2"
           style={{
             width: "147.32%",
             height: "21.3%",
             transform: "translate(-50%, -50%) rotate(-61deg)",
           }}
-        />
-      </div>
-
-      {/* Enveloppe bordeaux (#A1092B) + cœur doré centrée sur le tracé Figma (x=212/326, y=169.5/792) */}
-      <div
-        className="absolute drop-shadow-[0_6px_12px_rgba(51,43,41,0.22)]"
-        style={{
-          left: "65.03%",
-          top: "21.40%",
-          width: "22.1%",
-          aspectRatio: "72 / 50",
-          transform: "translate(-50%, -50%) rotate(-54deg)",
-        }}
-      >
-        <svg viewBox="0 0 72 50" fill="none" className="h-full w-full overflow-visible">
-          <defs>
-            <linearGradient id="lwDottedLetterGoldHeart" x1="29" y1="21" x2="43" y2="35" gradientUnits="userSpaceOnUse">
-              <stop stopColor="#FFE7B8" />
-              <stop offset="0.35" stopColor="#D4B27D" />
-              <stop offset="0.7" stopColor="#9E7B47" />
-              <stop offset="1" stopColor="#F0D5A8" />
-            </linearGradient>
-          </defs>
-          <rect width="72" height="50" rx="2" fill="#A1092B" />
-          <path d="M1 49L26 24" stroke="#7A0620" strokeWidth="1.2" />
-          <path d="M71 49L46 24" stroke="#7A0620" strokeWidth="1.2" />
-          <path d="M0 1L36 29L72 1" stroke="#B81D3F" strokeWidth="1.2" fill="#8C0725" />
-          <path d="M0 1L36 29L72 1" stroke="#7A0620" strokeWidth="1.1" />
-          {/* Cœur doré aligné avec le rabat de l'enveloppe */}
-          <path
-            d="M36 33.8C36 33.8 29.2 29.4 29.2 24.9C29.2 22.8 30.8 21.3 32.8 21.3C34.2 21.3 35.4 22.1 36 23.2C36.6 22.1 37.8 21.3 39.2 21.3C41.2 21.3 42.8 22.8 42.8 24.9C42.8 29.4 36 33.8 36 33.8Z"
-            fill="url(#lwDottedLetterGoldHeart)"
+        >
+          <img
+            src={a.dottedCurveV2}
+            alt=""
+            draggable={false}
+            className="block h-full w-full max-w-none"
           />
-        </svg>
+
+          {/* Enveloppe Figma Group 56 (1983:1713) avec ses 7 calques SVG exacts */}
+          <div
+            className="absolute drop-shadow-[0_6px_12px_rgba(51,43,41,0.22)]"
+            style={{ left: "78.97%", top: "45.24%", width: "10.03%", height: "43.98%" }}
+          >
+            {LETTER_V2_PARTS.map((part, idx) => (
+              <img
+                key={idx}
+                src={part.src}
+                alt=""
+                draggable={false}
+                className={`absolute max-w-none ${part.multiply ? "mix-blend-multiply" : ""}`}
+                style={{
+                  left: part.left,
+                  top: part.top,
+                  width: part.width,
+                  height: part.height,
+                  transform: "translate(-50%, -50%) rotate(-15deg)",
+                }}
+              />
+            ))}
+          </div>
+        </div>
       </div>
     </div>
   );
@@ -237,7 +253,7 @@ function InvitationsWebSection() {
       : desktopCards.filter((c) => c.categories.includes(activeCategory));
 
   return (
-    <section className="relative overflow-x-clip bg-white px-0 py-8 lg:px-8 lg:py-24">
+    <section className="relative overflow-x-clip bg-white px-0 py-8 lg:px-12 lg:py-24 xl:px-[160px]">
       {/* Tracé pointillé + enveloppe Figma 1989:1714 (desktop uniquement) */}
       <DottedLineBurgundy />
 
@@ -313,7 +329,7 @@ function InvitationsWebSection() {
       </div>
 
       {/* ── DESKTOP (lg+) — Figma 2045:35 "LA COLLECTION / Invitations Web" ── */}
-      <div className="relative z-20 mx-auto hidden w-full max-w-[1297px] lg:block">
+      <div className="relative z-20 mx-auto hidden w-full lg:block">
         {/* Header */}
         <div className="mx-auto flex max-w-3xl flex-col items-center text-center">
           <span className="font-glacial text-[24px] font-normal leading-[36px] tracking-[0.04em] text-lw-primary">

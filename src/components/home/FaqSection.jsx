@@ -29,8 +29,8 @@ function FaqSection() {
   const [openIdx, setOpenIdx] = useState(0);
 
   return (
-    <section id="faq" className="scroll-mt-24 bg-white px-4 py-12 lg:px-8 lg:py-24">
-      <div className="mx-auto w-full max-w-[428px] lg:grid lg:max-w-[1280px] lg:grid-cols-[minmax(0,440px)_minmax(0,1fr)] lg:items-start lg:gap-16">
+    <section id="faq" className="scroll-mt-24 bg-white px-4 py-12 lg:px-12 lg:py-24 xl:px-[160px]">
+      <div className="mx-auto w-full max-w-[428px] lg:grid lg:max-w-none lg:grid-cols-[minmax(0,360px)_minmax(0,1fr)] lg:items-start lg:gap-12 min-[1440px]:grid-cols-[minmax(0,440px)_minmax(0,1fr)] min-[1440px]:gap-16">
         {/* Left Title Block */}
         <div className="text-center lg:text-left">
           <h2 className="font-lora text-[30px] font-medium leading-9 tracking-[-0.01em] text-[#332B29] lg:text-[42px] lg:leading-[52px]">

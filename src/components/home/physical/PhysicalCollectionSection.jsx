@@ -85,7 +85,7 @@ function PhysicalCollectionSection() {
 
   return (
     <section className="overflow-x-hidden bg-white pb-12 pt-8 lg:pb-24 lg:pt-20">
-      <div className="mx-auto w-full max-w-[428px] lg:max-w-6xl">
+      <div className="mx-auto w-full max-w-[428px] lg:max-w-none lg:px-12 xl:px-[160px]">
         <h2 className="px-4 text-center font-lora text-[26px] font-medium leading-9 tracking-[-0.01em] text-lw-text lg:text-[40px] lg:leading-tight">
           Les Best-Sellers
         </h2>
@@ -96,7 +96,7 @@ function PhysicalCollectionSection() {
 
       <div
         ref={railRef}
-        className="mt-[35px] flex snap-x snap-mandatory items-end gap-6 overflow-x-auto hide-scrollbar pb-1 max-lg:[padding-left:max(16px,calc((100%-256px)/2))] max-lg:pr-[18%] lg:mt-14 lg:items-end lg:justify-center lg:gap-8 lg:overflow-visible lg:px-8"
+        className="mt-[35px] flex snap-x snap-mandatory items-end gap-6 overflow-x-auto hide-scrollbar pb-1 max-lg:[padding-left:max(16px,calc((100%-256px)/2))] max-lg:pr-[18%] lg:mt-14 lg:items-end lg:justify-center lg:gap-8 lg:overflow-visible lg:px-12 xl:px-[160px]"
       >
         {CARDS.map((card, i) => {
           const isActive = activeIndex === i;
@@ -129,7 +129,7 @@ function PhysicalCollectionSection() {
         })}
       </div>
 
-      <div className="mx-auto mt-5 w-[256px] text-left lg:mt-10 lg:grid lg:w-full lg:max-w-6xl lg:grid-cols-[240px_32px_280px_32px_240px] lg:justify-center lg:px-8">
+      <div className="mx-auto mt-5 w-[256px] text-left lg:mt-10 lg:grid lg:w-full lg:max-w-none lg:grid-cols-[240px_32px_280px_32px_240px] lg:justify-center lg:px-12 xl:px-[160px]">
         <div className="lg:col-start-3 lg:w-[280px]">
           <h3 className="lw-feature lg:text-[36px]">Delicate Beige</h3>
           <p className="mt-[10px] w-[261px] max-w-full font-glacial text-[16px] font-normal leading-6 text-lw-muted lg:mt-4 lg:w-full lg:text-[17px] lg:leading-7">

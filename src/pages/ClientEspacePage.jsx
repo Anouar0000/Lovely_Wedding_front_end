@@ -710,7 +710,7 @@ function ClientEspacePage() {
     <div className="flex min-h-screen flex-col overflow-x-hidden bg-[#F7F2EC] font-glacial text-[#4B4242]">
       <SiteHeader />
 
-      <main className="mx-auto w-full max-w-[1260px] flex-1 px-4 py-8 sm:px-6 lg:px-8 lg:py-10">
+      <main className="mx-auto w-full flex-1 px-4 py-8 sm:px-6 lg:px-12 lg:py-10 xl:px-[160px]">
         {/* Top bar */}
         <header className="flex flex-wrap items-end justify-between gap-4 border-b border-[#E7DCD0] pb-6">
           <div>

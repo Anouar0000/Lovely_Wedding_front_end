@@ -97,7 +97,7 @@ function PhysicalLivraisonSection() {
         </div>
       </div>
 
-      <div className="mx-auto hidden max-w-6xl items-start justify-center gap-6 px-8 py-16 lg:flex xl:gap-8 xl:py-20">
+      <div className="mx-auto hidden w-full items-start justify-center gap-6 px-12 py-16 lg:flex xl:gap-8 xl:px-[160px] xl:py-20">
         {STEPS.map((s, i) => (
           <StepCard key={i} step={s} compact />
         ))}

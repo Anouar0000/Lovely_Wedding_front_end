@@ -4,6 +4,102 @@ import { homeDigitalAssets as a } from "./homeDigitalAssets";
 
 const SUR_MESURE_STARS = a.surMesureStars;
 
+const TWINKLE_SPARKLES_CRIMSON = [
+  { top: "14%", left: "19%", size: 12, dur: "2.3s", delay: "-0.4s" },
+  { top: "24%", left: "84%", size: 11, dur: "2.8s", delay: "-1.5s" },
+  { top: "48%", left: "12%", size: 9, dur: "2.1s", delay: "-0.9s" },
+  { top: "54%", left: "89%", size: 13, dur: "3.1s", delay: "-2.1s" },
+  { top: "76%", left: "24%", size: 11, dur: "2.5s", delay: "-1.1s" },
+  { top: "79%", left: "78%", size: 10, dur: "2.7s", delay: "-0.2s" },
+  { top: "28%", left: "58%", size: 8, dur: "2.2s", delay: "-1.8s" },
+];
+
+const TWINKLE_SPARKLES_GOLD = [
+  { top: "16%", left: "22%", size: 13, dur: "2.2s", delay: "-0.5s" },
+  { top: "22%", left: "82%", size: 14, dur: "2.7s", delay: "-1.4s" },
+  { top: "46%", left: "14%", size: 10, dur: "2.4s", delay: "-1.9s" },
+  { top: "52%", left: "86%", size: 12, dur: "2.1s", delay: "-0.8s" },
+  { top: "74%", left: "26%", size: 12, dur: "2.9s", delay: "-1.2s" },
+  { top: "78%", left: "74%", size: 11, dur: "2.3s", delay: "-0.3s" },
+  { top: "30%", left: "48%", size: 9, dur: "2.6s", delay: "-2.0s" },
+];
+
+const TWINKLE_DOTS = [
+  { top: "18%", left: "34%", size: 3, dur: "1.9s", delay: "-0.7s" },
+  { top: "20%", left: "70%", size: 2.5, dur: "2.4s", delay: "-1.6s" },
+  { top: "40%", left: "8%", size: 2.5, dur: "2.1s", delay: "-0.2s" },
+  { top: "64%", left: "92%", size: 3, dur: "2.5s", delay: "-1.3s" },
+  { top: "82%", left: "42%", size: 2.5, dur: "2.0s", delay: "-0.9s" },
+  { top: "84%", left: "63%", size: 3, dur: "2.6s", delay: "-1.8s" },
+];
+
+function ShiningStarsOverlay({ variant = "crimson" }) {
+  const isGold = variant === "gold";
+  const sparkles = isGold ? TWINKLE_SPARKLES_GOLD : TWINKLE_SPARKLES_CRIMSON;
+  const starFill = isGold ? "#FFE7B8" : "#FFFFFF";
+  const glowColor = isGold ? "rgba(255, 224, 150, 0.95)" : "rgba(255, 255, 255, 0.95)";
+
+  return (
+    <div
+      className="pointer-events-none absolute inset-0 overflow-hidden rounded-t-[24px]"
+      aria-hidden
+    >
+      <img
+        src={isGold ? a.pricingStarsDark : a.pricingStarsCrimson}
+        alt=""
+        className={`lw-sur-mesure-stars-bg h-full w-full object-cover mix-blend-screen ${
+          isGold ? "opacity-95" : "opacity-90"
+        }`}
+      />
+      {isGold ? (
+        <span
+          className="lw-pack-glint pointer-events-none absolute -top-1/2 left-1/4 h-[220%] w-[26%]"
+          style={{
+            background:
+              "linear-gradient(90deg, transparent 0%, rgba(255,235,186,0.22) 50%, transparent 100%)",
+          }}
+        />
+      ) : null}
+      {sparkles.map((s, idx) => (
+        <svg
+          key={`sp-${idx}`}
+          viewBox="0 0 24 24"
+          className="lw-pack-sparkle"
+          style={{
+            top: s.top,
+            left: s.left,
+            width: s.size,
+            height: s.size,
+            "--lw-star-dur": s.dur,
+            "--lw-star-delay": s.delay,
+            filter: `drop-shadow(0 0 5px ${glowColor})`,
+          }}
+        >
+          <path
+            d="M12 0L14.3 9.7L24 12L14.3 14.3L12 24L9.7 14.3L0 12L9.7 9.7L12 0Z"
+            fill={starFill}
+          />
+        </svg>
+      ))}
+      {TWINKLE_DOTS.map((d, idx) => (
+        <span
+          key={`dt-${idx}`}
+          className="lw-sur-mesure-star"
+          style={{
+            top: d.top,
+            left: d.left,
+            width: d.size,
+            height: d.size,
+            background: starFill,
+            "--lw-star-dur": d.dur,
+            "--lw-star-delay": d.delay,
+          }}
+        />
+      ))}
+    </div>
+  );
+}
+
 const VIP_PILL_STYLE = {
   background: "linear-gradient(90deg, #A8824C 0%, #D4B27D 50%, #9E7843 100%)",
 };
@@ -235,8 +331,31 @@ function MobileSurMesureCard({ onChoose }) {
         <img
           src={SUR_MESURE_STARS}
           alt=""
-          className="pointer-events-none absolute inset-x-0 top-0 h-[280px] w-full object-cover opacity-80 mix-blend-screen"
+          className="lw-sur-mesure-stars-bg pointer-events-none absolute inset-x-0 top-0 h-[280px] w-full object-cover opacity-85 mix-blend-screen"
         />
+        <div className="pointer-events-none absolute inset-x-0 top-0 h-[280px] overflow-hidden" aria-hidden>
+          {TWINKLE_SPARKLES_GOLD.map((s, idx) => (
+            <svg
+              key={`mob-sp-${idx}`}
+              viewBox="0 0 24 24"
+              className="lw-pack-sparkle"
+              style={{
+                top: s.top,
+                left: s.left,
+                width: s.size,
+                height: s.size,
+                "--lw-star-dur": s.dur,
+                "--lw-star-delay": s.delay,
+                filter: "drop-shadow(0 0 5px rgba(255, 224, 150, 0.95))",
+              }}
+            >
+              <path
+                d="M12 0L14.3 9.7L24 12L14.3 14.3L12 24L9.7 14.3L0 12L9.7 9.7L12 0Z"
+                fill="#FFE7B8"
+              />
+            </svg>
+          ))}
+        </div>
         <div className="relative z-10">
           <div className="flex items-center justify-between gap-2">
             <h3 className="font-lora text-[26px] font-medium leading-9">Sur Mesure</h3>
@@ -297,8 +416,8 @@ function PacksSection() {
   const activePlan = hoveredPlan || "signature";
 
   return (
-    <section id="forfaits" className="scroll-mt-24 bg-[#F7F2EC] px-4 py-12 lg:px-8 lg:py-24">
-      <div className="mx-auto w-full max-w-[428px] lg:max-w-[1280px]">
+    <section id="forfaits" className="scroll-mt-24 bg-[#F7F2EC] px-4 py-12 lg:px-12 lg:py-24 xl:px-[160px]">
+      <div className="mx-auto w-full max-w-[428px] lg:max-w-none">
         {/* Header */}
         <div className="mx-auto flex flex-col items-center text-center lg:max-w-2xl">
           <h2 className="font-lora text-[30px] font-medium leading-[36px] text-[#332B29] lg:text-[48px] lg:leading-[58px]">
@@ -323,7 +442,7 @@ function PacksSection() {
         >
           <div className="grid grid-cols-[1.55fr_1fr_1fr_1fr]">
             {/* ── Header Row ── */}
-            <div className="flex flex-col justify-center border-b border-[#EFE6DC] px-8 py-9">
+            <div className="flex flex-col justify-center rounded-tl-[28px] border-b border-[#EFE6DC] px-8 py-9">
               <h3 className="font-lora text-[28px] font-normal leading-tight text-[#332B29]">
                 Ce qui est inclus
               </h3>
@@ -348,25 +467,15 @@ function PacksSection() {
                       ? "-mt-5 rounded-t-[24px] bg-[#A1092B] pt-11 pb-7 text-white shadow-[0_14px_34px_-12px_rgba(161,9,43,0.45)]"
                       : isSurMesureHovered
                         ? "-mt-5 rounded-t-[24px] bg-[#332B29] pt-11 pb-7 text-white shadow-[0_16px_38px_-12px_rgba(51,43,41,0.45)] ring-2 ring-[#D4B27D]/70"
-                        : "bg-white py-7 text-[#3A2E2A]"
+                        : `${isSurMesure ? "rounded-tr-[28px] " : ""}bg-white py-7 text-[#3A2E2A]`
                   }`}
                 >
-                  {/* Starry texture overlay only on Signature (when active) and Sur Mesure (when hovered) */}
+                  {/* Starry twinkling overlay on Signature (when active) and Sur Mesure (when hovered) */}
                   {plan.id === "signature" && isCrimsonActive ? (
-                    <img
-                      src={a.pricingStarsCrimson}
-                      alt=""
-                      aria-hidden
-                      className="pointer-events-none absolute inset-0 h-full w-full rounded-t-[24px] object-cover opacity-85 mix-blend-screen"
-                    />
+                    <ShiningStarsOverlay variant="crimson" />
                   ) : null}
                   {isSurMesureHovered ? (
-                    <img
-                      src={a.pricingStarsDark}
-                      alt=""
-                      aria-hidden
-                      className="pointer-events-none absolute inset-0 h-full w-full rounded-t-[24px] object-cover opacity-90 mix-blend-screen"
-                    />
+                    <ShiningStarsOverlay variant="gold" />
                   ) : null}
 
                   {/* Floating top pill badge */}
@@ -475,7 +584,7 @@ function PacksSection() {
             ))}
 
             {/* ── Bottom CTA Row ── */}
-            <div className="px-8 py-8" />
+            <div className="rounded-bl-[28px] px-8 py-8" />
 
             {PLANS_META.map((plan) => {
               const isCrimsonActive =
@@ -501,7 +610,7 @@ function PacksSection() {
                   <button
                     type="button"
                     onClick={() => choose(plan.id)}
-                    className={`inline-flex h-[46px] min-w-[205px] items-center justify-center gap-2 rounded-full px-6 font-glacial text-[14px] font-bold transition-all duration-300 ${
+                    className={`inline-flex h-[46px] items-center justify-center gap-2 rounded-full px-5 font-glacial text-[14px] font-bold transition-all duration-300 lg:min-w-[168px] min-[1440px]:min-w-[205px] min-[1440px]:px-6 ${
                       isCrimsonActive
                         ? "bg-[#A1092B] text-white shadow-[0_10px_24px_-10px_rgba(161,9,43,0.65)] hover:bg-[#8A0724]"
                         : isSurMesureHovered

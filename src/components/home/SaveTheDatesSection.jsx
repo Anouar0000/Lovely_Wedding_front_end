@@ -13,9 +13,9 @@ const DESKTOP_STD_CARDS = [
     title: "Roaring 20’s",
     desc: "Vibe des années 20 et fête Gatsby",
     price: "49$",
-    image: a.screenRoaring20s,
+    image: a.stdCard1,
     to: "/digital-invitation/roaring-20s",
-    badge: { text: "Exclusive", variant: "light" },
+    badge: null,
     categories: ["Classique", "Minimaliste"],
   },
   {
@@ -23,7 +23,7 @@ const DESKTOP_STD_CARDS = [
     title: "Outeya",
     desc: "Calligraphie arabe, henné & dorures",
     price: "49$",
-    image: a.heroCoverSidi,
+    image: a.stdCard2,
     to: "/digital-invitation/sidi-bousaid",
     badge: null,
     categories: ["Méditerranéen", "Classique"],
@@ -33,9 +33,9 @@ const DESKTOP_STD_CARDS = [
     title: "Jasmin",
     desc: "Éléments aquarelles qui font sentir le jasmin",
     price: "49$",
-    image: a.heroCoverSakura,
+    image: a.stdCard3,
     to: "/digital-invitation/sakura-koi",
-    badge: { text: "Nouveau", variant: "accent" },
+    badge: null,
     categories: ["Floral"],
   },
   {
@@ -43,31 +43,12 @@ const DESKTOP_STD_CARDS = [
     title: "Club Capri",
     desc: "Vivre le côté French - Riviera",
     price: "49$",
-    image: a.heroCoverCapri,
+    image: a.stdCard4,
     to: "/digital-invitation/club-capri",
     badge: null,
     categories: ["Méditerranéen", "Minimaliste"],
   },
 ];
-
-function DesktopStdPhone({ src, title }) {
-  return (
-    <div className="relative aspect-[139.52/298.96] w-[46.66%] rounded-[22px] border-[1.5px] border-[#33302C] bg-[#151311] p-[4px] shadow-[2px_4px_8px_rgba(0,0,0,0.45)] transition-transform duration-500 ease-out group-hover:scale-[1.03]">
-      <div className="h-full w-full overflow-hidden rounded-[18px] bg-[#F7F2EC]">
-        <img
-          src={src}
-          alt={title}
-          className="h-full w-full object-cover object-top"
-          draggable={false}
-        />
-      </div>
-      <span
-        className="pointer-events-none absolute left-1/2 top-[8px] z-10 h-[8px] w-[25%] -translate-x-1/2 rounded-full bg-[#151311]"
-        aria-hidden
-      />
-    </div>
-  );
-}
 
 /** Save The Dates — mobile scroll · desktop Figma Y:4979-5893 */
 function SaveTheDatesSection() {
@@ -130,7 +111,7 @@ function SaveTheDatesSection() {
   return (
     <section
       id="save-the-dates"
-      className="scroll-mt-24 bg-white px-0 pt-10 pb-[92px] lg:px-8 lg:py-24"
+      className="scroll-mt-24 bg-white px-0 pt-10 pb-[92px] lg:px-12 lg:py-24 xl:px-[160px]"
     >
       {/* ── MOBILE (< lg) — conservé intact ── */}
       <div className="mx-auto w-full max-w-[428px] lg:hidden">
@@ -200,7 +181,7 @@ function SaveTheDatesSection() {
       </div>
 
       {/* ── DESKTOP (lg+) — Figma Y:4979-5893 "LA COLLECTION / Save the Dates" ── */}
-      <div className="mx-auto hidden w-full max-w-[1297px] lg:block">
+      <div className="mx-auto hidden w-full lg:block">
         <div className="mx-auto flex max-w-3xl flex-col items-center text-center">
           <span className="font-glacial text-[24px] font-normal leading-[36px] tracking-[0.04em] text-lw-primary">
             LA COLLECTION
@@ -282,9 +263,14 @@ function SaveTheDatesSection() {
                   <button
                     type="button"
                     onClick={() => navigate(c.to)}
-                    className="lw-product-card-media relative flex aspect-[299/409] w-full items-center justify-center overflow-hidden rounded-[20px] bg-[#F7F2EC]"
+                    className="lw-product-card-media relative block aspect-[299/409] w-full overflow-hidden rounded-[20px]"
                   >
-                    <DesktopStdPhone src={c.image} title={c.title} />
+                    <img
+                      src={c.image}
+                      alt={c.title}
+                      className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]"
+                      draggable={false}
+                    />
                   </button>
                 </div>
 

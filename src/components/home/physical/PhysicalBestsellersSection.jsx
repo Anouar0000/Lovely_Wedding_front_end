@@ -57,8 +57,8 @@ function PhysicalBestsellersSection() {
   const { isFavorite, toggleFavorite } = useFavorites();
 
   return (
-    <section className="bg-white px-0 py-8 lg:px-8 lg:py-24">
-      <div className="mx-auto w-full max-w-[428px] lg:max-w-6xl">
+    <section className="bg-white px-0 py-8 lg:px-12 lg:py-24 xl:px-[160px]">
+      <div className="mx-auto w-full max-w-[428px] lg:max-w-none">
         <div className="mx-auto flex w-[399px] max-w-[calc(100%-16px)] flex-col items-center gap-3 text-center lg:w-full lg:max-w-2xl">
           <h2 className="font-lora text-[26px] font-medium leading-[30px] text-lw-text lg:text-[40px] lg:leading-tight">
             Invitations physiques

@@ -30,7 +30,7 @@ function PhysicalSocialSection() {
 
   return (
     <section id="communaute" className="scroll-mt-24 overflow-x-hidden bg-white pb-[71px] lg:pb-24 lg:pt-10">
-      <div className="mx-auto w-full max-w-[428px] lg:max-w-6xl">
+      <div className="mx-auto w-full max-w-[428px] lg:max-w-none lg:px-12 xl:px-[160px]">
         <h2 className="px-4 text-center lw-h1 lg:text-[40px]">Communauté</h2>
         <p className="mx-auto mt-2 max-w-[241px] px-4 text-center lw-sub lg:mt-3 lg:max-w-none lg:text-[18px]">
           Ecoutez leurs avis

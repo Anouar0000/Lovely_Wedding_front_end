@@ -120,7 +120,7 @@ function ExperienceSection() {
   return (
     <section
       id="experience"
-      className="scroll-mt-24 bg-[#F7F2EC] px-0 pt-8 pb-[92px] lg:bg-white lg:px-8 lg:py-16"
+      className="scroll-mt-24 bg-[#F7F2EC] px-0 pt-8 pb-[92px] lg:bg-white lg:px-12 lg:py-16 xl:px-[160px]"
     >
       {/* ── MOBILE (< lg) — conservé intact ── */}
       <div className="mx-auto w-full max-w-[428px] lg:hidden">
@@ -166,8 +166,8 @@ function ExperienceSection() {
       </div>
 
       {/* ── DESKTOP (lg+) — Figma L'EXPÉRIENCE (écrin, ruban LW & scroll reveal) ── */}
-      <div ref={desktopTrackRef} className="relative mx-auto hidden w-full max-w-[1280px] lg:block lg:min-h-[145vh]">
-        <div className="grid grid-cols-[minmax(0,593px)_minmax(0,1fr)] items-start gap-14 xl:gap-[67px] lg:sticky lg:top-24">
+      <div ref={desktopTrackRef} className="relative mx-auto hidden w-full lg:block lg:min-h-[145vh]">
+        <div className="grid grid-cols-[minmax(0,460px)_minmax(0,1fr)] items-start gap-12 min-[1440px]:grid-cols-[minmax(0,593px)_minmax(0,1fr)] min-[1440px]:gap-[67px] lg:sticky lg:top-24">
           {/* Left Visual Showcase Card (Figma 2146:1024 ruban derrière → 2108:770 écrin → 2146:1025 cœur) */}
           <div className="relative aspect-[593/559] w-full">
             {/* Ruban satin bordeaux "lovely wedding LW" derrière l'écrin (Figma 2146:1024) */}

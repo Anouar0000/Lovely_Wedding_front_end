@@ -29,8 +29,8 @@ function DigitalHomeFooter() {
   const goSection = (e, id) => scrollToSection(e, id, true, navigate);
 
   return (
-    <footer className="bg-[#332B29] px-4 pb-10 pt-12 text-[#EFE7E2] lg:px-8 lg:pb-12 lg:pt-16">
-      <div className="mx-auto w-full max-w-[428px] lg:max-w-[1280px]">
+    <footer className="bg-[#332B29] px-4 pb-10 pt-12 text-[#EFE7E2] lg:px-12 lg:pb-12 lg:pt-16 xl:px-[160px]">
+      <div className="mx-auto w-full max-w-[428px] lg:max-w-none">
         {/* Mobile header + newsletter */}
         <div className="lg:hidden">
           <h2 className="text-center font-lora text-[26px] font-medium leading-9 tracking-[-0.01em] text-white">

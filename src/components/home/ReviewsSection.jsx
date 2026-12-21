@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useState } from "react";
 import { homeDigitalAssets as a } from "./homeDigitalAssets";
 
 const REVIEWS = [
@@ -43,16 +43,14 @@ function GoldStars({ count = 5, className = "" }) {
   );
 }
 
-/** Enveloppe qui s'ouvre pour révéler la lettre d'avis (#F7F2EC) */
-function ReviewBriefCard({ review, opened, onToggle }) {
+/** Enveloppe qui s'ouvre au clic pour révéler la lettre d'avis (#F7F2EC) et reste ouverte */
+function ReviewBriefCard({ review, opened, onOpen }) {
   return (
-    <article className="relative h-[348px] w-full max-w-[407px] mx-auto" style={{ perspective: "1200px" }}>
+    <article className="relative mx-auto h-[348px] w-full max-w-[407px]" style={{ perspective: "1200px" }}>
       {/* Contenu lettre révélé (Figma Review_Card_1/2/3) */}
-      <button
-        type="button"
-        onClick={onToggle}
-        aria-expanded={opened}
-        className="group relative flex h-full w-full flex-col justify-between overflow-hidden rounded-[20px] border border-[#EAE0D5] bg-[#F7F2EC] px-7 pb-6 pt-6 text-left shadow-[0_14px_34px_-22px_rgba(75,66,66,0.28)] transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lw-primary"
+      <div
+        aria-hidden={!opened}
+        className="relative flex h-full w-full flex-col justify-between overflow-hidden rounded-[20px] border border-[#EAE0D5] bg-[#F7F2EC] px-7 pb-6 pt-6 text-left shadow-[0_14px_34px_-22px_rgba(75,66,66,0.28)] transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]"
         style={{
           transform: opened ? "translateY(0px) scale(1)" : "translateY(32px) scale(0.95)",
           opacity: opened ? 1 : 0.15,
@@ -97,21 +95,15 @@ function ReviewBriefCard({ review, opened, onToggle }) {
             </span>
           </div>
         </div>
-      </button>
+      </div>
 
-      {/* Enveloppe scellée (Figma Envelope_Front_Pocket) qui s'ouvre et s'efface */}
-      <div
-        onClick={onToggle}
-        role="button"
+      {/* Enveloppe scellée exacte (Figma Envelope_Front_Pocket) : s'ouvre uniquement au clic et reste ouverte */}
+      <button
+        type="button"
+        onClick={onOpen}
         tabIndex={opened ? -1 : 0}
-        aria-label={`Ouvrir l'avis de ${review.name}`}
-        onKeyDown={(e) => {
-          if (!opened && (e.key === "Enter" || e.key === " ")) {
-            e.preventDefault();
-            onToggle();
-          }
-        }}
-        className="absolute inset-0 z-10 cursor-pointer overflow-hidden rounded-[20px] transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]"
+        aria-label={`Lire l'avis de ${review.name}`}
+        className="absolute inset-0 z-10 cursor-pointer overflow-hidden rounded-[20px] border-0 bg-transparent p-0 transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lw-primary"
         style={{
           pointerEvents: opened ? "none" : "auto",
           opacity: opened ? 0 : 1,
@@ -124,88 +116,22 @@ function ReviewBriefCard({ review, opened, onToggle }) {
           src={a.reviewsEnvelopePocket}
           alt=""
           draggable={false}
-          className="h-full w-full object-cover"
+          className="h-full w-full object-fill"
         />
-        {/* Rabat supérieur animé en 3D */}
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-x-0 top-0 h-[56%] origin-top transition-transform duration-500 ease-out"
-          style={{
-            transform: opened ? "rotateX(-165deg)" : "rotateX(0deg)",
-          }}
-        >
-          <svg
-            viewBox="0 0 408 205"
-            fill="none"
-            className="h-full w-full"
-            preserveAspectRatio="none"
-          >
-            <path
-              d="M2 18C2 8 10 1 20 1H388C398 1 406 8 406 18L204 195L2 18Z"
-              fill="#F7F2EC"
-              stroke="#A97C72"
-              strokeWidth="1.2"
-            />
-          </svg>
-        </div>
-        <span className="absolute bottom-5 left-1/2 -translate-x-1/2 rounded-full bg-white/85 px-3.5 py-1 font-glacial text-[11px] font-bold tracking-[0.06em] text-[#A1092B] shadow-sm">
-          {review.name} · Ouvrir
-        </span>
-      </div>
+      </button>
     </article>
   );
 }
 
-/** Témoignages / Lettres d'amour — Figma Y:6008-6910 avec animation d'ouverture des enveloppes */
+/** Témoignages / Lettres d'amour — Figma Y:6008-6910 (1re lettre ouverte, 2 fermées à ouvrir au clic) */
 function ReviewsSection() {
-  const sectionRef = useRef(null);
-  const [openedStates, setOpenedStates] = useState([false, false, false]);
-  const hasTriggeredRef = useRef(false);
+  const [openedStates, setOpenedStates] = useState([true, false, false]);
 
-  useEffect(() => {
-    const el = sectionRef.current;
-    if (!el || typeof window === "undefined") return undefined;
-
-    const reducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
-    if (reducedMotion || typeof IntersectionObserver === "undefined") {
-      setOpenedStates([true, true, true]);
-      return undefined;
-    }
-
-    const timers = [];
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting && !hasTriggeredRef.current) {
-            hasTriggeredRef.current = true;
-            REVIEWS.forEach((_, idx) => {
-              const t = window.setTimeout(() => {
-                setOpenedStates((prev) => {
-                  const next = [...prev];
-                  next[idx] = true;
-                  return next;
-                });
-              }, 300 + idx * 950);
-              timers.push(t);
-            });
-            observer.disconnect();
-          }
-        });
-      },
-      { threshold: 0.25 }
-    );
-
-    observer.observe(el);
-    return () => {
-      observer.disconnect();
-      timers.forEach((t) => window.clearTimeout(t));
-    };
-  }, []);
-
-  const toggleBrief = (idx) => {
+  const openBrief = (idx) => {
     setOpenedStates((prev) => {
+      if (prev[idx]) return prev;
       const next = [...prev];
-      next[idx] = !next[idx];
+      next[idx] = true;
       return next;
     });
   };
@@ -213,10 +139,9 @@ function ReviewsSection() {
   return (
     <section
       id="our-story"
-      ref={sectionRef}
-      className="relative scroll-mt-24 overflow-x-clip bg-white px-4 py-14 lg:px-8 lg:py-24"
+      className="relative scroll-mt-24 overflow-x-clip bg-white px-4 py-14 lg:px-12 lg:py-24 xl:px-[160px]"
     >
-      <div className="relative z-10 mx-auto w-full max-w-[1280px]">
+      <div className="relative z-10 mx-auto w-full">
         {/* Header Row (Figma Reviews_Header 2139:693) */}
         <div className="relative z-10 flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
           <div>
@@ -270,7 +195,7 @@ function ReviewsSection() {
                 key={review.id}
                 review={review}
                 opened={openedStates[idx]}
-                onToggle={() => toggleBrief(idx)}
+                onOpen={() => openBrief(idx)}
               />
             ))}
           </div>

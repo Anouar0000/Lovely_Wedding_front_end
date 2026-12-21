@@ -164,33 +164,71 @@ body.hide-scrollbar::-webkit-scrollbar,
 @keyframes lw-star-twinkle {
   0%,
   100% {
-    opacity: 0.15;
-    transform: scale(0.6);
+    opacity: 0.2;
+    transform: scale(0.55) rotate(0deg);
   }
   50% {
     opacity: 1;
-    transform: scale(1);
+    transform: scale(1.15) rotate(12deg);
   }
 }
 @keyframes lw-stars-glow {
   0%,
   100% {
-    opacity: 0.55;
+    opacity: 0.65;
+    filter: brightness(0.95);
   }
   50% {
     opacity: 1;
+    filter: brightness(1.25);
+  }
+}
+@keyframes lw-star-glint {
+  0% {
+    transform: translate(120%, -120%) rotate(-38deg);
+    opacity: 0;
+  }
+  25% {
+    opacity: 0.45;
+  }
+  65% {
+    opacity: 0.2;
+  }
+  100% {
+    transform: translate(-140%, 140%) rotate(-38deg);
+    opacity: 0;
   }
 }
 .lw-sur-mesure-stars-bg {
-  animation: lw-stars-glow 4.5s ease-in-out infinite;
+  animation: lw-stars-glow 3.6s ease-in-out infinite;
+  will-change: opacity, filter;
 }
 .lw-sur-mesure-star {
   position: absolute;
   border-radius: 9999px;
   background: #fff;
-  box-shadow: 0 0 6px 1px rgba(255, 231, 184, 0.85);
+  box-shadow: 0 0 6px 1px rgba(255, 231, 184, 0.9);
   animation: lw-star-twinkle var(--lw-star-dur, 2.4s) ease-in-out infinite;
   animation-delay: var(--lw-star-delay, 0s);
+  will-change: transform, opacity;
+}
+.lw-pack-sparkle {
+  position: absolute;
+  animation: lw-star-twinkle var(--lw-star-dur, 2.6s) ease-in-out infinite;
+  animation-delay: var(--lw-star-delay, 0s);
+  will-change: transform, opacity;
+}
+.lw-pack-glint {
+  animation: lw-star-glint 4.2s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+@media (prefers-reduced-motion: reduce) {
+  .lw-sur-mesure-stars-bg,
+  .lw-sur-mesure-star,
+  .lw-pack-sparkle,
+  .lw-pack-glint {
+    animation: none;
+  }
 }
 
 @keyframes hero-marquee {

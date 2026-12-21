@@ -194,4 +194,8 @@ export const homeDigitalAssets = {
   teamKarim: `${FIGMA}/team-karim.png`,
   teamHoussem: `${FIGMA}/team-houssem.png`,
   teamAnouar: `${FIGMA}/team-anouar.jpg`,
+  stdCard1: `${FIGMA}/std-card-1.png`,
+  stdCard2: `${FIGMA}/std-card-2.png`,
+  stdCard3: `${FIGMA}/std-card-3.png`,
+  stdCard4: `${FIGMA}/std-card-4.png`,
 };

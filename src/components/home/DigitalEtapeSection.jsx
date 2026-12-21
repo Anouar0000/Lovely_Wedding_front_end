@@ -148,7 +148,7 @@ function DigitalEtapeSection() {
       </div>
 
       {/* ─── Desktop — Figma 2042:34 (aligné gauche/droite comme HeroSection) ─── */}
-      <div className="mx-auto hidden w-full max-w-[1440px] lg:block lg:px-12 xl:px-[77px]">
+      <div className="mx-auto hidden w-full lg:block lg:px-12 xl:px-[160px]">
         <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1.08fr)] items-center gap-6">
           {/* Left column: Title + 3-step accordion + CTA */}
           <div className="w-full max-w-[510px]">
@@ -176,7 +176,7 @@ function DigitalEtapeSection() {
                         <span className="flex size-[34px] shrink-0 items-center justify-center rounded-full bg-lw-primary font-lora text-[15px] font-bold leading-none text-white xl:size-[36px] xl:text-[16px]">
                           {item.num}
                         </span>
-                        <span className="whitespace-nowrap font-glacial text-[18px] font-normal leading-[24px] text-[#3E3531] xl:text-[21px] xl:leading-[27px] 2xl:text-[22px]">
+                        <span className="whitespace-nowrap font-glacial text-[18px] font-normal leading-[24px] text-[#3E3531] xl:text-[18px] xl:leading-[24px] min-[1440px]:text-[22px] min-[1440px]:leading-[27px]">
                           {item.title}
                         </span>
                       </div>
@@ -204,7 +204,7 @@ function DigitalEtapeSection() {
             <button
               type="button"
               onClick={() => navigate("/invitations-digital")}
-              className="mt-[clamp(16px,2.6dvh,32px)] inline-flex h-[56px] min-w-[285px] items-center whitespace-nowrap justify-center gap-[10px] rounded-full bg-lw-primary pl-6 pr-5 font-glacial text-[20px] font-bold leading-[24px] text-white shadow-[0_8px_10px_#a87d7347] transition-colors duration-200 hover:bg-lw-primaryHover"
+              className="mt-[clamp(16px,2.6dvh,32px)] inline-flex h-[64px] w-[270px] items-center justify-center gap-2.5 whitespace-nowrap rounded-full bg-lw-primary px-6 font-glacial text-[18px] font-bold leading-[24px] text-white shadow-none transition-[background-color,box-shadow] duration-200 hover:bg-lw-primaryHover hover:shadow-[0_8px_20px_rgba(168,125,115,0.28)] xl:h-[68px] xl:w-[296px] xl:text-[20px]"
             >
               <span>Découvrir la collection</span>
               <FiArrowRight aria-hidden className="size-[22px] shrink-0" strokeWidth={1.75} />
