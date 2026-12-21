@@ -203,8 +203,10 @@ function DigitalProductDetailPage() {
   const [isPlayingVideo, setIsPlayingVideo] = useState(false);
   const [isVideoFading, setIsVideoFading] = useState(false);
   const [showLiveInvite, setShowLiveInvite] = useState(false);
-  const [isVideoMuted, setIsVideoMuted] = useState(true);
+  const [isVideoMuted, setIsVideoMuted] = useState(false);
+  const [phoneScreenSize, setPhoneScreenSize] = useState({ w: 0, h: 0 });
   const videoRef = useRef(null);
+  const phoneScreenRef = useRef(null);
   const reviewsRef = useRef(null);
 
   const productVideo = product.video || INVITATION_VIDEOS[product.slug];
@@ -267,6 +269,75 @@ function DigitalProductDetailPage() {
     setShowLiveInvite(false);
   }, [product.slug]);
 
+  // Measure the inner phone screen so the 430px live preview iframe scales edge-to-edge without right-side whitespace
+  useEffect(() => {
+    const el = phoneScreenRef.current;
+    if (!el || typeof ResizeObserver === "undefined") return undefined;
+    const measure = () => {
+      const rect = el.getBoundingClientRect();
+      const cs = window.getComputedStyle(el);
+      const innerW =
+        rect.width -
+        parseFloat(cs.borderLeftWidth || "0") -
+        parseFloat(cs.borderRightWidth || "0");
+      const innerH =
+        rect.height -
+        parseFloat(cs.borderTopWidth || "0") -
+        parseFloat(cs.borderBottomWidth || "0");
+      if (innerW > 0 && innerH > 0) {
+        setPhoneScreenSize((prev) =>
+          Math.abs(prev.w - innerW) < 0.25 && Math.abs(prev.h - innerH) < 0.25
+            ? prev
+            : { w: innerW, h: innerH }
+        );
+      }
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    window.addEventListener("resize", measure);
+    return () => {
+      ro.disconnect();
+      window.removeEventListener("resize", measure);
+    };
+  }, [heroSlide]);
+
+  const handleIframeLoad = (e) => {
+    try {
+      const doc = e.currentTarget?.contentDocument;
+      if (!doc) return;
+      doc.documentElement?.classList.add("hide-scrollbar");
+      doc.body?.classList.add("hide-scrollbar");
+      doc.getElementById("root")?.classList.add("hide-scrollbar");
+      if (!doc.getElementById("lw-hide-iframe-scrollbar")) {
+        const style = doc.createElement("style");
+        style.id = "lw-hide-iframe-scrollbar";
+        style.textContent = `
+          html, body, #root, * {
+            scrollbar-width: none !important;
+            -ms-overflow-style: none !important;
+          }
+          html::-webkit-scrollbar, body::-webkit-scrollbar, #root::-webkit-scrollbar, *::-webkit-scrollbar {
+            display: none !important;
+            width: 0 !important;
+            height: 0 !important;
+          }
+          html, body {
+            overflow-x: hidden !important;
+          }
+        `;
+        doc.head?.appendChild(style);
+      }
+      doc.defaultView?.dispatchEvent(new Event("resize"));
+    } catch {
+      /* ignore cross-origin */
+    }
+  };
+
+  const iframeScale = phoneScreenSize.w > 0 ? (phoneScreenSize.w + 0.5) / 430 : 0.515;
+  const iframeHeight =
+    phoneScreenSize.h > 0 ? Math.ceil((phoneScreenSize.h + 1) / iframeScale) : 920;
+
   const handleSelectSlide = (i) => {
     setHeroSlide(i);
     if (i !== 0) {
@@ -293,8 +364,10 @@ function DigitalProductDetailPage() {
     if (e) e.stopPropagation();
     setShowLiveInvite(false);
     setIsVideoFading(false);
+    setIsVideoMuted(false);
     setIsPlayingVideo(true);
     if (videoRef.current) {
+      videoRef.current.muted = false;
       videoRef.current.currentTime = 0;
       videoRef.current.play().catch(() => {});
     }
@@ -305,6 +378,7 @@ function DigitalProductDetailPage() {
     if (isPlayingVideo) {
       handleVideoEnded();
     } else if (productVideo) {
+      setIsVideoMuted(false);
       setIsPlayingVideo(true);
     } else {
       setShowLiveInvite(true);
@@ -313,9 +387,18 @@ function DigitalProductDetailPage() {
 
   useEffect(() => {
     if (isPlayingVideo && videoRef.current) {
-      videoRef.current.play().catch(() => {});
+      videoRef.current.muted = isVideoMuted;
+      const playPromise = videoRef.current.play();
+      if (playPromise && typeof playPromise.catch === "function") {
+        playPromise.catch(() => {
+          if (!videoRef.current) return;
+          videoRef.current.muted = true;
+          setIsVideoMuted(true);
+          videoRef.current.play().catch(() => {});
+        });
+      }
     }
-  }, [isPlayingVideo]);
+  }, [isPlayingVideo]); // eslint-disable-line react-hooks/exhaustive-deps -- only auto-play when toggling play on
 
   const handleOrder = (overridePackId) => {
     const chosenId = typeof overridePackId === "string" ? overridePackId : selectedPack.id;
@@ -447,22 +530,28 @@ function DigitalProductDetailPage() {
                       role="region"
                       aria-label={product.name}
                     >
-                      <div className="relative h-full w-full overflow-hidden rounded-[28px] border-[4px] border-[#1A1817] bg-[#1A1817] shadow-[0_24px_48px_-14px_rgba(51,43,41,0.38)] lg:rounded-[34px] lg:border-[5px]">
+                      <div
+                        ref={phoneScreenRef}
+                        className="relative h-full w-full overflow-hidden rounded-[28px] border-[4px] border-[#1A1817] bg-[#1A1817] shadow-[0_24px_48px_-14px_rgba(51,43,41,0.38)] lg:rounded-[34px] lg:border-[5px]"
+                      >
                         {/* 1. Interactive Live Invitation iframe */}
                         {activeSlide.play ? (
                           <div
-                            className={`absolute inset-0 h-full w-full overflow-hidden rounded-[23px] bg-white lg:rounded-[28px] ${
+                            className={`absolute inset-0 h-full w-full overflow-hidden rounded-[23px] bg-[#1A1817] lg:rounded-[28px] ${
                               showLiveInvite ? "z-10 pointer-events-auto" : "z-0 pointer-events-none"
                             }`}
                           >
                             <iframe
-                              src={`${product.demoTo}?skipIntro=1`}
+                              src={`${product.demoTo}?skipIntro=1&hideScrollbar=1`}
                               title={`${product.name} démo`}
-                              className="h-full w-full origin-top-left border-0"
+                              onLoad={handleIframeLoad}
+                              className="block max-w-none origin-top-left border-0"
                               style={{
                                 width: "430px",
-                                height: "958px",
-                                transform: "scale(0.49)",
+                                height: `${iframeHeight}px`,
+                                maxWidth: "none",
+                                transform: `scale(${iframeScale})`,
+                                transformOrigin: "top left",
                               }}
                             />
                           </div>
@@ -493,7 +582,11 @@ function DigitalProductDetailPage() {
                               type="button"
                               onClick={(e) => {
                                 e.stopPropagation();
-                                setIsVideoMuted((prev) => !prev);
+                                setIsVideoMuted((prev) => {
+                                  const next = !prev;
+                                  if (videoRef.current) videoRef.current.muted = next;
+                                  return next;
+                                });
                               }}
                               className="absolute right-2.5 top-7 z-30 flex size-7 items-center justify-center rounded-full bg-black/60 text-white backdrop-blur hover:bg-black/80"
                               aria-label={isVideoMuted ? "Activer le son" : "Couper le son"}
