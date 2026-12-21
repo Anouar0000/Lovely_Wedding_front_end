@@ -204,7 +204,7 @@ function DigitalEtapeSection() {
             <button
               type="button"
               onClick={() => navigate("/invitations-digital")}
-              className="mt-[clamp(16px,2.6dvh,32px)] inline-flex h-[64px] w-[270px] items-center justify-center gap-2.5 whitespace-nowrap rounded-full bg-lw-primary px-6 font-glacial text-[18px] font-bold leading-[24px] text-white shadow-none transition-[background-color,box-shadow] duration-200 hover:bg-lw-primaryHover hover:shadow-[0_8px_20px_rgba(168,125,115,0.28)] xl:h-[68px] xl:w-[296px] xl:text-[20px]"
+              className="mt-[clamp(16px,2.6dvh,32px)] inline-flex h-[56px] min-w-[285px] items-center justify-center gap-[10px] whitespace-nowrap rounded-full bg-lw-primary pl-6 pr-5 font-glacial text-[20px] font-bold leading-[24px] text-white shadow-none transition-[background-color,box-shadow] duration-200 hover:bg-lw-primaryHover hover:shadow-[0_8px_10px_#a87d7347]"
             >
               <span>Découvrir la collection</span>
               <FiArrowRight aria-hidden className="size-[22px] shrink-0" strokeWidth={1.75} />
