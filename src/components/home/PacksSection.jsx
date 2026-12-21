@@ -405,41 +405,15 @@ const GOLD_GRADIENT_TEXT_STYLE = {
   WebkitTextFillColor: "transparent",
 };
 
-function PacksSection() {
-  const navigate = useNavigate();
+export function PacksComparisonTable({ onChoose, className = "mt-16" }) {
   const [hoveredPlan, setHoveredPlan] = useState(null);
-
-  const choose = (packId) =>
-    navigate("/invitations-digital", { state: { pack: packId } });
-
-  // Active highlighted column: default "signature", or whichever card is hovered
   const activePlan = hoveredPlan || "signature";
 
   return (
-    <section id="forfaits" className="scroll-mt-24 bg-[#F7F2EC] px-4 py-12 lg:px-12 lg:py-24 xl:px-[160px]">
-      <div className="mx-auto w-full max-w-[428px] lg:max-w-none">
-        {/* Header */}
-        <div className="mx-auto flex flex-col items-center text-center lg:max-w-2xl">
-          <h2 className="font-lora text-[30px] font-medium leading-[36px] text-[#332B29] lg:text-[48px] lg:leading-[58px]">
-            Trouvez votre forfait
-          </h2>
-          <p className="mt-2 font-glacial text-[18px] font-normal leading-6 text-[#4B4242] lg:mt-3 lg:text-[22px] lg:leading-[30px]">
-            Comparez nos formules en un coup d&apos;œil.
-          </p>
-        </div>
-
-        {/* ── MOBILE (< lg) ── */}
-        <div className="mt-8 flex w-full min-w-0 flex-col items-center gap-5 lg:hidden">
-          <MobileSignatureCard onChoose={() => choose("signature")} />
-          <MobileEssentielCard onChoose={() => choose("essentiel")} />
-          <MobileSurMesureCard onChoose={() => choose("sur-mesure")} />
-        </div>
-
-        {/* ── DESKTOP (lg+) — Tableau comparatif interactif Figma 2139:130 ── */}
-        <div
-          className="relative mt-16 hidden rounded-[28px] border border-[#EAE0D5] bg-white shadow-[0_24px_60px_-34px_rgba(51,43,41,0.18)] lg:block"
-          onMouseLeave={() => setHoveredPlan(null)}
-        >
+    <div
+      className={`relative hidden rounded-[28px] border border-[#EAE0D5] bg-white shadow-[0_24px_60px_-34px_rgba(51,43,41,0.18)] lg:block ${className}`}
+      onMouseLeave={() => setHoveredPlan(null)}
+    >
           <div className="grid grid-cols-[1.55fr_1fr_1fr_1fr]">
             {/* ── Header Row ── */}
             <div className="flex flex-col justify-center rounded-tl-[28px] border-b border-[#EFE6DC] px-8 py-9">
@@ -609,7 +583,7 @@ function PacksSection() {
                 >
                   <button
                     type="button"
-                    onClick={() => choose(plan.id)}
+                    onClick={() => onChoose?.(plan.id)}
                     className={`inline-flex h-[46px] items-center justify-center gap-2 rounded-full px-5 font-glacial text-[14px] font-bold transition-all duration-300 lg:min-w-[168px] min-[1440px]:min-w-[205px] min-[1440px]:px-6 ${
                       isCrimsonActive
                         ? "bg-[#A1092B] text-white shadow-[0_10px_24px_-10px_rgba(161,9,43,0.65)] hover:bg-[#8A0724]"
@@ -628,6 +602,37 @@ function PacksSection() {
             })}
           </div>
         </div>
+  );
+}
+
+function PacksSection() {
+  const navigate = useNavigate();
+
+  const choose = (packId) =>
+    navigate("/invitations-digital", { state: { pack: packId } });
+
+  return (
+    <section id="forfaits" className="scroll-mt-24 bg-[#F7F2EC] px-4 py-12 lg:px-12 lg:py-24 xl:px-[160px]">
+      <div className="mx-auto w-full max-w-[428px] lg:max-w-none">
+        {/* Header */}
+        <div className="mx-auto flex flex-col items-center text-center lg:max-w-2xl">
+          <h2 className="font-lora text-[30px] font-medium leading-[36px] text-[#332B29] lg:text-[48px] lg:leading-[58px]">
+            Trouvez votre forfait
+          </h2>
+          <p className="mt-2 font-glacial text-[18px] font-normal leading-6 text-[#4B4242] lg:mt-3 lg:text-[22px] lg:leading-[30px]">
+            Comparez nos formules en un coup d&apos;œil.
+          </p>
+        </div>
+
+        {/* ── MOBILE (< lg) ── */}
+        <div className="mt-8 flex w-full min-w-0 flex-col items-center gap-5 lg:hidden">
+          <MobileSignatureCard onChoose={() => choose("signature")} />
+          <MobileEssentielCard onChoose={() => choose("essentiel")} />
+          <MobileSurMesureCard onChoose={() => choose("sur-mesure")} />
+        </div>
+
+        {/* ── DESKTOP (lg+) — Tableau comparatif interactif Figma 2139:130 ── */}
+        <PacksComparisonTable onChoose={choose} />
 
         {/* Bottom inline trust strip */}
         <p className="mt-8 text-center font-glacial text-[14px] font-normal leading-6 text-[#332B29] lg:mt-10">
