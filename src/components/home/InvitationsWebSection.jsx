@@ -189,7 +189,7 @@ const LETTER_V2_PARTS = [
 ];
 
 /** Tracé pointillé gris + enveloppe Figma 1989:1714 exacte (Group 56 = letter-v2-part0..6) */
-function DottedLineBurgundy() {
+export function DottedLineBurgundy() {
   return (
     <div
       aria-hidden

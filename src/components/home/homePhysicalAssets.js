@@ -1,4 +1,5 @@
 const FIGMA = "/assets/home-physical/figma";
+const FIGMA_V2 = "/assets/home-physical/figma-v2";
 
 /** Uniquement page Personnalise — ne change pas les images catalogue */
 export const PERSONALIZE_CARD_FRONT = `${FIGMA}/invi-1-1.png`;
@@ -8,6 +9,25 @@ export const homePhysicalAssets = {
   personalizeCardFront: PERSONALIZE_CARD_FRONT,
   personalizeCardBack: PERSONALIZE_CARD_BACK,
   heroVisual: `${FIGMA}/hero-visual.png`,
+  // Hero & Desktop V2 Figma (main page physique 1121:289)
+  heroFrontV2: `${FIGMA_V2}/front-phone.png`,
+  heroBackV2: `${FIGMA_V2}/back-phone.png`,
+  etapeLetterLeft: `${FIGMA_V2}/env-left.png`,
+  etapeLetterCenter: `${FIGMA_V2}/env-center.png`,
+  etapeLetterRight: `${FIGMA_V2}/env-right.png`,
+  expBoxV2: `${FIGMA_V2}/exp-box.png`,
+  invV2_1: `${FIGMA_V2}/inv-1.png`,
+  invV2_2: `${FIGMA_V2}/inv-2.png`,
+  invV2_3: `${FIGMA_V2}/inv-3.png`,
+  invV2_4: `${FIGMA_V2}/inv-4.png`,
+  invV2_5: `${FIGMA_V2}/inv-5.png`,
+  invV2_6: `${FIGMA_V2}/inv-6.png`,
+  invV2_7: `${FIGMA_V2}/inv-7.png`,
+  invV2_8: `${FIGMA_V2}/inv-8.png`,
+  drageeV2_1: `${FIGMA_V2}/dragee-1.png`,
+  drageeV2_2: `${FIGMA_V2}/dragee-2.png`,
+  drageeV2_3: `${FIGMA_V2}/dragee-3.png`,
+  drageeV2_4: `${FIGMA_V2}/dragee-4.png`,
   // Hero rail — 6 visuels distincts (catalog-1 = produit-1, éviter le doublon)
   heroCoverSacre: `${FIGMA}/product-1.png`,
   heroCoverPasseport: `${FIGMA}/product-2.png`,

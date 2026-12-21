@@ -19,11 +19,12 @@ const PhysicalExperienceSection = lazy(() =>
 const PhysicalDrageesSection = lazy(() =>
   import("../components/home/physical/PhysicalDrageesSection")
 );
-const PhysicalSocialSection = lazy(() =>
-  import("../components/home/physical/PhysicalSocialSection")
-);
 const PhysicalReviewsSection = lazy(() =>
   import("../components/home/physical/PhysicalReviewsSection")
+);
+const TeamSection = lazy(() => import("../components/home/TeamSection"));
+const PhysicalSocialSection = lazy(() =>
+  import("../components/home/physical/PhysicalSocialSection")
 );
 const PhysicalFaqSection = lazy(() =>
   import("../components/home/physical/PhysicalFaqSection")
@@ -33,7 +34,7 @@ function SectionFallback({ minH = 180 }) {
   return <div className="bg-[#F7F2EC]" style={{ minHeight: minH }} aria-hidden />;
 }
 
-/** Main Page physical — Figma 155:169 · parity mobile/desktop avec Digitale */
+/** Main Page physical — Figma 1121:289 · parité Digitale complète */
 function PhysicalHomePage() {
   const { hash } = useLocation();
 
@@ -47,12 +48,13 @@ function PhysicalHomePage() {
   }, [hash]);
 
   return (
-    <div className="min-h-screen overflow-x-hidden bg-[#F7F2EC] font-glacial text-lw-text">
+    <div className="min-h-screen overflow-x-clip bg-[#F7F2EC] font-glacial text-lw-text">
       <div className="flex flex-col bg-[#F7F2EC] lg:min-h-[100dvh]">
         <SiteHeader />
+        {/* mobile only: on desktop the switcher sits in the hero */}
         <InvitationModeSwitcher
           mode="imprimee"
-          wrapperClassName="flex justify-center px-4 pb-3 pt-7 lg:pb-7 lg:pt-6"
+          wrapperClassName="relative z-20 flex justify-center bg-[#F7F2EC] px-4 pb-3 pt-7 lg:hidden"
         />
         <PhysicalHeroSection />
       </div>
@@ -74,8 +76,9 @@ function PhysicalHomePage() {
           <div className="h-10 bg-white lg:h-14" aria-hidden />
           <PhysicalExperienceSection />
           <PhysicalDrageesSection />
-          <PhysicalSocialSection />
           <PhysicalReviewsSection />
+          <TeamSection />
+          <PhysicalSocialSection />
           <PhysicalFaqSection />
         </Suspense>
       </main>
