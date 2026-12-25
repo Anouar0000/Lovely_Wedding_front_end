@@ -2,16 +2,16 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import {
   FiClock,
-  FiCreditCard,
   FiExternalLink,
   FiPlay,
-  FiRefreshCw,
+  FiPlusCircle,
+  FiShield,
   FiVolume2,
   FiVolumeX,
 } from "react-icons/fi";
 import SiteHeader from "../components/navigation/SiteHeader";
 import DigitalHomeFooter from "../components/home/DigitalHomeFooter";
-import { PacksComparisonTable } from "../components/home/PacksSection";
+import { PacksComparisonTable, ShiningStarsOverlay } from "../components/home/PacksSection";
 import {
   DIGITAL_CATALOG_PRODUCTS,
   DigitalCatalogCard,
@@ -35,8 +35,8 @@ const PACKS = [
     label: "Essentiel",
     priceNum: 99,
     priceLabel: "99 DT",
-    desc: "Instantanée · Modèle existant · 1 langue",
-    pill: null,
+    desc: "Instantanée · 6 sections · 1 langue",
+    vip: false,
   },
   {
     id: "signature",
@@ -44,7 +44,7 @@ const PACKS = [
     priceNum: 175,
     priceLabel: "175 DT",
     desc: "Retouchée par graphiste · 2 langues · Save The Date",
-    pill: { text: "Le plus choisi", type: "crimson" },
+    vip: false,
   },
   {
     id: "sur-mesure",
@@ -52,27 +52,32 @@ const PACKS = [
     priceNum: 275,
     priceLabel: "275 DT",
     desc: "Création unique · Designer dédié · 3 langues · Monogramme",
-    pill: { text: "✦ VIP", type: "gold" },
+    vip: true,
   },
 ];
 
 const TRUST_HIGHLIGHTS = [
   {
     icon: FiClock,
-    title: "Prêt en 24-48h",
-    sub: "Livraison rapide par WhatsApp",
+    title: "Prête en 24–48h",
+    subLines: ["Envoi rapide sur", "WhatsApp"],
   },
   {
-    icon: FiRefreshCw,
+    icon: FiPlusCircle,
     title: "Modifications 30j",
-    sub: "Ajustements illimités",
+    subLines: ["Ajustements", "illimités"],
   },
   {
-    icon: FiCreditCard,
+    icon: FiShield,
     title: "Paiement unique",
-    sub: "Aucun abonnement",
+    subLines: ["Aucun", "abonnement"],
   },
 ];
+
+const VIP_TEXT_GRADIENT = {
+  backgroundImage:
+    "linear-gradient(155.56deg, #FFE7B8 0%, #D4B27D 35%, #9E7B47 70%, #F0D5A8 100%)",
+};
 
 /** Catalogue digital — slug → produit (Figma Product overview 2282:440) */
 export const DIGITAL_PRODUCTS = {
@@ -251,12 +256,14 @@ function DigitalProductDetailPage() {
     const s2 = gallery[1] || phoneSrc;
     const s3 = gallery[2] || phoneSrc;
     const s4 = phoneSrc;
+    const s5 = phoneSrc;
     return [
-      { label: "01", src: s0, play: true },
-      { label: "02", src: s1, play: false },
-      { label: "03", src: s2, play: false },
-      { label: "04", src: s3, play: false },
-      { label: "05", src: s4, play: false },
+      { label: "Intro", src: s0, play: true, isIntro: true, objectPos: "object-top" },
+      { label: "Vue 2", src: s1, play: false, isIntro: false, objectPos: "object-top" },
+      { label: "Vue 3", src: s2, play: false, isIntro: false, objectPos: "object-top" },
+      { label: "Vue 4", src: s3, play: false, isIntro: false, objectPos: "object-top" },
+      { label: "Vue 5", src: s4, play: false, isIntro: false, objectPos: "object-top" },
+      { label: "Vue 6", src: s5, play: false, isIntro: false, objectPos: "object-bottom" },
     ];
   }, [product.cover, product.heroGallery, phoneSrc]);
 
@@ -438,7 +445,7 @@ function DigitalProductDetailPage() {
         <section className="bg-[#F7F2EC] px-4 pb-12 pt-5 md:px-6 lg:px-12 lg:pb-20 lg:pt-8 xl:px-[160px]">
           <div className="mx-auto w-full max-w-[428px] md:max-w-3xl lg:max-w-none">
             {/* Breadcrumb */}
-            <nav className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] leading-[18px] text-[#8A7E78]">
+            <nav className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[14px] leading-[18px] text-[#4B4242]">
               <Link to="/" className="transition-colors hover:text-lw-primary">
                 Accueil
               </Link>
@@ -447,196 +454,202 @@ function DigitalProductDetailPage() {
                 Invitations Digitales
               </Link>
               <span aria-hidden>›</span>
-              <span className="font-bold text-[#3A2E2A]">{product.name}</span>
+              <span className="font-bold text-[#4B4242]">{product.name}</span>
             </nav>
 
-            {/* 2-Column Overview Grid */}
-            <div className="mt-6 lg:grid lg:grid-cols-[minmax(0,554px)_minmax(0,1fr)] lg:items-start lg:gap-12 xl:gap-16">
-              {/* Left Gallery Column: 01..05 vertical thumbs + cream stage */}
+            {/* 2-Column Overview Grid (Figma 526px gallery + 522px details) */}
+            <div className="mt-6 lg:grid lg:grid-cols-[minmax(0,526px)_minmax(0,1fr)] lg:items-start lg:gap-12 xl:gap-[71px]">
+              {/* Left Gallery Column: #EDE3DC stage + 6 horizontal preview thumbnails */}
               <div>
-                <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:gap-4">
-                  {/* Vertical 01..05 Thumbnails (desktop left strip) */}
-                  <div
-                    className="order-2 flex justify-center gap-2 lg:order-1 lg:w-[52px] lg:shrink-0 lg:flex-col lg:gap-3"
-                    role="tablist"
-                    aria-label="Aperçus du modèle"
+                {/* Main Warm Cream Stage (Figma 2418:662) */}
+                <div className="relative flex aspect-[526/673] w-full items-center justify-center overflow-hidden rounded-[20px] bg-[#EDE3DC]">
+                  {/* Top-right Favorite button (Figma 2395:629) */}
+                  <button
+                    type="button"
+                    aria-label={liked ? "Retirer des favoris" : "Ajouter aux favoris"}
+                    aria-pressed={liked}
+                    onClick={() =>
+                      toggleFavorite({
+                        id: product.slug,
+                        title: product.name,
+                        to: `/invitations-digital/${product.slug}`,
+                        image: product.cover,
+                        productType: "digital",
+                      })
+                    }
+                    className="absolute right-4 top-4 z-20 flex h-[38px] w-[38px] items-center justify-center rounded-full bg-white shadow-sm transition-transform duration-200 hover:scale-105 active:scale-95 lg:right-5 lg:top-5"
                   >
-                    {heroSlides.map((slide, i) => {
-                      const active = heroSlide === i;
-                      return (
-                        <button
-                          key={slide.label}
-                          type="button"
-                          role="tab"
-                          aria-selected={active}
-                          aria-label={`Vue ${slide.label}`}
-                          onClick={() => handleSelectSlide(i)}
-                          className={`flex h-[44px] w-[48px] items-center justify-center rounded-[10px] font-glacial text-[13px] transition-all lg:h-[58px] lg:w-full ${
-                            active
-                              ? "border-[1.5px] border-lw-primary bg-white font-bold text-[#332B29] shadow-sm"
-                              : "border border-[#E4D9CE] bg-white/80 font-normal text-[#78716C] hover:border-[#C4A69C] hover:text-[#332B29]"
-                          }`}
-                        >
-                          {slide.label}
-                        </button>
-                      );
-                    })}
-                  </div>
+                    <FavoritesHeartIcon width={16} height={14} filled={liked} />
+                  </button>
 
-                  {/* Main Cream Stage */}
-                  <div className="order-1 relative flex aspect-[478/600] w-full items-center justify-center overflow-hidden rounded-[20px] bg-[#EFE7DE] lg:order-2 lg:flex-1">
-                    {/* Top-left Musique incluse pill */}
-                    <div className="absolute left-4 top-4 z-20 inline-flex items-center gap-2 rounded-full bg-white px-3.5 py-1.5 font-glacial text-[12px] font-bold text-[#332B29] shadow-sm lg:left-5 lg:top-5">
-                      <span className="size-2 rounded-full bg-lw-primary" aria-hidden />
-                      <span>Musique incluse</span>
-                    </div>
-
-                    {/* Top-right Favorite button */}
+                  {/* Replay button when live invite is showing */}
+                  {activeSlide.play && showLiveInvite ? (
                     <button
                       type="button"
-                      aria-label={liked ? "Retirer des favoris" : "Ajouter aux favoris"}
-                      aria-pressed={liked}
-                      onClick={() =>
-                        toggleFavorite({
-                          id: product.slug,
-                          title: product.name,
-                          to: `/invitations-digital/${product.slug}`,
-                          image: product.cover,
-                          productType: "digital",
-                        })
-                      }
-                      className="absolute right-4 top-4 z-20 flex h-[38px] w-[38px] items-center justify-center rounded-full bg-white shadow-sm transition-transform duration-200 hover:scale-105 active:scale-95 lg:right-5 lg:top-5"
+                      onClick={handleReplayVideo}
+                      className="absolute bottom-4 left-1/2 z-30 -translate-x-1/2 rounded-full bg-white/95 px-3.5 py-1.5 font-glacial text-[12px] font-bold text-[#332B29] shadow-sm transition-colors hover:bg-white"
                     >
-                      <FavoritesHeartIcon width={16} height={14} filled={liked} />
+                      Rejouer la vidéo
                     </button>
+                  ) : null}
 
-                    {/* Replay button when live invite is showing */}
-                    {activeSlide.play && showLiveInvite ? (
-                      <button
-                        type="button"
-                        onClick={handleReplayVideo}
-                        className="absolute bottom-4 left-1/2 z-30 -translate-x-1/2 rounded-full bg-white/95 px-3.5 py-1.5 font-glacial text-[12px] font-bold text-[#332B29] shadow-sm transition-colors hover:bg-white"
-                      >
-                        Rejouer la vidéo
-                      </button>
-                    ) : null}
-
-                    {/* Centered iPhone Mockup */}
+                  {/* Centered iPhone Mockup (Figma 2395:655 — 240×514 inside 526×673) */}
+                  <div
+                    onClick={!isPlayingVideo && !showLiveInvite ? handleToggleVideo : undefined}
+                    className={`relative z-10 flex h-[76.4%] aspect-[240/514] items-center justify-center select-none ${
+                      activeSlide.play && !showLiveInvite ? "cursor-pointer" : ""
+                    }`}
+                    role="region"
+                    aria-label={product.name}
+                  >
                     <div
-                      onClick={!isPlayingVideo && !showLiveInvite ? handleToggleVideo : undefined}
-                      className={`relative z-10 flex h-[78%] aspect-[215/444] items-center justify-center select-none ${
-                        activeSlide.play && !showLiveInvite ? "cursor-pointer" : ""
-                      }`}
-                      role="region"
-                      aria-label={product.name}
+                      ref={phoneScreenRef}
+                      className="relative h-full w-full overflow-hidden rounded-[28px] border-[4px] border-[#1A1817] bg-[#1A1817] shadow-[0_24px_48px_-14px_rgba(51,43,41,0.38)] lg:rounded-[36px] lg:border-[5px]"
                     >
-                      <div
-                        ref={phoneScreenRef}
-                        className="relative h-full w-full overflow-hidden rounded-[28px] border-[4px] border-[#1A1817] bg-[#1A1817] shadow-[0_24px_48px_-14px_rgba(51,43,41,0.38)] lg:rounded-[34px] lg:border-[5px]"
-                      >
-                        {/* 1. Interactive Live Invitation iframe */}
-                        {activeSlide.play ? (
-                          <div
-                            className={`absolute inset-0 h-full w-full overflow-hidden rounded-[23px] bg-[#1A1817] lg:rounded-[28px] ${
-                              showLiveInvite ? "z-10 pointer-events-auto" : "z-0 pointer-events-none"
-                            }`}
-                          >
-                            <iframe
-                              src={`${product.demoTo}?skipIntro=1&hideScrollbar=1`}
-                              title={`${product.name} démo`}
-                              onLoad={handleIframeLoad}
-                              className="block max-w-none origin-top-left border-0"
-                              style={{
-                                width: "430px",
-                                height: `${iframeHeight}px`,
-                                maxWidth: "none",
-                                transform: `scale(${iframeScale})`,
-                                transformOrigin: "top left",
-                              }}
-                            />
-                          </div>
-                        ) : null}
+                      {/* 1. Interactive Live Invitation iframe */}
+                      {activeSlide.play ? (
+                        <div
+                          className={`absolute inset-0 h-full w-full overflow-hidden rounded-[23px] bg-[#1A1817] lg:rounded-[30px] ${
+                            showLiveInvite ? "z-10 pointer-events-auto" : "z-0 pointer-events-none"
+                          }`}
+                        >
+                          <iframe
+                            src={`${product.demoTo}?skipIntro=1&hideScrollbar=1`}
+                            title={`${product.name} démo`}
+                            onLoad={handleIframeLoad}
+                            className="block max-w-none origin-top-left border-0"
+                            style={{
+                              width: "430px",
+                              height: `${iframeHeight}px`,
+                              maxWidth: "none",
+                              transform: `scale(${iframeScale})`,
+                              transformOrigin: "top left",
+                            }}
+                          />
+                        </div>
+                      ) : null}
 
-                        {/* 2. Video Player Layer */}
-                        {activeSlide.play && productVideo && (isPlayingVideo || isVideoFading) ? (
-                          <div
-                            onClick={isPlayingVideo && !isVideoFading ? handleVideoEnded : undefined}
-                            style={{ transitionDuration: "1000ms" }}
-                            className={`absolute inset-0 z-10 h-full w-full cursor-pointer overflow-hidden rounded-[23px] bg-transparent transition-opacity ease-in-out lg:rounded-[28px] ${
-                              isVideoFading
-                                ? "opacity-0 pointer-events-none"
-                                : "opacity-100 pointer-events-auto"
-                            }`}
+                      {/* 2. Video Player Layer */}
+                      {activeSlide.play && productVideo && (isPlayingVideo || isVideoFading) ? (
+                        <div
+                          onClick={isPlayingVideo && !isVideoFading ? handleVideoEnded : undefined}
+                          style={{ transitionDuration: "1000ms" }}
+                          className={`absolute inset-0 z-10 h-full w-full cursor-pointer overflow-hidden rounded-[23px] bg-transparent transition-opacity ease-in-out lg:rounded-[30px] ${
+                            isVideoFading
+                              ? "opacity-0 pointer-events-none"
+                              : "opacity-100 pointer-events-auto"
+                          }`}
+                        >
+                          <video
+                            ref={videoRef}
+                            src={productVideo}
+                            poster={`${activeSlide.src}?v=g4`}
+                            autoPlay
+                            playsInline
+                            muted={isVideoMuted}
+                            onEnded={handleVideoEnded}
+                            className="h-full w-full object-cover object-top"
+                          />
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setIsVideoMuted((prev) => {
+                                const next = !prev;
+                                if (videoRef.current) videoRef.current.muted = next;
+                                return next;
+                              });
+                            }}
+                            className="absolute right-2.5 top-7 z-30 flex size-7 items-center justify-center rounded-full bg-black/60 text-white backdrop-blur hover:bg-black/80"
+                            aria-label={isVideoMuted ? "Activer le son" : "Couper le son"}
                           >
-                            <video
-                              ref={videoRef}
-                              src={productVideo}
-                              poster={`${activeSlide.src}?v=g4`}
-                              autoPlay
-                              playsInline
-                              muted={isVideoMuted}
-                              onEnded={handleVideoEnded}
-                              className="h-full w-full object-cover object-top"
-                            />
-                            <button
-                              type="button"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                setIsVideoMuted((prev) => {
-                                  const next = !prev;
-                                  if (videoRef.current) videoRef.current.muted = next;
-                                  return next;
-                                });
-                              }}
-                              className="absolute right-2.5 top-7 z-30 flex size-7 items-center justify-center rounded-full bg-black/60 text-white backdrop-blur hover:bg-black/80"
-                              aria-label={isVideoMuted ? "Activer le son" : "Couper le son"}
-                            >
-                              {isVideoMuted ? <FiVolumeX size={13} /> : <FiVolume2 size={13} />}
-                            </button>
-                            <button
-                              type="button"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                handleVideoEnded();
-                              }}
-                              className="absolute bottom-4 left-1/2 z-30 -translate-x-1/2 whitespace-nowrap rounded-full bg-black/75 px-3.5 py-1 text-[11px] font-bold text-white backdrop-blur hover:bg-black/95"
-                            >
-                              Voir la page ›
-                            </button>
-                          </div>
-                        ) : null}
+                            {isVideoMuted ? <FiVolumeX size={13} /> : <FiVolume2 size={13} />}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              handleVideoEnded();
+                            }}
+                            className="absolute bottom-4 left-1/2 z-30 -translate-x-1/2 whitespace-nowrap rounded-full bg-black/75 px-3.5 py-1 text-[11px] font-bold text-white backdrop-blur hover:bg-black/95"
+                          >
+                            Voir la page ›
+                          </button>
+                        </div>
+                      ) : null}
 
-                        {/* 3. Static Slide Image */}
-                        {!isPlayingVideo && !isVideoFading && !showLiveInvite ? (
-                          <div className="absolute inset-0 z-10 h-full w-full overflow-hidden rounded-[23px] bg-[#F7F2EC] lg:rounded-[28px]">
-                            <img
-                              src={`${activeSlide.src}?v=g4`}
-                              alt={product.name}
-                              className="h-full w-full object-cover object-top"
-                              draggable={false}
-                            />
-                            {activeSlide.play ? (
-                              <span className="absolute inset-0 flex items-center justify-center bg-black/10">
-                                <span className="flex size-12 items-center justify-center rounded-full bg-white/95 text-[#332B29] shadow-md transition-transform hover:scale-105 lg:size-14">
-                                  <FiPlay className="ml-0.5 size-5 fill-current lg:size-6" aria-hidden />
-                                </span>
+                      {/* 3. Static Slide Image */}
+                      {!isPlayingVideo && !isVideoFading && !showLiveInvite ? (
+                        <div className="absolute inset-0 z-10 h-full w-full overflow-hidden rounded-[23px] bg-[#F7F2EC] lg:rounded-[30px]">
+                          <img
+                            src={`${activeSlide.src}?v=g4`}
+                            alt={product.name}
+                            className={`h-full w-full object-cover ${activeSlide.objectPos || "object-top"}`}
+                            draggable={false}
+                          />
+                          {activeSlide.play ? (
+                            <span className="absolute inset-0 flex items-center justify-center bg-black/10">
+                              <span className="flex size-12 items-center justify-center rounded-full bg-white/95 text-[#332B29] shadow-md transition-transform hover:scale-105 lg:size-14">
+                                <FiPlay className="ml-0.5 size-5 fill-current lg:size-6" aria-hidden />
                               </span>
-                            ) : null}
-                          </div>
-                        ) : null}
+                            </span>
+                          ) : null}
+                        </div>
+                      ) : null}
 
-                        {/* Dynamic Island notch */}
-                        <span
-                          className="pointer-events-none absolute left-1/2 top-[7px] z-30 h-[9px] w-[42px] -translate-x-1/2 rounded-full bg-[#1A1817] lg:top-[9px] lg:h-[10px] lg:w-[48px]"
-                          aria-hidden
-                        />
-                      </div>
+                      {/* Dynamic Island notch */}
+                      <span
+                        className="pointer-events-none absolute left-1/2 top-[7px] z-30 h-[9px] w-[42px] -translate-x-1/2 rounded-full bg-[#1A1817] lg:top-[9px] lg:h-[12px] lg:w-[52px]"
+                        aria-hidden
+                      />
                     </div>
                   </div>
                 </div>
 
+                {/* Horizontal 6-Thumbnail Strip Below Phone Stage (Figma 2395:603) */}
+                <div
+                  className="mt-6 flex items-center justify-center gap-2 sm:gap-3"
+                  role="tablist"
+                  aria-label="Aperçus du modèle"
+                >
+                  {heroSlides.map((slide, i) => {
+                    const active = heroSlide === i;
+                    return (
+                      <button
+                        key={slide.label}
+                        type="button"
+                        role="tab"
+                        aria-selected={active}
+                        aria-label={slide.isIntro ? "Intro vidéo" : `Aperçu ${i + 1}`}
+                        onClick={() => handleSelectSlide(i)}
+                        className="group relative shrink-0 pb-2 focus-visible:outline-none"
+                      >
+                        <span
+                          className={`block h-[74px] w-[54px] overflow-hidden rounded-[8px] bg-white transition-all sm:h-[88px] sm:w-[68px] sm:rounded-[10px] ${
+                            active
+                              ? "border-[1.5px] border-lw-primary shadow-[0_4px_14px_rgba(161,9,43,0.18)]"
+                              : "border border-[#D8CEC4] opacity-85 group-hover:border-[#B5A8A0] group-hover:opacity-100"
+                          }`}
+                        >
+                          <img
+                            src={`${slide.src}?v=g4`}
+                            alt=""
+                            draggable={false}
+                            className={`h-full w-full object-cover ${slide.objectPos || "object-top"}`}
+                          />
+                        </span>
+                        {slide.isIntro ? (
+                          <span className="pointer-events-none absolute bottom-0 left-1/2 flex h-[17px] w-[48px] -translate-x-1/2 items-center justify-center rounded-full bg-lw-primary font-glacial text-[12px] font-normal leading-none text-white sm:w-[56px] sm:text-[13px]">
+                            Intro
+                          </span>
+                        ) : null}
+                      </button>
+                    );
+                  })}
+                </div>
+
                 {/* Fullscreen Interactive Demo link */}
-                <div className="mt-3 flex justify-center lg:pl-[68px]">
+                <div className="mt-2.5 flex justify-center">
                   <button
                     type="button"
                     onClick={handlePlayDemo}
@@ -650,83 +663,108 @@ function DigitalProductDetailPage() {
 
               {/* Right Details Column */}
               <div className="mt-8 lg:mt-0">
-                <h1 className="font-lora text-[34px] font-medium leading-tight text-[#3A2E2A] lg:text-[42px]">
+                <h1 className="font-lora text-[34px] font-normal leading-tight text-[#3A2E2A] lg:text-[38px]">
                   {product.name}
                 </h1>
 
                 <div className="mt-2 flex items-center gap-2.5">
-                  <span className="font-lora text-[16px] font-normal text-[#3A2E2A]">4.7</span>
+                  <span className="font-lora text-[20px] font-normal leading-none text-[#332B29]">
+                    4.7
+                  </span>
                   <GoldStarsRow />
                   <button
                     type="button"
                     onClick={() =>
                       reviewsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" })
                     }
-                    className="font-glacial text-[13px] font-medium text-lw-primary underline underline-offset-2 transition-opacity hover:opacity-80"
+                    className="font-lora text-[18px] font-medium leading-none text-lw-primary underline underline-offset-2 transition-opacity hover:opacity-80"
                   >
                     {reviews.length} Avis
                   </button>
                 </div>
 
-                <p className="mt-3.5 max-w-[510px] font-glacial text-[15px] font-normal leading-[22px] text-[#6E625C]">
+                <p className="mt-4 max-w-[490px] font-glacial text-[16px] font-normal leading-[24px] text-[#78716C]">
                   {product.desc}
                 </p>
 
                 {/* Formula Selector */}
                 <div className="mt-7">
-                  <p className="font-glacial text-[11px] font-bold uppercase tracking-[0.06em] text-[#3A2E2A]">
+                  <p className="font-glacial text-[16px] font-bold uppercase tracking-normal text-[#332B29]">
                     CHOISISSEZ VOTRE FORMULE
                   </p>
 
-                  <div className="mt-3 flex flex-col gap-3">
+                  <div className="mt-3 flex flex-col gap-[11px]">
                     {PACKS.map((pack) => {
                       const active = pack.id === packId;
+                      const isSurMesure = pack.id === "sur-mesure";
+                      const isSignature = pack.id === "signature";
+
+                      const cardClasses = active
+                        ? isSurMesure
+                          ? "border border-[#FFE7B8] bg-[#332B29] text-white shadow-[0_5px_30px_0_rgba(62,53,49,0.28)]"
+                          : "border border-lw-primary bg-lw-primary text-white shadow-[0_5px_30px_0_rgba(62,53,49,0.25)]"
+                        : isSurMesure
+                          ? "border border-[#DEC38E] bg-transparent text-[#3A2E2A] hover:border-[#C7A15B] hover:bg-white/40"
+                          : "border border-[#B5A8A0] bg-transparent text-[#3A2E2A] hover:border-[#8E7F76] hover:bg-white/40";
+
                       return (
                         <button
                           key={pack.id}
                           type="button"
                           onClick={() => setPackId(pack.id)}
-                          className={`relative flex w-full items-center justify-between gap-4 rounded-[12px] px-4 py-3.5 text-left transition-all duration-200 ${
-                            active
-                              ? "border-[1.5px] border-lw-primary bg-white shadow-[0_8px_22px_-12px_rgba(161,9,43,0.28)]"
-                              : "border border-[#E4D9CE] bg-white/85 hover:border-[#C4A69C] hover:bg-white"
-                          }`}
+                          className={`relative flex min-h-[78px] w-full items-center justify-between gap-4 overflow-hidden rounded-[20px] px-4 py-3.5 text-left transition-all duration-200 ${cardClasses}`}
                         >
-                          <span className="flex min-w-0 items-center gap-3">
+                          {active && isSignature ? (
+                            <ShiningStarsOverlay variant="crimson" className="rounded-[20px]" />
+                          ) : null}
+                          {active && isSurMesure ? (
+                            <ShiningStarsOverlay variant="gold" className="rounded-[20px]" />
+                          ) : null}
+
+                          <span className="relative z-10 flex min-w-0 items-center gap-3.5">
                             <span
-                              className={`flex size-[18px] shrink-0 items-center justify-center rounded-full border ${
-                                active ? "border-lw-primary" : "border-[#C4A69C]"
+                              className={`flex size-[16px] shrink-0 items-center justify-center rounded-full border ${
+                                active ? "border-white" : "border-[#3A2E2A]/70"
                               }`}
                               aria-hidden
                             >
-                              {active ? (
-                                <span className="size-[9px] rounded-full bg-lw-primary" />
-                              ) : null}
+                              {active ? <span className="size-[8px] rounded-full bg-white" /> : null}
                             </span>
                             <span className="min-w-0">
                               <span className="flex flex-wrap items-center gap-2">
-                                <span className="font-lora text-[17px] font-medium leading-tight text-[#3A2E2A]">
+                                <span
+                                  className={`font-lora text-[16px] leading-tight ${
+                                    active
+                                      ? "font-bold text-white"
+                                      : "font-normal text-[#3A2E2A]"
+                                  }`}
+                                >
                                   {pack.label}
                                 </span>
-                                {pack.pill ? (
+                                {pack.vip ? (
                                   <span
-                                    className={`inline-flex items-center rounded-full px-2.5 py-0.5 font-glacial text-[10px] font-bold leading-none ${
-                                      pack.pill.type === "crimson"
-                                        ? "bg-lw-primary text-white"
-                                        : "bg-[#F5EFE6] text-[#A8824C]"
-                                    }`}
+                                    className="bg-clip-text font-glacial text-[12px] font-bold leading-none text-transparent"
+                                    style={VIP_TEXT_GRADIENT}
                                   >
-                                    {pack.pill.text}
+                                    ✦ VIP
                                   </span>
                                 ) : null}
                               </span>
-                              <span className="mt-1 block font-glacial text-[13px] leading-[18px] text-[#78716C]">
+                              <span
+                                className={`mt-1 block font-glacial text-[13px] leading-[18px] tracking-[0.02em] ${
+                                  active ? "text-white/95" : "text-[#766B65]"
+                                }`}
+                              >
                                 {pack.desc}
                               </span>
                             </span>
                           </span>
 
-                          <span className="shrink-0 font-lora text-[18px] font-medium text-[#3A2E2A]">
+                          <span
+                            className={`relative z-10 shrink-0 font-lora text-[18px] font-medium ${
+                              active ? "text-white" : "text-[#3A2E2A]"
+                            }`}
+                          >
                             {pack.priceLabel}
                           </span>
                         </button>
@@ -735,50 +773,52 @@ function DigitalProductDetailPage() {
                   </div>
                 </div>
 
-                {/* Primary CTA */}
+                {/* Primary CTA (Figma 2308:1106 / 2418:669) */}
                 <button
                   type="button"
                   onClick={() => handleOrder()}
-                  className="mt-6 hidden h-[52px] w-full items-center justify-center rounded-full bg-lw-primary px-6 font-glacial text-[14px] font-bold uppercase tracking-[0.06em] text-white shadow-none transition-[background-color,box-shadow] duration-200 hover:bg-lw-primaryHover hover:shadow-[0_8px_10px_#a87d7347] lg:inline-flex"
+                  className="mt-7 hidden h-[48px] w-full items-center justify-center rounded-full bg-lw-primary px-6 font-glacial text-[16px] font-bold text-white shadow-none transition-[background-color,box-shadow] duration-200 hover:bg-lw-primaryHover hover:shadow-[0_8px_20px_rgba(168,125,115,0.28)] lg:inline-flex"
                 >
-                  {`CHOISIR CE MODÈLE · ${selectedPack.priceNum} DT`}
+                  {`Choisir Ce Modèle - ${selectedPack.priceNum} DT`}
                 </button>
 
-                {/* 3 Trust Highlights */}
-                <div className="mt-6 grid grid-cols-3 gap-3 border-b border-[#E4D9CE] pb-6 text-center">
+                {/* 3 Trust Highlights (Figma 2387:198..211 — white circle behind crimson icon) */}
+                <div className="mt-7 grid grid-cols-3 gap-3 pb-6 text-center">
                   {TRUST_HIGHLIGHTS.map((item) => {
                     const Icon = item.icon;
                     return (
                       <div key={item.title} className="flex flex-col items-center">
-                        <span className="flex size-7 items-center justify-center rounded-full bg-[#EFE6DC] text-lw-primary">
-                          <Icon size={14} aria-hidden />
+                        <span className="flex size-[34px] items-center justify-center rounded-full bg-white text-lw-primary shadow-[0_2px_8px_rgba(62,53,49,0.06)]">
+                          <Icon size={17} strokeWidth={1.6} aria-hidden />
                         </span>
-                        <p className="mt-2 font-glacial text-[12px] font-bold leading-tight text-[#3A2E2A]">
+                        <p className="mt-2 font-glacial text-[13px] font-bold leading-tight text-[#3A2E2A]">
                           {item.title}
                         </p>
-                        <p className="mt-0.5 font-glacial text-[11px] leading-tight text-[#78716C]">
-                          {item.sub}
+                        <p className="mt-1 font-glacial text-[13px] leading-[17px] tracking-[0.02em] text-[#766B65]">
+                          {item.subLines[0]}
+                          <br />
+                          {item.subLines[1]}
                         </p>
                       </div>
                     );
                   })}
                 </div>
 
-                {/* Accordions */}
-                <div>
+                {/* Accordions (Figma 2283:788 — Lora 14px + crimson plus) */}
+                <div className="mt-2 border-t border-[#D8CEC4]">
                   {accordions.map((item, i) => {
                     const open = openAcc === i;
                     return (
-                      <div key={item.title} className="border-b border-[#E4D9CE]">
+                      <div key={item.title} className="border-b border-[#D8CEC4]">
                         <button
                           type="button"
-                          className="flex w-full items-center justify-between gap-4 py-4 text-left font-glacial text-[15px] font-medium leading-6 text-[#3A2E2A] transition-colors hover:text-lw-primary"
+                          className="flex w-full items-center justify-between gap-4 py-3.5 text-left font-lora text-[14px] font-normal leading-5 text-[#3A2E2A] transition-colors hover:text-lw-primary"
                           aria-expanded={open}
                           onClick={() => setOpenAcc(open ? -1 : i)}
                         >
                           <span>{item.title}</span>
                           <span
-                            className="flex size-5 shrink-0 items-center justify-center text-[20px] font-normal leading-none text-lw-primary"
+                            className="flex size-5 shrink-0 items-center justify-center font-glacial text-[19px] font-normal leading-none text-lw-primary"
                             aria-hidden
                           >
                             {open ? "−" : "+"}

@@ -33,7 +33,7 @@ const TWINKLE_DOTS = [
   { top: "84%", left: "63%", size: 3, dur: "2.6s", delay: "-1.8s" },
 ];
 
-function ShiningStarsOverlay({ variant = "crimson" }) {
+export function ShiningStarsOverlay({ variant = "crimson", className = "rounded-t-[24px]" }) {
   const isGold = variant === "gold";
   const sparkles = isGold ? TWINKLE_SPARKLES_GOLD : TWINKLE_SPARKLES_CRIMSON;
   const starFill = isGold ? "#FFE7B8" : "#FFFFFF";
@@ -41,7 +41,7 @@ function ShiningStarsOverlay({ variant = "crimson" }) {
 
   return (
     <div
-      className="pointer-events-none absolute inset-0 overflow-hidden rounded-t-[24px]"
+      className={`pointer-events-none absolute inset-0 overflow-hidden ${className}`}
       aria-hidden
     >
       <img

@@ -415,33 +415,33 @@ function PhysicalCollectionSection() {
                 })}
               </div>
             </div>
-
-            <div
-              className="mt-[26px] flex items-center justify-center gap-3 xl:mt-[32px]"
-              style={{ width: viewportTrackWidth }}
-              role="tablist"
-              aria-label="Choisir une création Best-Seller"
-            >
-              {DESKTOP_BESTSELLERS.map((item, idx) => {
-                const isActive = idx === desktopActiveIdx;
-                return (
-                  <button
-                    key={item.id}
-                    type="button"
-                    role="tab"
-                    aria-selected={isActive}
-                    aria-label={item.title}
-                    onClick={() => selectIndex(idx)}
-                    className={`h-[9px] rounded-full transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#A97C72] ${
-                      isActive
-                        ? "w-[38px] bg-lw-primary"
-                        : "w-[22px] bg-[#C4A69C]/35 hover:bg-[#C4A69C]/65"
-                    }`}
-                  />
-                );
-              })}
-            </div>
           </div>
+        </div>
+
+        {/* Pagination dots (1 per item, aligned with Digital Best-Sellers) */}
+        <div
+          className="mt-[clamp(24px,4.5dvh,64px)] flex items-center justify-center gap-[9px]"
+          role="tablist"
+          aria-label="Choisir une création Best-Seller"
+        >
+          {DESKTOP_BESTSELLERS.map((item, idx) => {
+            const isActive = idx === desktopActiveIdx;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                role="tab"
+                aria-selected={isActive}
+                aria-label={item.title}
+                onClick={() => selectIndex(idx)}
+                className={
+                  isActive
+                    ? "h-[7px] w-[25px] rounded-full bg-[#332B29] transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#A97C72]"
+                    : "size-[9px] rounded-full bg-[#C4A69C]/70 transition-colors hover:bg-[#A97C72] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#A97C72]"
+                }
+              />
+            );
+          })}
         </div>
       </div>
     </section>
