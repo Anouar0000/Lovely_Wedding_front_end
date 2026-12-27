@@ -4,34 +4,6 @@ import { useFavorites } from "../../context/FavoritesContext";
 import FavoritesHeartIcon from "../icons/FavoritesHeartIcon";
 import { homeDigitalAssets as a } from "./homeDigitalAssets";
 
-/** Invitations Web mobile (grille 2×2 historique) */
-const mobileCards = [
-  {
-    id: "sidi-bousaid",
-    title: "Sidi Bou Said",
-    image: a.heroCoverSidi,
-    to: "/invitations-digital/sidi-bousaid",
-  },
-  {
-    id: "sakura-koi",
-    title: "Sakura Koi",
-    image: a.heroCoverSakura,
-    to: "/invitations-digital/sakura-koi",
-  },
-  {
-    id: "bridgerton",
-    title: "Bridgerton",
-    image: a.heroCoverBridgerton,
-    to: "/invitations-digital/bridgerton",
-  },
-  {
-    id: "majestic-white",
-    title: "Majestic White",
-    image: a.heroCoverMajestic,
-    to: "/invitations-digital/majestic-white",
-  },
-];
-
 const DESKTOP_CATEGORIES = [
   "Tous",
   "Méditerranéen",
@@ -124,20 +96,20 @@ const desktopCards = [
   },
 ];
 
-/** Figma phone mobile — noir fin 78×168 */
+/** Figma phone mobile — noir fin 87×188 ratio */
 function MobilePhonePreview({ src, title }) {
   return (
-    <div className="relative mx-auto h-[168px] w-[78px] overflow-hidden rounded-[14px] border-[1.5px] border-[#131313] bg-[#131313] shadow-[0_10px_24px_-12px_rgba(75,66,66,0.4)]">
-      <div className="absolute inset-[1.5px] overflow-hidden rounded-[12px] bg-[#F7F2EC]">
+    <div className="relative aspect-[87/188] w-[46%] overflow-hidden rounded-[14px] border-[1.5px] border-[#33302C] bg-[#151311] p-[2.5px] shadow-[2px_4px_8px_rgba(0,0,0,0.45)]">
+      <div className="h-full w-full overflow-hidden rounded-[11px] bg-[#F7F2EC]">
         <img
           src={src}
           alt={title}
-          className="h-full w-full object-cover object-center"
+          className="h-full w-full object-cover object-top"
           draggable={false}
         />
       </div>
       <span
-        className="pointer-events-none absolute left-1/2 top-[4px] z-10 h-[6px] w-[22px] -translate-x-1/2 rounded-full bg-[#131313]"
+        className="pointer-events-none absolute left-1/2 top-[5px] z-10 h-[5px] w-[25%] -translate-x-1/2 rounded-full bg-[#151311]"
         aria-hidden
       />
     </div>
@@ -188,12 +160,14 @@ const LETTER_V2_PARTS = [
   { src: a.letterV2Part6, left: "50.49%", top: "52.65%", width: "16.56%", height: "17.22%" },
 ];
 
-/** Tracé pointillé gris + enveloppe Figma 1989:1714 exacte (Group 56 = letter-v2-part0..6) */
-export function DottedLineBurgundy() {
+/** Tracé pointillé gris + enveloppe Figma 1989:1714 / 2233:1221 exacte (Group 56 = letter-v2-part0..6) */
+export function DottedLineBurgundy({ showOnMobile = false } = {}) {
   return (
     <div
       aria-hidden
-      className="pointer-events-none absolute -top-[42px] left-0 z-0 hidden select-none overflow-hidden lg:block lg:w-[270px] xl:w-[326px]"
+      className={`pointer-events-none absolute -top-[44px] left-0 z-0 select-none overflow-hidden w-[132px] sm:w-[150px] lg:-top-[42px] lg:w-[270px] xl:w-[326px] ${
+        showOnMobile ? "block" : "hidden lg:block"
+      }`}
       style={{ aspectRatio: "326 / 792" }}
     >
       {/* Canvas Figma complet 554×792 décalé de -229px à gauche pour correspondre au crop 326×792 */}
@@ -253,29 +227,73 @@ function InvitationsWebSection() {
       : desktopCards.filter((c) => c.categories.includes(activeCategory));
 
   return (
-    <section className="relative overflow-x-clip bg-white px-0 py-8 lg:px-12 lg:py-24 xl:px-[160px]">
-      {/* Tracé pointillé + enveloppe Figma 1989:1714 (desktop uniquement) */}
-      <DottedLineBurgundy />
+    <section className="relative overflow-hidden bg-white px-0 pb-6 pt-5 lg:overflow-x-clip lg:overflow-y-visible lg:px-12 lg:py-24 xl:px-[160px]">
+      {/* Tracé pointillé + enveloppe Figma 1989:1714 & 2233:1221 */}
+      <DottedLineBurgundy showOnMobile />
 
-      {/* ── MOBILE (< lg) — conservé intact ── */}
-      <div className="mx-auto w-full max-w-[428px] lg:hidden">
-        <div className="mx-auto flex w-[399px] max-w-[calc(100%-16px)] flex-col items-center gap-3 text-center">
-          <h2 className="font-lora text-[26px] font-medium leading-[30px] text-lw-text">
+      {/* ── MOBILE (< lg) — Figma 2233:1234..2239:701 ── */}
+      <div className="relative z-20 mx-auto w-full max-w-[428px] px-4 lg:hidden">
+        <div className="mx-auto flex max-w-[320px] flex-col items-center text-center">
+          <span className="font-glacial text-[16px] font-normal uppercase leading-7 tracking-[0.04em] text-lw-primary">
+            LA COLLECTION
+          </span>
+          <h2 className="font-lora text-[26px] font-medium leading-[34px] text-[#383131]">
             Invitations Web
           </h2>
-          <p className="font-glacial text-[16px] font-normal leading-6 text-lw-muted">
+          <p className="mt-1.5 font-glacial text-[14px] font-normal leading-[18px] text-[#332B29]">
             Un site personnalisé pour partager
             <br />
             tous les détails de votre mariage.
           </p>
         </div>
 
-        <div className="mt-[35px] grid grid-cols-2 gap-x-4 gap-y-10 px-4">
-          {mobileCards.map((c) => {
+        {/* Category Filter Pills (w-max + mx-auto so "Tous" is never clipped on narrow screens) */}
+        <div className="mt-5 overflow-x-auto hide-scrollbar pb-1">
+          <div
+            className="mx-auto flex w-max items-center gap-1.5 px-1"
+            role="tablist"
+            aria-label="Filtrer les invitations web par thème"
+          >
+            {DESKTOP_CATEGORIES.map((category) => {
+              const active = activeCategory === category;
+              return (
+                <button
+                  key={category}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => setActiveCategory(category)}
+                  className={`inline-flex h-[24px] shrink-0 items-center justify-center rounded-full px-3 font-glacial text-[11px] transition-colors ${
+                    active
+                      ? "bg-lw-primary font-bold text-white"
+                      : "bg-[#F7F2EC] font-normal text-[#332B29]"
+                  }`}
+                >
+                  {category}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        <div className="mt-6 grid grid-cols-2 gap-x-3.5 gap-y-7">
+          {filteredDesktopCards.slice(0, 4).map((c) => {
             const liked = isFavorite(c.id);
             return (
-              <article key={c.id} className="lw-product-card group flex w-full min-w-0 flex-col">
+              <article key={c.id} className="group flex min-w-0 flex-col">
                 <div className="relative w-full min-w-0">
+                  {c.badge ? (
+                    <span
+                      className={`pointer-events-none absolute left-2.5 top-2.5 z-20 inline-flex h-[18px] items-center justify-center rounded-full px-2 font-glacial text-[9px] font-bold leading-none ${
+                        c.badge.variant === "accent"
+                          ? "bg-lw-primary text-white"
+                          : "bg-white text-lw-primary"
+                      }`}
+                    >
+                      {c.badge.text}
+                    </span>
+                  ) : null}
+
                   <button
                     type="button"
                     aria-label={liked ? "Retirer des favoris" : "Ajouter aux favoris"}
@@ -291,21 +309,29 @@ function InvitationsWebSection() {
                         productType: "digital",
                       });
                     }}
-                    className="absolute right-2 top-2 z-30 flex h-8 w-8 items-center justify-center text-[#E23D48] transition-transform active:scale-90"
+                    className="absolute right-2.5 top-2.5 z-30 flex h-[28px] w-[28px] items-center justify-center rounded-full bg-white shadow-[0_2px_8px_rgba(75,66,66,0.08)] transition-transform active:scale-90"
                   >
-                    <FavoritesHeartIcon filled={liked} />
+                    <FavoritesHeartIcon width={13} height={12} filled={liked} />
                   </button>
-                  <button type="button" className="w-full min-w-0 text-left" onClick={() => navigate(c.to)}>
-                    <div className="lw-product-card-media relative flex aspect-[189/224] w-full items-center justify-center overflow-hidden rounded-[5px] bg-[#fffaed]">
+
+                  <button
+                    type="button"
+                    className="w-full min-w-0 text-left"
+                    onClick={() => navigate(c.to)}
+                  >
+                    <div className="relative flex aspect-[190/258] w-full items-center justify-center overflow-hidden rounded-[20px] bg-[#F7F2EC]">
                       <MobilePhonePreview src={c.image} title={c.title} />
                     </div>
-                    <h3 className="mt-4 break-words lw-h3 leading-6">{c.title}</h3>
-                    <p className="mt-1 break-words font-glacial text-[14px] font-normal leading-[18px] tracking-normal text-lw-muted">
-                      Includes music, animations
-                      <br />& guestbook
-                    </p>
-                    <p className="mt-2 font-glacial text-[14px] font-bold leading-5 text-lw-text">
-                      À partir de 99 DT
+                    <div className="mt-2.5 flex items-baseline justify-between gap-1.5">
+                      <h3 className="truncate font-lora text-[17px] font-normal leading-6 tracking-[-0.01em] text-[#332B29]">
+                        {c.title}
+                      </h3>
+                      <span className="shrink-0 font-glacial text-[15px] font-bold leading-6 text-[#332B29]">
+                        {c.price}
+                      </span>
+                    </div>
+                    <p className="mt-0.5 line-clamp-2 font-glacial text-[12px] font-normal leading-[16px] text-[#78716C]">
+                      {c.desc}
                     </p>
                   </button>
                 </div>
@@ -314,16 +340,22 @@ function InvitationsWebSection() {
           })}
         </div>
 
-        <div className="mt-[42px] flex justify-center">
+        {/* Shared Features Strip */}
+        <div className="mt-6 flex justify-center">
+          <div className="rounded-[20px] bg-[#F7F2EC] px-5 py-2 text-center font-glacial text-[12px] leading-[18px] text-[#332B29]">
+            ✓ Musique sur mesure · ✓ Animations fluides ·
+            <br />✓ RSVP &amp; Livre d&apos;or inclus
+          </div>
+        </div>
+
+        <div className="mt-6 flex justify-center">
           <button
             type="button"
             onClick={() => navigate("/invitations-digital")}
-            className="inline-flex h-12 items-center gap-1.5 font-glacial text-[14px] font-bold leading-[24px] text-lw-primary underline-offset-4 hover:underline"
+            className="inline-flex h-[42px] w-[218px] items-center justify-between rounded-full border-[1.5px] border-lw-primary bg-white px-6 font-glacial text-[14px] font-bold leading-none text-lw-primary transition-colors hover:bg-lw-primary hover:text-white"
           >
-            Découvrir toute la collection
-            <span aria-hidden className="text-[14px] font-bold leading-[24px]">
-              →
-            </span>
+            <span>Voir tous les designs</span>
+            <span aria-hidden>→</span>
           </button>
         </div>
       </div>

@@ -31,12 +31,12 @@ function FaqSection() {
   return (
     <section id="faq" className="scroll-mt-24 bg-white px-4 py-12 lg:px-12 lg:py-24 xl:px-[160px]">
       <div className="mx-auto w-full max-w-[428px] lg:grid lg:max-w-none lg:grid-cols-[minmax(0,360px)_minmax(0,1fr)] lg:items-start lg:gap-12 min-[1440px]:grid-cols-[minmax(0,440px)_minmax(0,1fr)] min-[1440px]:gap-16">
-        {/* Left Title Block */}
-        <div className="text-center lg:text-left">
-          <h2 className="font-lora text-[30px] font-medium leading-9 tracking-[-0.01em] text-[#332B29] lg:text-[42px] lg:leading-[52px]">
+        {/* Left Title Block (Figma 2247:1773..1774 left-aligned on mobile & desktop) */}
+        <div className="text-left">
+          <h2 className="font-lora text-[26px] font-medium leading-9 tracking-[-0.01em] text-[#332B29] lg:text-[42px] lg:leading-[52px]">
             Questions fréquentes
           </h2>
-          <p className="mx-auto mt-2.5 max-w-[290px] font-glacial text-[16px] font-normal leading-6 text-[#4B4242] lg:mx-0 lg:max-w-md lg:text-[18px] lg:leading-[28px]">
+          <p className="mt-2 max-w-[308px] font-glacial text-[16px] font-normal leading-6 text-[#4B4242] lg:mt-2.5 lg:max-w-md lg:text-[18px] lg:leading-[28px]">
             Tout ce que vous devez savoir avant de créer votre invitation.
           </p>
         </div>
@@ -81,7 +81,7 @@ function FaqSection() {
             );
           })}
 
-          <p className="mt-6 text-center font-glacial text-[14.5px] text-[#766B65] lg:text-left">
+          <p className="mt-6 text-left font-glacial text-[14.5px] text-[#766B65]">
             Une autre question ?{" "}
             <a
               href={WHATSAPP_URL}

@@ -354,7 +354,7 @@ function BestsellersSection() {
           <h2 className="px-4 text-center font-lora text-[26px] font-medium leading-9 tracking-[-0.01em] text-lw-text">
             Les Best-Sellers
           </h2>
-          <p className="mx-auto mt-2 w-[357px] max-w-[calc(100%-16px)] whitespace-nowrap text-center font-glacial text-[18px] font-normal leading-6 text-lw-muted">
+          <p className="mx-auto mt-2 max-w-[calc(100%-32px)] text-center font-glacial text-[16px] font-normal leading-6 text-lw-muted min-[385px]:w-[357px] min-[385px]:whitespace-nowrap min-[385px]:text-[18px]">
             Les créations que vous avez le plus aimées.
           </p>
         </div>
@@ -376,7 +376,7 @@ function BestsellersSection() {
                 <img
                   src={card.src}
                   alt={card.alt}
-                  className={`lw-product-card w-[256px] rounded-[5px] object-cover transition-[height,opacity,box-shadow] duration-300 ease-out ${
+                  className={`lw-product-card w-[256px] rounded-[20px] object-cover transition-[height,opacity,box-shadow] duration-300 ease-out ${
                     isActive ? "h-[410px] opacity-100 shadow-md" : "h-[320px] opacity-90"
                   }`}
                   draggable={false}
@@ -396,9 +396,9 @@ function BestsellersSection() {
           <button
             type="button"
             onClick={() => navigate("/invitations-digital")}
-            className="mt-5 inline-flex h-[44px] items-center justify-center gap-2 rounded-full border border-lw-primary px-6 font-glacial text-[14px] font-bold leading-none text-lw-primary transition-colors hover:bg-lw-primary hover:text-white"
+            className="mt-5 inline-flex h-[42px] items-center justify-center gap-2 rounded-full border-[1.5px] border-lw-primary bg-white px-5 font-glacial text-[14px] font-bold leading-none text-lw-primary transition-colors hover:bg-lw-primary hover:text-white"
           >
-            Créer mon invitation
+            Choisir ce modèle
             <span aria-hidden className="text-[16px] leading-none">
               →
             </span>

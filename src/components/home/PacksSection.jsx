@@ -1,8 +1,6 @@
-import React, { useLayoutEffect, useRef, useState } from "react";
+import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { homeDigitalAssets as a } from "./homeDigitalAssets";
-
-const SUR_MESURE_STARS = a.surMesureStars;
 
 const TWINKLE_SPARKLES_CRIMSON = [
   { top: "14%", left: "19%", size: 12, dur: "2.3s", delay: "-0.4s" },
@@ -104,54 +102,14 @@ const VIP_PILL_STYLE = {
   background: "linear-gradient(90deg, #A8824C 0%, #D4B27D 50%, #9E7843 100%)",
 };
 
-const CheckIcon = ({ className = "", tone = "#A97C72", size = 20 }) => (
-  <svg
-    className={`shrink-0 ${className}`}
-    width={size}
-    height={size}
-    viewBox="0 0 20 20"
-    fill="none"
-    aria-hidden
-  >
-    <circle cx="10" cy="10" r="8.25" stroke={tone} strokeWidth="1.5" />
-    <path
-      d="M7.5 10L9.16667 11.6667L12.5 8.33333"
-      stroke={tone}
-      strokeWidth="1.5"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    />
-  </svg>
-);
-
-const ArrowIcon = ({ className = "", tone = "#332B29", size = 18 }) => (
-  <svg
-    className={`shrink-0 ${className}`}
-    width={size}
-    height={size}
-    viewBox="0 0 24 24"
-    fill="none"
-    aria-hidden
-  >
-    <path d="M5 12H19" stroke={tone} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-    <path
-      d="M12 5L19 12L12 19"
-      stroke={tone}
-      strokeWidth="1.5"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    />
-  </svg>
-);
-
 const COMPARISON_ROWS = [
   { label: "Niveau de création", essentiel: "Modèle existant", signature: "Retouché par graphiste", surMesure: "Créé de zéro (designer)" },
   { label: "Langues incluses", essentiel: "1 langue", signature: "2 langues (FR / AR)", surMesure: "3 langues (FR / EN / AR)" },
   { label: "Espace client & RSVP", essentiel: "✓", signature: "✓", surMesure: "✓" },
   { label: "Enveloppe animée & musique", essentiel: "✓", signature: "✓", surMesure: "✓" },
-  { label: "Gestion des cadeaux & cagnottes", essentiel: "—", signature: "✓", surMesure: "✓" },
+  { label: "Cadeaux & cagnottes", essentiel: "—", signature: "✓", surMesure: "✓" },
   { label: "Vidéo Save The Date", essentiel: "—", signature: "Incluse", surMesure: "100% sur-mesure", gold: true },
-  { label: "Guest list manager", essentiel: "—", signature: "✓", surMesure: "✓" },
+  { label: "Gestionnaire d'invités", essentiel: "—", signature: "✓", surMesure: "✓" },
   { label: "Monogramme & Palette", essentiel: "—", signature: "Personnalisées", surMesure: "100% sur-mesure", gold: true },
   { label: "Illustrations exclusives", essentiel: "—", signature: "—", surMesure: "100% sur-mesure", gold: true },
 ];
@@ -186,213 +144,161 @@ const PLANS_META = [
   },
 ];
 
-/* ─── Mobile Card Components (< lg) conservés pour la vue mobile ─── */
-const CARD_W = 395;
-
-function MobileSignatureCard({ onChoose }) {
-  const wrapRef = useRef(null);
-  const [scale, setScale] = useState(1);
-  useLayoutEffect(() => {
-    const el = wrapRef.current;
-    if (!el) return undefined;
-    const update = () => {
-      const w = el.clientWidth;
-      setScale(w > 0 && w < CARD_W ? w / CARD_W : 1);
-    };
-    update();
-    const ro = new ResizeObserver(update);
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, []);
+/* ─── Mobile Interactive Plan Tabs + Active Spec Card (Figma 2243:1353..1400) ─── */
+function MobilePlanComparator({ onChoose }) {
+  const [selectedId, setSelectedId] = useState("signature");
+  const plan = PLANS_META.find((p) => p.id === selectedId) || PLANS_META[1];
+  const isSignature = plan.id === "signature";
+  const isSurMesure = plan.id === "sur-mesure";
 
   return (
-    <div ref={wrapRef} className="relative w-full max-w-[395px]" style={{ height: 615 * scale }}>
-      <article
-        className="absolute left-0 top-0 flex flex-col justify-between overflow-hidden rounded-[24px] bg-lw-primary p-8 text-white shadow-[0_24px_48px_-8px_rgba(51,43,41,0.22)]"
-        style={{ width: CARD_W, height: 615, transform: `scale(${scale})`, transformOrigin: "top left" }}
+    <div className="mt-6 w-full lg:hidden">
+      {/* 3-Tab Segmented Selector (Figma Mobile_Plan_Tabs 2243:1353) */}
+      <div
+        className="grid grid-cols-3 rounded-[24px] border border-[#E5DBD2] bg-white p-1"
+        role="tablist"
+        aria-label="Choisir une formule à comparer"
       >
-        <div>
-          <div className="flex items-center justify-between gap-2">
-            <h3 className="font-lora text-[26px] font-medium leading-9">Signature</h3>
-            <span className="rounded-full bg-[#332B29] px-3 py-1 font-glacial text-[11px] font-bold text-white">
-              Le plus choisi
-            </span>
-          </div>
-          <p className="mt-2 font-glacial text-[14px] text-white/85">Paiement unique · 2 langues</p>
-          <p className="mt-2 font-lora text-[44px] font-medium leading-none">
-            175 <span className="font-glacial text-[16px]">DT</span>
-          </p>
-          <div className="my-5 h-px bg-white/30" />
-          <ul className="space-y-3 text-[15px]">
-            {[
-              "Retouché par graphiste",
-              "2 langues (FR / AR)",
-              "Espace client & cadeaux",
-              "Vidéo Save The Date incluse",
-              "Monogramme & Palette personnalisées",
-            ].map((item) => (
-              <li key={item} className="flex items-center gap-3">
-                <CheckIcon tone="#FFFFFF" />
-                <span>{item}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
-        <button
-          type="button"
-          onClick={onChoose}
-          className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-white font-glacial text-[15px] font-bold text-[#332B29]"
-        >
-          Choisir Signature
-          <ArrowIcon tone="#332B29" />
-        </button>
-      </article>
-    </div>
-  );
-}
-
-function MobileEssentielCard({ onChoose }) {
-  const wrapRef = useRef(null);
-  const [scale, setScale] = useState(1);
-  useLayoutEffect(() => {
-    const el = wrapRef.current;
-    if (!el) return undefined;
-    const update = () => {
-      const w = el.clientWidth;
-      setScale(w > 0 && w < CARD_W ? w / CARD_W : 1);
-    };
-    update();
-    const ro = new ResizeObserver(update);
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, []);
-
-  return (
-    <div ref={wrapRef} className="relative w-full max-w-[395px]" style={{ height: 540 * scale }}>
-      <article
-        className="absolute left-0 top-0 flex flex-col justify-between overflow-hidden rounded-[24px] border border-[#E3D9CE] bg-white p-8 text-[#332B29]"
-        style={{ width: CARD_W, height: 540, transform: `scale(${scale})`, transformOrigin: "top left" }}
-      >
-        <div>
-          <span className="font-glacial text-[13px] font-bold uppercase tracking-[0.1em] text-lw-primary">
-            INSTANTANÉE
-          </span>
-          <h3 className="mt-1 font-lora text-[26px] font-medium leading-9">Essentiel</h3>
-          <p className="mt-2 font-lora text-[44px] font-medium leading-none">
-            99 <span className="font-glacial text-[16px]">DT</span>
-          </p>
-          <div className="my-5 h-px bg-[#E3D9CE]" />
-          <ul className="space-y-3 text-[15px]">
-            {["Modèle existant personnalisé", "1 langue incluse", "Espace client & RSVP", "Enveloppe animée & musique"].map(
-              (item) => (
-                <li key={item} className="flex items-center gap-3">
-                  <CheckIcon tone="#A1092B" />
-                  <span>{item}</span>
-                </li>
-              )
-            )}
-          </ul>
-        </div>
-        <button
-          type="button"
-          onClick={onChoose}
-          className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-full border-[1.5px] border-lw-primary bg-white font-glacial text-[14px] font-bold text-lw-primary"
-        >
-          Choisir Essentiel
-          <ArrowIcon tone="#A1092B" />
-        </button>
-      </article>
-    </div>
-  );
-}
-
-function MobileSurMesureCard({ onChoose }) {
-  const wrapRef = useRef(null);
-  const [scale, setScale] = useState(1);
-  useLayoutEffect(() => {
-    const el = wrapRef.current;
-    if (!el) return undefined;
-    const update = () => {
-      const w = el.clientWidth;
-      setScale(w > 0 && w < CARD_W ? w / CARD_W : 1);
-    };
-    update();
-    const ro = new ResizeObserver(update);
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, []);
-
-  return (
-    <div ref={wrapRef} className="relative w-full max-w-[395px]" style={{ height: 615 * scale }}>
-      <article
-        className="absolute left-0 top-0 flex flex-col justify-between overflow-hidden rounded-[24px] border border-[#FFE7B8] bg-[#332B29] p-8 text-white"
-        style={{ width: CARD_W, height: 615, transform: `scale(${scale})`, transformOrigin: "top left" }}
-      >
-        <img
-          src={SUR_MESURE_STARS}
-          alt=""
-          className="lw-sur-mesure-stars-bg pointer-events-none absolute inset-x-0 top-0 h-[280px] w-full object-cover opacity-85 mix-blend-screen"
-        />
-        <div className="pointer-events-none absolute inset-x-0 top-0 h-[280px] overflow-hidden" aria-hidden>
-          {TWINKLE_SPARKLES_GOLD.map((s, idx) => (
-            <svg
-              key={`mob-sp-${idx}`}
-              viewBox="0 0 24 24"
-              className="lw-pack-sparkle"
-              style={{
-                top: s.top,
-                left: s.left,
-                width: s.size,
-                height: s.size,
-                "--lw-star-dur": s.dur,
-                "--lw-star-delay": s.delay,
-                filter: "drop-shadow(0 0 5px rgba(255, 224, 150, 0.95))",
-              }}
+        {PLANS_META.map((tab) => {
+          const active = tab.id === selectedId;
+          const tabSurMesure = tab.id === "sur-mesure";
+          return (
+            <button
+              key={tab.id}
+              type="button"
+              role="tab"
+              aria-selected={active}
+              onClick={() => setSelectedId(tab.id)}
+              className={`flex flex-col items-center justify-center rounded-[20px] px-2 py-2.5 text-center transition-all duration-200 ${
+                active
+                  ? tabSurMesure
+                    ? "bg-[#332B29] text-white shadow-sm"
+                    : "bg-lw-primary text-white shadow-sm"
+                  : "bg-transparent text-[#3A2E2A]"
+              }`}
             >
-              <path
-                d="M12 0L14.3 9.7L24 12L14.3 14.3L12 24L9.7 14.3L0 12L9.7 9.7L12 0Z"
-                fill="#FFE7B8"
-              />
-            </svg>
-          ))}
-        </div>
-        <div className="relative z-10">
-          <div className="flex items-center justify-between gap-2">
-            <h3 className="font-lora text-[26px] font-medium leading-9">Sur Mesure</h3>
+              <span className="font-lora text-[15px] font-normal leading-tight">{tab.name}</span>
+              <span
+                className={`mt-0.5 font-glacial text-[12px] font-bold leading-none ${
+                  active
+                    ? tabSurMesure
+                      ? "text-[#FFE7B8]"
+                      : "text-[#F2D8DF]"
+                    : "text-[#332B29]"
+                }`}
+              >
+                {tab.price}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Active Spec Card (Figma Mobile_Active_Spec_Card 2243:1362) */}
+      <article className="mt-4 overflow-hidden rounded-[24px] border border-[#E5DBD2] bg-white shadow-[0_14px_34px_-22px_rgba(51,43,41,0.18)]">
+        {/* Colored Header Band */}
+        <div
+          className={`relative overflow-hidden px-5 pb-4 pt-5 text-left text-white ${
+            isSurMesure ? "bg-[#332B29]" : "bg-lw-primary"
+          }`}
+        >
+          {isSignature ? (
+            <ShiningStarsOverlay variant="crimson" className="rounded-t-[24px]" />
+          ) : null}
+          {isSurMesure ? (
+            <ShiningStarsOverlay variant="gold" className="rounded-t-[24px]" />
+          ) : null}
+
+          <div className="relative z-10 flex items-start justify-between gap-2">
             <span
-              className="inline-flex h-6 w-[118px] shrink-0 items-center justify-center rounded-full font-glacial text-[11px] font-bold text-white shadow-sm"
-              style={VIP_PILL_STYLE}
+              className={`font-glacial text-[10px] font-bold uppercase tracking-[0.08em] ${
+                isSurMesure ? "text-[#FFE7B8]" : "text-[#F2D8DF]"
+              }`}
             >
-              Expérience VIP
+              {plan.eyebrow}
             </span>
+            {isSignature ? (
+              <span className="rounded-full bg-[#211A18] px-3.5 py-1 font-glacial text-[10.5px] font-bold leading-none text-white">
+                Le plus choisi
+              </span>
+            ) : null}
+            {isSurMesure ? (
+              <span
+                className="rounded-full px-3.5 py-1 font-glacial text-[10.5px] font-bold leading-none text-white shadow-sm"
+                style={VIP_PILL_STYLE}
+              >
+                Expérience VIP
+              </span>
+            ) : null}
           </div>
-          <p className="mt-2 font-glacial text-[14px] text-white/80">Création unique · 3 langues</p>
-          <p className="mt-2 font-lora text-[44px] font-medium leading-none">
-            275 <span className="font-glacial text-[16px]">DT</span>
+
+          <h3 className="relative z-10 mt-1 font-lora text-[22px] font-normal leading-tight text-white">
+            {plan.name}
+          </h3>
+          <p className="relative z-10 mt-1 flex items-baseline gap-1.5">
+            <span className="font-lora text-[28px] font-bold leading-none text-white">
+              {plan.price}
+            </span>
+            <span
+              className={`font-glacial text-[12.5px] font-normal ${
+                isSurMesure ? "text-[#FFE7B8]" : "text-[#F2D8DF]"
+              }`}
+            >
+              · Paiement unique
+            </span>
           </p>
-          <div className="my-5 h-px bg-white/25" />
-          <ul className="space-y-3 text-[15px]">
-            {[
-              "Créé de zéro par notre designer",
-              "3 langues (FR / EN / AR)",
-              "Vidéo Save The Date sur-mesure",
-              "Monogramme & illustrations exclusives",
-            ].map((item) => (
-              <li key={item} className="flex items-center gap-3">
-                <CheckIcon tone="#E5C07B" />
-                <span>{item}</span>
-              </li>
-            ))}
-          </ul>
         </div>
-        <button
-          type="button"
-          onClick={onChoose}
-          className="relative z-10 inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-lw-primary font-glacial text-[15px] font-bold text-white"
-        >
-          Choisir Sur Mesure
-          <ArrowIcon tone="#FFFFFF" />
-        </button>
+
+        {/* Comparison Spec Rows */}
+        <div className="px-5 pt-2">
+          {COMPARISON_ROWS.map((row, idx) => {
+            const val = row[plan.valueKey];
+            const isDash = val === "—";
+            return (
+              <div
+                key={row.label}
+                className={`flex items-center justify-between gap-3 py-3 text-[13px] ${
+                  idx < COMPARISON_ROWS.length - 1 ? "border-b border-[#EFE6DC]" : ""
+                }`}
+              >
+                <span className={isDash ? "text-[#9E8B84]" : "font-bold text-[#3A2E2A]"}>
+                  {row.label}
+                </span>
+                {isSurMesure && row.gold ? (
+                  <span className="shrink-0 text-right font-normal" style={GOLD_GRADIENT_TEXT_STYLE}>
+                    {val}
+                  </span>
+                ) : (
+                  <span
+                    className={`shrink-0 text-right ${
+                      isDash
+                        ? "text-[#C9BEB7]"
+                        : isSurMesure
+                          ? "font-normal text-[#332B29]"
+                          : "font-normal text-lw-primary"
+                    }`}
+                  >
+                    {val}
+                  </span>
+                )}
+              </div>
+            );
+          })}
+
+          <div className="pb-5 pt-4">
+            <button
+              type="button"
+              onClick={() => onChoose(plan.id)}
+              className={`inline-flex h-[48px] w-full items-center justify-center rounded-full font-glacial text-[14.5px] font-bold text-white transition-colors ${
+                isSurMesure
+                  ? "border border-[#D4B27D] bg-[#332B29] hover:bg-[#1F1A18]"
+                  : "bg-lw-primary hover:bg-lw-primaryHover"
+              }`}
+            >
+              {plan.cta} →
+            </button>
+          </div>
+        </div>
       </article>
     </div>
   );
@@ -624,19 +530,19 @@ function PacksSection() {
           </p>
         </div>
 
-        {/* ── MOBILE (< lg) ── */}
-        <div className="mt-8 flex w-full min-w-0 flex-col items-center gap-5 lg:hidden">
-          <MobileSignatureCard onChoose={() => choose("signature")} />
-          <MobileEssentielCard onChoose={() => choose("essentiel")} />
-          <MobileSurMesureCard onChoose={() => choose("sur-mesure")} />
-        </div>
+        {/* ── MOBILE (< lg) — Sélecteur par onglets + Carte Spécifications (Figma 2243:1353..1400) ── */}
+        <MobilePlanComparator onChoose={choose} />
 
         {/* ── DESKTOP (lg+) — Tableau comparatif interactif Figma 2139:130 ── */}
         <PacksComparisonTable onChoose={choose} />
 
         {/* Bottom inline trust strip */}
-        <p className="mt-8 text-center font-glacial text-[14px] font-normal leading-6 text-[#332B29] lg:mt-10">
-          ✓ Paiement unique, sans abonnement &nbsp;·&nbsp; ✓ Modifications illimitées 30 jours &nbsp;·&nbsp; ✓ Support WhatsApp 7j/7
+        <p className="mt-6 text-center font-glacial text-[12px] font-normal leading-5 text-[#332B29] lg:mt-10 lg:text-[14px] lg:leading-6">
+          <span className="block lg:inline">
+            ✓ Paiement unique, sans abonnement · Modifications 30j
+          </span>
+          <span className="hidden lg:inline"> &nbsp;·&nbsp; </span>
+          <span className="block lg:inline">✓ Support WhatsApp 7j/7</span>
         </p>
       </div>
     </section>

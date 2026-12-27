@@ -54,7 +54,7 @@ function HomePage() {
           <DigitalEtapeSection />
           <InvitationsWebSection />
           <FeaturesMarquee />
-          <div className="h-10 bg-white lg:h-14" aria-hidden />
+          <div className="hidden bg-white lg:block lg:h-14" aria-hidden />
           <ExperienceSection />
           <SaveTheDatesSection />
           <ReviewsSection />

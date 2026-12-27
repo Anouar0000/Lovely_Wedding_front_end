@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { homeDigitalAssets as a } from "./homeDigitalAssets";
 
 const REVIEWS = [
@@ -46,7 +46,10 @@ function GoldStars({ count = 5, className = "" }) {
 /** Enveloppe qui s'ouvre au clic pour révéler la lettre d'avis (#F7F2EC) et reste ouverte */
 function ReviewBriefCard({ review, opened, onOpen }) {
   return (
-    <article className="relative mx-auto h-[348px] w-full max-w-[407px]" style={{ perspective: "1200px" }}>
+    <article
+      className="relative mx-auto h-[292px] w-[84vw] max-w-[336px] shrink-0 snap-start lg:h-[348px] lg:w-full lg:max-w-[407px] lg:shrink"
+      style={{ perspective: "1200px" }}
+    >
       {/* Contenu lettre révélé (Figma Review_Card_1/2/3) */}
       <div
         aria-hidden={!opened}
@@ -123,9 +126,11 @@ function ReviewBriefCard({ review, opened, onOpen }) {
   );
 }
 
-/** Témoignages / Lettres d'amour — Figma Y:6008-6910 (1re lettre ouverte, 2 fermées à ouvrir au clic) */
+/** Témoignages / Lettres d'amour — Mobile carousel + rose (Figma 2239:1139..1217) · Desktop 3 cartes */
 function ReviewsSection() {
   const [openedStates, setOpenedStates] = useState([true, false, false]);
+  const mobileTrackRef = useRef(null);
+  const [progressPct, setProgressPct] = useState(0);
 
   const openBrief = (idx) => {
     setOpenedStates((prev) => {
@@ -136,29 +141,52 @@ function ReviewsSection() {
     });
   };
 
+  const syncScrollProgress = useCallback(() => {
+    const el = mobileTrackRef.current;
+    if (!el) return;
+    const max = el.scrollWidth - el.clientWidth;
+    if (max <= 0) {
+      setProgressPct(0);
+      return;
+    }
+    setProgressPct(Math.max(0, Math.min(100, (el.scrollLeft / max) * 100)));
+  }, []);
+
+  useEffect(() => {
+    const el = mobileTrackRef.current;
+    if (!el) return undefined;
+    syncScrollProgress();
+    el.addEventListener("scroll", syncScrollProgress, { passive: true });
+    window.addEventListener("resize", syncScrollProgress);
+    return () => {
+      el.removeEventListener("scroll", syncScrollProgress);
+      window.removeEventListener("resize", syncScrollProgress);
+    };
+  }, [syncScrollProgress]);
+
   return (
     <section
       id="our-story"
-      className="relative scroll-mt-24 overflow-x-clip bg-white px-4 py-14 lg:px-12 lg:py-24 xl:px-[160px]"
+      className="relative scroll-mt-24 overflow-x-clip bg-white px-4 pb-10 pt-6 lg:px-12 lg:py-24 xl:px-[160px]"
     >
-      <div className="relative z-10 mx-auto w-full">
-        {/* Header Row (Figma Reviews_Header 2139:693) */}
-        <div className="relative z-10 flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+      <div className="relative z-10 mx-auto w-full max-w-[428px] lg:max-w-none">
+        {/* Header Row (Figma Reviews_Header 2139:693 & mobile 2239:1139) */}
+        <div className="relative z-10 flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between lg:gap-6">
           <div>
-            <p className="font-glacial text-[16px] font-normal uppercase leading-8 tracking-[0.06em] text-lw-primary lg:text-[24px] lg:leading-[44px]">
+            <p className="font-glacial text-[18px] font-normal uppercase leading-8 tracking-[0.06em] text-lw-primary lg:text-[24px] lg:leading-[44px]">
               TÉMOIGNAGES
             </p>
-            <h2 className="mt-1 font-lora text-[32px] font-medium leading-[38px] tracking-[-0.01em] text-[#332B29] lg:text-[48px] lg:leading-[58px]">
+            <h2 className="mt-0.5 font-lora text-[26px] font-medium leading-[34px] tracking-[-0.01em] text-[#332B29] lg:mt-1 lg:text-[48px] lg:leading-[58px]">
               Lettres d&apos;amour
             </h2>
-            <p className="mt-2 font-glacial text-[18px] font-normal leading-6 text-[#332B29] lg:mt-3 lg:text-[22px] lg:leading-[30px]">
+            <p className="mt-1.5 font-glacial text-[18px] font-normal leading-6 text-[#332B29] lg:mt-3 lg:text-[22px] lg:leading-[30px]">
               Découvrez les avis de nos mariés.
             </p>
           </div>
 
-          {/* Rating Summary Block */}
-          <div className="flex items-center gap-4 rounded-2xl border border-[#EFE6DC] bg-[#FCF9F6] px-5 py-3.5 lg:border-0 lg:bg-transparent lg:p-0">
-            <p className="font-lora text-[44px] font-normal leading-none text-[#332B29] lg:text-[54px]">
+          {/* Rating Summary Block (clean unboxed layout matching Figma) */}
+          <div className="flex items-center gap-4">
+            <p className="font-lora text-[54px] font-normal leading-none text-[#332B29]">
               4.7
             </p>
             <div>
@@ -173,8 +201,18 @@ function ReviewsSection() {
           </div>
         </div>
 
-        {/* 3 Opening Briefs Grid + Rose aquarelle derrière la 3e carte (Figma 2220:735) */}
-        <div className="relative mt-10 lg:mt-24">
+        {/* Rose aquarelle derrière la carte sur mobile >= 412px (Figma 2239:1141) */}
+        <img
+          src={a.reviewsRoseStem}
+          alt=""
+          aria-hidden
+          draggable={false}
+          className="pointer-events-none absolute -right-[138px] top-[83px] z-0 hidden w-[194px] max-w-none select-none opacity-95 min-[412px]:block lg:hidden"
+          style={{ transform: "rotate(-40deg)" }}
+        />
+
+        {/* 3 Opening Briefs — Mobile horizontal carousel · Desktop 3-col grid */}
+        <div className="relative mt-8 lg:mt-24">
           <img
             src={a.reviewsRoseStem}
             alt=""
@@ -189,7 +227,10 @@ function ReviewsSection() {
             }}
           />
 
-          <div className="relative z-10 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3 lg:gap-[29px]">
+          <div
+            ref={mobileTrackRef}
+            className="relative z-10 -mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto hide-scrollbar scroll-px-4 px-4 pb-1 lg:mx-0 lg:grid lg:grid-cols-3 lg:gap-[29px] lg:overflow-visible lg:px-0 lg:pb-0"
+          >
             {REVIEWS.map((review, idx) => (
               <ReviewBriefCard
                 key={review.id}
@@ -199,15 +240,24 @@ function ReviewsSection() {
               />
             ))}
           </div>
+
+          {/* Mobile scroll progress line (Figma 2247:1708) */}
+          <div className="relative mt-6 h-px w-full bg-[#E2D6CC] lg:hidden" aria-hidden>
+            <div
+              className="absolute top-1/2 h-[2px] w-[77px] -translate-y-1/2 rounded-full bg-lw-primary transition-[left] duration-150 ease-out"
+              style={{ left: `calc((100% - 77px) * ${progressPct / 100})` }}
+            />
+          </div>
         </div>
 
-        {/* Outlined Crimson CTA (Figma Reviews_Footer_CTA 2146:1120) */}
-        <div className="mt-11 flex justify-center lg:mt-12">
+        {/* Outlined Crimson CTA (Figma Dynamic_CTA 2239:1214 — text left, arrow right on mobile) */}
+        <div className="mt-9 flex justify-center lg:mt-12">
           <a
             href="#communaute"
-            className="inline-flex h-[56px] w-[285px] items-center justify-center gap-2 rounded-full border-[1.5px] border-lw-primary bg-white px-6 font-glacial text-[18px] font-bold text-lw-primary transition-all duration-200 hover:bg-lw-primary hover:text-white lg:text-[20px]"
+            className="inline-flex h-[42px] w-[218px] items-center justify-between rounded-full border-[1.5px] border-lw-primary bg-white px-6 font-glacial text-[14px] font-bold text-lw-primary transition-all duration-200 hover:bg-lw-primary hover:text-white lg:h-[56px] lg:w-[285px] lg:justify-center lg:gap-2 lg:text-[20px]"
           >
-            Lire tous les avis →
+            <span>Lire tous les avis</span>
+            <span aria-hidden>→</span>
           </a>
         </div>
       </div>

@@ -1,20 +1,12 @@
-import React, { useCallback, useEffect, useId, useRef, useState } from "react";
+import React, { useEffect, useId, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { FiArrowRight, FiChevronDown } from "react-icons/fi";
-import useHorizontalWheelScroll from "../../hooks/useHorizontalWheelScroll";
 import { homeDigitalAssets as a } from "./homeDigitalAssets";
 
 /**
- * Bloc Figma sous Bestsellers / avant Invitations Web.
- * Mobile : Group 65 / 63 / 64 — Desktop : Figma 2042:34
+ * Bloc Figma sous Bestsellers / avant Invitations Web (Mobile 2233:1069..1134 · Desktop 2042:34).
  */
-const STEPS = [
-  { alt: "Étape 1 : Choisissez votre invitation", image: `${a.stepDigital1}?v=group65` },
-  { alt: "Étape 2 : Remplissez le formulaire", image: `${a.stepDigital2}?v=group63` },
-  { alt: "Étape 3 : Recevez votre invitation", image: `${a.stepDigital3}?v=group64` },
-];
-
-const DESKTOP_STEPS = [
+const STEPS_LIST = [
   {
     num: "01",
     title: "Choisissez votre invitation",
@@ -32,15 +24,139 @@ const DESKTOP_STEPS = [
   },
 ];
 
-function StepCard({ step }) {
+function EnvelopeShowcaseGraphic({ hasEnvelopeRevealed, badgeRingId, showBadge = true }) {
   return (
-    <div className="relative w-full shrink-0 snap-center overflow-hidden bg-[#F7F2EC]">
+    <div
+      className="relative w-full"
+      style={{
+        maxWidth: showBadge
+          ? "clamp(340px, calc((100dvh - 150px) * 0.978), 540px)"
+          : "304px",
+        aspectRatio: "1152 / 1178",
+      }}
+    >
+      {/* Fond cercle + intérieur sombre de l'enveloppe */}
       <img
-        src={step.image}
-        alt={step.alt}
-        className="block h-auto w-full object-contain object-top"
+        src={a.etapeEnvelopeBack}
+        alt=""
+        aria-hidden
+        className="pointer-events-none absolute inset-0 z-[1] block h-full w-full object-contain"
         draggable={false}
       />
+
+      {/* Conteneur des 3 lettres masqué sous le bas/côtés de l'enveloppe */}
+      <div
+        className="pointer-events-none absolute inset-0 z-[2]"
+        style={{
+          clipPath:
+            "polygon(0% 0%, 100% 0%, 100% 42.6%, 91.6% 42.6%, 91.6% 88%, 7.4% 88%, 7.4% 42.6%, 0% 42.6%)",
+        }}
+      >
+        {/* Lettre gauche */}
+        <img
+          src={a.etapeLetterLeft}
+          alt=""
+          aria-hidden
+          draggable={false}
+          className="absolute inset-0 z-[1] block h-full w-full object-contain"
+          style={{
+            transform: hasEnvelopeRevealed
+              ? "translate3d(0, 0, 0) rotate(0deg) scale(1)"
+              : "translate3d(12%, 34%, 0) rotate(11deg) scale(0.88)",
+            opacity: hasEnvelopeRevealed ? 1 : 0,
+            transformOrigin: "30% 65%",
+            transition:
+              "transform 1650ms cubic-bezier(0.22, 1, 0.36, 1) 340ms, opacity 600ms ease-out 340ms",
+            willChange: "transform, opacity",
+          }}
+        />
+
+        {/* Lettre droite */}
+        <img
+          src={a.etapeLetterRight}
+          alt=""
+          aria-hidden
+          draggable={false}
+          className="absolute inset-0 z-[1] block h-full w-full object-contain"
+          style={{
+            transform: hasEnvelopeRevealed
+              ? "translate3d(0, 0, 0) rotate(0deg) scale(1)"
+              : "translate3d(-12%, 34%, 0) rotate(-11deg) scale(0.88)",
+            opacity: hasEnvelopeRevealed ? 1 : 0,
+            transformOrigin: "70% 65%",
+            transition:
+              "transform 1650ms cubic-bezier(0.22, 1, 0.36, 1) 480ms, opacity 600ms ease-out 480ms",
+            willChange: "transform, opacity",
+          }}
+        />
+
+        {/* Lettre centrale (au premier plan des 3 cartes) */}
+        <img
+          src={a.etapeLetterCenter}
+          alt="Enveloppe ouverte avec trois aperçus d'invitations digitales et cachet de cire floral"
+          draggable={false}
+          className="absolute inset-0 z-[2] block h-full w-full object-contain"
+          style={{
+            transform: hasEnvelopeRevealed
+              ? "translate3d(0, 0, 0) scale(1)"
+              : "translate3d(0, 38%, 0) scale(0.92)",
+            opacity: hasEnvelopeRevealed ? 1 : 0,
+            transformOrigin: "50% 65%",
+            transition:
+              "transform 1500ms cubic-bezier(0.22, 1, 0.36, 1) 120ms, opacity 550ms ease-out 120ms",
+            willChange: "transform, opacity",
+          }}
+        />
+      </div>
+
+      {/* Poche avant beige + cachet de cire rose */}
+      <img
+        src={a.etapeEnvelopeFront}
+        alt=""
+        aria-hidden
+        className="pointer-events-none absolute inset-0 z-[3] block h-full w-full object-contain"
+        draggable={false}
+      />
+
+      {showBadge ? (
+        <div
+          aria-hidden
+          style={{ left: "78.1%", top: "79.8%", width: "21.3%" }}
+          className="pointer-events-none absolute z-[4] aspect-square"
+        >
+          <svg viewBox="0 0 120 120" className="lw-spin-slow block h-full w-full">
+            <defs>
+              <path
+                id={badgeRingId}
+                d="M 60,60 m -43,0 a 43,43 0 1,1 86,0 a 43,43 0 1,1 -86,0"
+              />
+            </defs>
+            <text
+              fill="#A1092B"
+              fontSize="10.4"
+              fontWeight="700"
+              style={{ fontFamily: "'Urbanist', sans-serif" }}
+            >
+              <textPath href={`#${badgeRingId}`} startOffset="0%" textLength="261">
+                VIEW MASTERPIECE • VIEW MASTERPIECE •
+              </textPath>
+            </text>
+          </svg>
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            className="absolute left-1/2 top-1/2 size-[23%] -translate-x-1/2 -translate-y-1/2 text-[#A1092B]"
+          >
+            <path
+              d="M6 18L18 6M18 6H9M18 6V15"
+              stroke="currentColor"
+              strokeWidth="2.4"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+        </div>
+      ) : null}
     </div>
   );
 }
@@ -48,43 +164,21 @@ function StepCard({ step }) {
 function DigitalEtapeSection() {
   const navigate = useNavigate();
   const badgeRingId = useId().replace(/:/g, "");
-  const [step, setStep] = useState(0);
-  const [activeDesktopStep, setActiveDesktopStep] = useState(0);
+  const [activeStep, setActiveStep] = useState(0);
   const [hasEnvelopeRevealed, setHasEnvelopeRevealed] = useState(() => {
     if (typeof window === "undefined" || typeof window.matchMedia !== "function") {
       return false;
     }
     return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   });
-  const scrollerRef = useRef(null);
-  const envelopeRef = useRef(null);
-  useHorizontalWheelScroll(scrollerRef);
-
-  const syncStep = useCallback(() => {
-    const el = scrollerRef.current;
-    if (!el) return;
-    const w = el.clientWidth || 1;
-    const i = Math.round(el.scrollLeft / w);
-    setStep(Math.max(0, Math.min(STEPS.length - 1, i)));
-  }, []);
-
-  useEffect(() => {
-    const el = scrollerRef.current;
-    if (!el) return undefined;
-    syncStep();
-    el.addEventListener("scroll", syncStep, { passive: true });
-    window.addEventListener("resize", syncStep);
-    return () => {
-      el.removeEventListener("scroll", syncStep);
-      window.removeEventListener("resize", syncStep);
-    };
-  }, [syncStep]);
+  const mobileEnvelopeRef = useRef(null);
+  const desktopEnvelopeRef = useRef(null);
 
   /** Déclenche l'animation des lettres sortant de l'enveloppe une seule fois au scroll (reset au refresh) */
   useEffect(() => {
     if (hasEnvelopeRevealed) return undefined;
-    const node = envelopeRef.current;
-    if (!node) return undefined;
+    const targets = [mobileEnvelopeRef.current, desktopEnvelopeRef.current].filter(Boolean);
+    if (targets.length === 0) return undefined;
 
     if (typeof IntersectionObserver === "undefined") {
       setHasEnvelopeRevealed(true);
@@ -98,52 +192,88 @@ function DigitalEtapeSection() {
           observer.disconnect();
         }
       },
-      { threshold: 0.32 }
+      { threshold: 0.28 }
     );
 
-    observer.observe(node);
+    targets.forEach((node) => observer.observe(node));
     return () => observer.disconnect();
   }, [hasEnvelopeRevealed]);
-
-  const goTo = (i) => {
-    const el = scrollerRef.current;
-    if (!el) return;
-    el.scrollTo({ left: i * el.clientWidth, behavior: "smooth" });
-    setStep(i);
-  };
 
   return (
     <section
       id="livraison"
       className="scroll-mt-24 overflow-x-clip bg-[#F7F2EC] lg:flex lg:min-h-[100dvh] lg:flex-col lg:justify-center lg:pb-[clamp(16px,3dvh,40px)] lg:pt-[clamp(74px,8.5dvh,96px)]"
     >
-      {/* ─── Mobile — carrousel horizontal (inchangé) ─── */}
-      <div className="relative mx-auto w-full max-w-[428px] lg:hidden">
+      {/* ─── Mobile — Figma 2233:1069..1134 (enveloppe interactive + 3 étapes accordéon) ─── */}
+      <div className="mx-auto w-full max-w-[428px] px-4 py-10 lg:hidden">
+        <h2 className="text-center font-lora text-[26px] font-medium leading-[34px] tracking-[-0.01em] text-[#332B29]">
+          Votre invitation
+          <br />
+          prête en 3 étapes
+        </h2>
+
+        {/* Cercle #EDE3DC + enveloppe animée */}
         <div
-          ref={scrollerRef}
-          className="flex snap-x snap-mandatory overflow-x-auto hide-scrollbar"
+          ref={mobileEnvelopeRef}
+          className="relative mx-auto mt-6 flex h-[304px] w-[304px] items-center justify-center rounded-full bg-[#EDE3DC]"
         >
-          {STEPS.map((s, i) => (
-            <div key={i} className="w-full shrink-0 snap-center">
-              <StepCard step={s} />
-            </div>
-          ))}
+          <div
+            aria-hidden
+            className="pointer-events-none absolute bottom-[6px] left-1/2 h-[26px] w-[216px] -translate-x-1/2 rounded-full bg-[#6F6760]/25 blur-[2px]"
+          />
+          <EnvelopeShowcaseGraphic
+            hasEnvelopeRevealed={hasEnvelopeRevealed}
+            badgeRingId={`${badgeRingId}-mob`}
+            showBadge={false}
+          />
         </div>
-        <div className="pointer-events-none absolute inset-x-0 bottom-4 z-[1] flex justify-center gap-1.5">
-          {STEPS.map((_, i) => (
-            <button
-              key={i}
-              type="button"
-              aria-label={`Étape ${i + 1}`}
-              aria-current={i === step ? "true" : undefined}
-              onClick={() => goTo(i)}
-              className={
-                i === step
-                  ? "pointer-events-auto h-[6px] w-[18px] rounded-full bg-lw-text transition-all"
-                  : "pointer-events-auto h-[6px] w-[6px] rounded-full bg-[#C9BDB3] transition-all"
-              }
-            />
-          ))}
+
+        {/* 3 Cartes Accordéon */}
+        <div className="mt-7 flex flex-col gap-3">
+          {STEPS_LIST.map((item, idx) => {
+            const isOpen = activeStep === idx;
+            return (
+              <div
+                key={item.num}
+                className="overflow-hidden rounded-[24px] border border-[#C4A69C]/70 bg-white"
+              >
+                <button
+                  type="button"
+                  aria-expanded={isOpen}
+                  onClick={() => setActiveStep(idx)}
+                  className="flex w-full items-center justify-between gap-2.5 px-4 py-3.5 text-left"
+                >
+                  <div className="flex min-w-0 items-center gap-3">
+                    <span className="font-lora text-[20px] font-medium leading-none text-lw-primary">
+                      {item.num}
+                    </span>
+                    <span className="font-lora text-[16px] font-normal leading-5 text-[#332B29]">
+                      {item.title}
+                    </span>
+                  </div>
+                  {!isOpen ? (
+                    <FiChevronDown size={16} strokeWidth={1.8} className="shrink-0 text-lw-primary" aria-hidden />
+                  ) : null}
+                </button>
+                {isOpen ? (
+                  <p className="px-4 pb-4 pl-[50px] font-glacial text-[14px] leading-[19px] text-[#78716C]">
+                    {item.desc}
+                  </p>
+                ) : null}
+              </div>
+            );
+          })}
+        </div>
+
+        <div className="mt-7 flex justify-center">
+          <button
+            type="button"
+            onClick={() => navigate("/invitations-digital")}
+            className="inline-flex h-[42px] items-center justify-center gap-2 rounded-full bg-lw-primary px-6 font-glacial text-[14px] font-bold text-white shadow-[0_8px_20px_rgba(168,125,115,0.28)] transition-colors hover:bg-lw-primaryHover"
+          >
+            <span>Découvrir la collection</span>
+            <FiArrowRight aria-hidden className="size-[18px] shrink-0" strokeWidth={1.75} />
+          </button>
         </div>
       </div>
 
@@ -159,8 +289,8 @@ function DigitalEtapeSection() {
             </h2>
 
             <div className="mt-[clamp(14px,2.2dvh,26px)] flex w-full max-w-[496px] flex-col gap-[clamp(10px,1.5dvh,16px)]">
-              {DESKTOP_STEPS.map((item, idx) => {
-                const isOpen = activeDesktopStep === idx;
+              {STEPS_LIST.map((item, idx) => {
+                const isOpen = activeStep === idx;
                 return (
                   <div
                     key={item.num}
@@ -169,7 +299,7 @@ function DigitalEtapeSection() {
                     <button
                       type="button"
                       aria-expanded={isOpen}
-                      onClick={() => setActiveDesktopStep(idx)}
+                      onClick={() => setActiveStep(idx)}
                       className="flex w-full cursor-pointer items-center justify-between gap-2.5 px-[18px] py-[clamp(12px,1.8dvh,18px)] text-left"
                     >
                       <div className="flex min-w-0 items-center gap-[12px]">
@@ -212,140 +342,12 @@ function DigitalEtapeSection() {
           </div>
 
           {/* Right column: Envelope + 3 cards emerging from inside + floral wax seal + badge */}
-          <div className="relative flex w-full items-center justify-end justify-self-end">
-            <div
-              ref={envelopeRef}
-              className="relative w-full"
-              style={{
-                maxWidth: "clamp(340px, calc((100dvh - 150px) * 0.978), 540px)",
-                aspectRatio: "1152 / 1178",
-              }}
-            >
-              {/* Fond cercle + intérieur sombre de l'enveloppe */}
-              <img
-                src={a.etapeEnvelopeBack}
-                alt=""
-                aria-hidden
-                className="pointer-events-none absolute inset-0 z-[1] block h-full w-full object-contain"
-                draggable={false}
-              />
-
-              {/* Conteneur des 3 lettres masqué sous le bas/côtés de l'enveloppe */}
-              <div
-                className="pointer-events-none absolute inset-0 z-[2]"
-                style={{
-                  clipPath:
-                    "polygon(0% 0%, 100% 0%, 100% 42.6%, 91.6% 42.6%, 91.6% 88%, 7.4% 88%, 7.4% 42.6%, 0% 42.6%)",
-                }}
-              >
-                {/* Lettre gauche */}
-                <img
-                  src={a.etapeLetterLeft}
-                  alt=""
-                  aria-hidden
-                  draggable={false}
-                  className="absolute inset-0 z-[1] block h-full w-full object-contain"
-                  style={{
-                    transform: hasEnvelopeRevealed
-                      ? "translate3d(0, 0, 0) rotate(0deg) scale(1)"
-                      : "translate3d(12%, 34%, 0) rotate(11deg) scale(0.88)",
-                    opacity: hasEnvelopeRevealed ? 1 : 0,
-                    transformOrigin: "30% 65%",
-                    transition:
-                      "transform 1650ms cubic-bezier(0.22, 1, 0.36, 1) 340ms, opacity 600ms ease-out 340ms",
-                    willChange: "transform, opacity",
-                  }}
-                />
-
-                {/* Lettre droite */}
-                <img
-                  src={a.etapeLetterRight}
-                  alt=""
-                  aria-hidden
-                  draggable={false}
-                  className="absolute inset-0 z-[1] block h-full w-full object-contain"
-                  style={{
-                    transform: hasEnvelopeRevealed
-                      ? "translate3d(0, 0, 0) rotate(0deg) scale(1)"
-                      : "translate3d(-12%, 34%, 0) rotate(-11deg) scale(0.88)",
-                    opacity: hasEnvelopeRevealed ? 1 : 0,
-                    transformOrigin: "70% 65%",
-                    transition:
-                      "transform 1650ms cubic-bezier(0.22, 1, 0.36, 1) 480ms, opacity 600ms ease-out 480ms",
-                    willChange: "transform, opacity",
-                  }}
-                />
-
-                {/* Lettre centrale (au premier plan des 3 cartes) */}
-                <img
-                  src={a.etapeLetterCenter}
-                  alt="Enveloppe ouverte avec trois aperçus d'invitations digitales et cachet de cire floral"
-                  draggable={false}
-                  className="absolute inset-0 z-[2] block h-full w-full object-contain"
-                  style={{
-                    transform: hasEnvelopeRevealed
-                      ? "translate3d(0, 0, 0) scale(1)"
-                      : "translate3d(0, 38%, 0) scale(0.92)",
-                    opacity: hasEnvelopeRevealed ? 1 : 0,
-                    transformOrigin: "50% 65%",
-                    transition:
-                      "transform 1500ms cubic-bezier(0.22, 1, 0.36, 1) 120ms, opacity 550ms ease-out 120ms",
-                    willChange: "transform, opacity",
-                  }}
-                />
-              </div>
-
-              {/* Poche avant beige + cachet de cire rose */}
-              <img
-                src={a.etapeEnvelopeFront}
-                alt=""
-                aria-hidden
-                className="pointer-events-none absolute inset-0 z-[3] block h-full w-full object-contain"
-                draggable={false}
-              />
-
-              {/* Ticket circulaire rotatif en bas à droite (décoratif, rotation lente continue) */}
-              <div
-                aria-hidden
-                style={{ left: "78.1%", top: "79.8%", width: "21.3%" }}
-                className="pointer-events-none absolute z-[4] aspect-square"
-              >
-                <svg
-                  viewBox="0 0 120 120"
-                  className="lw-spin-slow block h-full w-full"
-                >
-                  <defs>
-                    <path
-                      id={badgeRingId}
-                      d="M 60,60 m -43,0 a 43,43 0 1,1 86,0 a 43,43 0 1,1 -86,0"
-                    />
-                  </defs>
-                  <text
-                    fill="#A1092B"
-                    fontSize="10.4"
-                    fontWeight="700"
-                    style={{ fontFamily: "'Urbanist', sans-serif" }}
-                  >
-                    <textPath href={`#${badgeRingId}`} startOffset="0%" textLength="261">
-                      VIEW MASTERPIECE • VIEW MASTERPIECE •
-                    </textPath>
-                  </text>
-                </svg>
-                <svg
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  className="absolute left-1/2 top-1/2 size-[23%] -translate-x-1/2 -translate-y-1/2 text-[#A1092B]"
-                >
-                  <path
-                    d="M6 18L18 6M18 6H9M18 6V15"
-                    stroke="currentColor"
-                    strokeWidth="2.4"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                </svg>
-              </div>
-            </div>
+          <div ref={desktopEnvelopeRef} className="relative flex w-full items-center justify-end justify-self-end">
+            <EnvelopeShowcaseGraphic
+              hasEnvelopeRevealed={hasEnvelopeRevealed}
+              badgeRingId={badgeRingId}
+              showBadge={true}
+            />
           </div>
         </div>
       </div>

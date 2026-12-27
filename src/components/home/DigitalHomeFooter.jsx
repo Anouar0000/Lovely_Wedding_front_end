@@ -29,20 +29,35 @@ function DigitalHomeFooter() {
   const goSection = (e, id) => scrollToSection(e, id, true, navigate);
 
   return (
-    <footer className="bg-[#332B29] px-4 pb-10 pt-12 text-[#EFE7E2] lg:px-12 lg:pb-12 lg:pt-16 xl:px-[160px]">
+    <footer className="bg-[#3D322E] px-4 pb-10 pt-10 text-[#EFE7E2] lg:bg-[#332B29] lg:px-12 lg:pb-12 lg:pt-16 xl:px-[160px]">
       <div className="mx-auto w-full max-w-[428px] lg:max-w-none">
-        {/* Mobile header + newsletter */}
-        <div className="lg:hidden">
-          <h2 className="text-center font-lora text-[26px] font-medium leading-9 tracking-[-0.01em] text-white">
+        {/* Mobile Brand + Newsletter (Figma 2247:1800..1814) */}
+        <div className="border-b border-white/15 pb-8 lg:hidden">
+          <div className="text-center">
+            <Link
+              to="/"
+              className="inline-block font-antic text-[26px] font-normal leading-tight tracking-[-0.02em] text-white"
+            >
+              Lovely Invitations
+            </Link>
+            <p className="mt-2 font-glacial text-[13px] font-normal leading-[18px] text-[#CFC3BC]">
+              Des invitations pensées pour tous les moments qui comptent.
+            </p>
+            <p className="mt-1 font-glacial text-[11.5px] font-normal leading-4 text-[#A89B94]">
+              Digitales &amp; imprimées · Fait avec soin en Tunisie
+            </p>
+          </div>
+
+          <h2 className="mt-7 text-center font-lora text-[20px] font-normal leading-7 text-white">
             Rejoignez la communauté
           </h2>
-          <p className="mx-auto mt-1 max-w-[372px] text-center font-glacial text-[18px] font-normal leading-6 text-[#EFE7E2]">
+          <p className="mx-auto mt-1.5 max-w-[296px] text-center font-glacial text-[13px] font-normal leading-[18px] text-[#CFC3BC]">
             Nos nouveautés, inspirations et offres exclusives, une fois par mois.
           </p>
 
           <form
             onSubmit={onSubmit}
-            className="relative mx-auto mt-10 flex h-[50px] w-full max-w-[270px] items-center"
+            className="relative mx-auto mt-5 flex h-[52px] w-full max-w-[375px] items-center"
           >
             <input
               type="email"
@@ -53,11 +68,11 @@ function DigitalHomeFooter() {
                 if (done) setDone(false);
               }}
               placeholder="votre@email.com"
-              className="h-[42px] w-full rounded-full border border-white/20 bg-white/10 py-2.5 pl-4 pr-[108px] font-glacial text-[14px] leading-[18px] text-white outline-none placeholder:text-[#B5AAA0]"
+              className="h-[52px] w-full rounded-full border border-[#6B5C56] bg-[#4B3F3A] py-2.5 pl-5 pr-[134px] font-glacial text-[13.5px] text-white outline-none placeholder:text-[#A89B94]"
             />
             <button
               type="submit"
-              className="absolute right-0 top-1/2 flex h-[42px] w-[96px] -translate-y-1/2 items-center justify-center rounded-full bg-lw-primary font-glacial text-[14px] font-bold leading-6 text-white hover:bg-lw-primaryHover"
+              className="absolute right-1 top-1/2 flex h-[44px] w-[124px] -translate-y-1/2 items-center justify-center rounded-full bg-lw-primary font-glacial text-[13.5px] font-bold text-white hover:bg-lw-primaryHover"
             >
               S&apos;inscrire
             </button>
@@ -121,8 +136,8 @@ function DigitalHomeFooter() {
           </div>
         </div>
 
-        {/* Navigation columns — Desktop 4 cols gauche (Figma Footer_Desktop_Links) / Mobile 4 cols centrées */}
-        <div className="mt-12 grid grid-cols-2 gap-x-6 gap-y-8 text-center sm:grid-cols-4 lg:mt-0 lg:grid-cols-4 lg:gap-12 lg:border-b lg:border-white/15 lg:py-12 lg:text-left">
+        {/* Navigation columns — Desktop 4 cols / Mobile 2 cols alignées à gauche (Figma 2247:1815) */}
+        <div className="mt-8 grid grid-cols-2 gap-x-8 gap-y-8 border-b border-white/15 pb-8 text-left lg:mt-0 lg:grid-cols-4 lg:gap-12 lg:py-12">
           <div>
             <h3 className="font-glacial text-[12px] font-bold tracking-[0.12em] text-[#D8B9AE]">
               COLLECTION

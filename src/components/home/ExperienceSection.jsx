@@ -1,13 +1,5 @@
-import React, { useCallback, useEffect, useRef, useState } from "react";
-import useHorizontalWheelScroll from "../../hooks/useHorizontalWheelScroll";
+import React, { useEffect, useRef, useState } from "react";
 import { homeDigitalAssets as a } from "./homeDigitalAssets";
-
-const CARDS = [
-  { title: "Enveloppe animée", image: a.webCard1 },
-  { title: "Thèmes exclusifs", image: a.webCard2 },
-  { title: "Accompagnement", image: a.webCard3 },
-  { title: "Espace Client", image: a.webCard4 },
-];
 
 const EXPERIENCE_STEPS = [
   {
@@ -36,47 +28,16 @@ const EXPERIENCE_STEPS = [
   },
 ];
 
-/** L'expérience — mobile scroll · desktop Figma Y:4330-4900 avec révélation au scroll */
+/** L'expérience — mobile & desktop Figma 2239:743..761 avec écrin, ruban & accordéon */
 function ExperienceSection() {
-  const scrollerRef = useRef(null);
   const desktopTrackRef = useRef(null);
+  const mobileTrackRef = useRef(null);
   const [scrollActiveIdx, setScrollActiveIdx] = useState(0);
   const [manualIdx, setManualIdx] = useState(null);
 
-  /** Figma mini-bar : 93×1.5 sur piste 396 (même Save The Dates) */
-  const THUMB_W = 93;
-  const TRACK_W = 396;
-  const [thumbLeft, setThumbLeft] = useState(0);
-
   const activeIdx = manualIdx !== null ? manualIdx : scrollActiveIdx;
 
-  const updateProgress = useCallback(() => {
-    const el = scrollerRef.current;
-    if (!el) return;
-    const max = el.scrollWidth - el.clientWidth;
-    if (max <= 0) {
-      setThumbLeft(0);
-      return;
-    }
-    const travel = TRACK_W - THUMB_W;
-    setThumbLeft((el.scrollLeft / max) * travel);
-  }, []);
-
-  useEffect(() => {
-    const el = scrollerRef.current;
-    if (!el) return undefined;
-    updateProgress();
-    el.addEventListener("scroll", updateProgress, { passive: true });
-    window.addEventListener("resize", updateProgress);
-    return () => {
-      el.removeEventListener("scroll", updateProgress);
-      window.removeEventListener("resize", updateProgress);
-    };
-  }, [updateProgress]);
-
-  useHorizontalWheelScroll(scrollerRef);
-
-  // Desktop scroll-linked step progression as visitor scrolls through L'expérience
+  // Scroll-linked step progression (mobile & desktop) as visitor scrolls through L'expérience
   useEffect(() => {
     if (typeof window === "undefined") return undefined;
     const reducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
@@ -87,12 +48,17 @@ function ExperienceSection() {
       if (rafId !== null) return;
       rafId = window.requestAnimationFrame(() => {
         rafId = null;
-        const track = desktopTrackRef.current;
-        if (!track || window.innerWidth < 1024) return;
+        const isDesktop = window.innerWidth >= 1024;
+        const track = isDesktop ? desktopTrackRef.current : mobileTrackRef.current;
+        if (!track) return;
 
         const rect = track.getBoundingClientRect();
-        const scrollableSpan = Math.max(1, rect.height - window.innerHeight * 0.65);
-        const passed = Math.max(0, Math.min(scrollableSpan, window.innerHeight * 0.28 - rect.top));
+        const scrollableSpan = Math.max(
+          1,
+          rect.height - window.innerHeight * (isDesktop ? 0.65 : 0.72)
+        );
+        const startOffset = window.innerHeight * (isDesktop ? 0.28 : 0.14);
+        const passed = Math.max(0, Math.min(scrollableSpan, startOffset - rect.top));
         const ratio = passed / scrollableSpan;
         const nextIdx = Math.min(
           EXPERIENCE_STEPS.length - 1,
@@ -120,48 +86,109 @@ function ExperienceSection() {
   return (
     <section
       id="experience"
-      className="scroll-mt-24 bg-[#F7F2EC] px-0 pt-8 pb-[92px] lg:bg-white lg:px-12 lg:py-16 xl:px-[160px]"
+      className="scroll-mt-24 overflow-x-clip bg-white px-4 pb-7 pt-5 lg:px-12 lg:py-16 xl:px-[160px]"
     >
-      {/* ── MOBILE (< lg) — conservé intact ── */}
+      {/* ── MOBILE (< lg) — Figma 2239:743..761 (écrin + ruban au-dessus, puis scroll sticky sur L'EXPÉRIENCE 01..04) ── */}
       <div className="mx-auto w-full max-w-[428px] lg:hidden">
-        <div className="mx-auto flex w-[399px] max-w-[calc(100%-16px)] flex-col items-center gap-3 text-center">
-          <h2 className="mt-[5px] font-lora text-[30px] font-medium leading-[34px] text-lw-text">
-            L&apos;expérience
-          </h2>
-          <p className="font-glacial text-[18px] font-normal leading-6 text-lw-muted">
-            Découvrez tout ce qui rend
-            <br />
-            votre invitation unique.
-          </p>
-        </div>
-
-        <div
-          ref={scrollerRef}
-          className="mt-8 flex gap-[30px] overflow-x-auto hide-scrollbar px-4 pb-1"
-        >
-          {CARDS.map((card) => (
-            <article
-              key={card.title}
-              className="relative h-[408px] w-[280px] shrink-0 overflow-hidden rounded-[5px]"
-            >
-              <img
-                src={card.image}
-                alt={card.title}
-                className="h-full w-full object-cover"
-                draggable={false}
-              />
-            </article>
-          ))}
-        </div>
-
-        <div
-          className="relative mx-auto mt-[32px] h-px w-[396px] max-w-[calc(100%-32px)] bg-[#C4BBB3]"
-          aria-hidden
-        >
-          <div
-            className="absolute top-1/2 h-0.5 w-[93px] -translate-y-1/2 rounded-full bg-[#4B4242] transition-[left] duration-150 ease-out"
-            style={{ left: `${thumbLeft}px` }}
+        <div className="relative mx-auto w-[372px] max-w-[94%] aspect-[333/314]">
+          <img
+            src={a.expRibbonBurgundy}
+            alt=""
+            aria-hidden
+            draggable={false}
+            className="pointer-events-none absolute z-0 w-[83.6%] max-w-none object-contain transition-transform duration-700 ease-out"
+            style={{
+              left: "-22.8%",
+              bottom: "-14%",
+              transform: `translateY(${activeIdx * 3}px)`,
+            }}
           />
+          <div className="relative z-10 h-full w-full overflow-hidden rounded-[20px]">
+            <img
+              src={a.expRingBox}
+              alt="Écrin de bague Lovely Wedding"
+              draggable={false}
+              className="pointer-events-none absolute left-[12.5%] top-[-19.3%] h-[138.8%] w-[74.7%] max-w-none object-contain transition-transform duration-700 ease-out"
+              style={{
+                transform: `scale(${1 + activeIdx * 0.015}) translateY(${-activeIdx * 3}px)`,
+              }}
+            />
+          </div>
+          <img
+            src={a.expISaidYes}
+            alt=""
+            aria-hidden
+            draggable={false}
+            className="pointer-events-none absolute z-20 w-[26%] max-w-none object-contain drop-shadow-[0_10px_22px_rgba(51,43,41,0.14)] transition-transform duration-700 ease-out"
+            style={{
+              left: "53.8%",
+              top: "23%",
+              transform: `translateY(${(activeIdx % 2 === 0 ? -1 : 1) * 4}px)`,
+            }}
+          />
+        </div>
+
+        <div ref={mobileTrackRef} className="relative mt-5 min-h-[155vh]">
+          <div className="sticky top-[84px] text-left">
+            <p className="font-glacial text-[18px] font-normal uppercase leading-8 tracking-[0.04em] text-lw-primary">
+              L&apos;EXPÉRIENCE
+            </p>
+            <h2 className="mt-0.5 font-lora text-[26px] font-medium leading-[34px] text-[#332B29]">
+              Tout ce qui rend votre
+              <br />
+              invitation unique.
+            </h2>
+
+            <div className="mt-6">
+              {EXPERIENCE_STEPS.map((step, idx) => {
+                const isActive = idx === activeIdx;
+                return (
+                  <button
+                    key={step.num}
+                    type="button"
+                    aria-expanded={isActive}
+                    onClick={() => setManualIdx(idx)}
+                    className={`block w-full border-b py-4 text-left transition-colors duration-300 focus-visible:outline-none ${
+                      isActive ? "border-[#3E3531] border-b-[1.5px]" : "border-[#DFD4C9]"
+                    }`}
+                  >
+                    <div className="flex items-baseline gap-4">
+                      <span
+                        className={`shrink-0 font-lora text-[22px] leading-[30px] transition-colors duration-300 ${
+                          isActive ? "font-semibold text-lw-primary" : "font-normal text-[#B5A99E]"
+                        }`}
+                      >
+                        {step.num}
+                      </span>
+                      <span
+                        className={`font-lora text-[20px] leading-[28px] tracking-[-0.01em] transition-colors duration-300 ${
+                          isActive ? "font-medium text-[#332B29]" : "font-normal text-[#78716C]"
+                        }`}
+                      >
+                        {step.title}
+                      </span>
+                    </div>
+
+                    {/* Appearing description controlled by scroll + tap */}
+                    <div
+                      className="grid transition-[grid-template-rows,opacity,transform] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
+                      style={{
+                        gridTemplateRows: isActive ? "1fr" : "0fr",
+                        opacity: isActive ? 1 : 0,
+                        transform: isActive ? "translateY(0)" : "translateY(-6px)",
+                      }}
+                    >
+                      <div className="overflow-hidden">
+                        <p className="pl-[40px] pt-2 font-glacial text-[16px] font-normal leading-[24px] text-[#78716C]">
+                          {step.description}
+                        </p>
+                      </div>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
         </div>
       </div>
 

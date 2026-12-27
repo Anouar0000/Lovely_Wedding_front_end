@@ -130,11 +130,28 @@ function TeamSection() {
   return (
     <section
       id="equipe"
-      className="scroll-mt-24 overflow-x-clip bg-white px-4 py-14 lg:px-12 lg:py-24 xl:px-[160px]"
+      className="scroll-mt-24 overflow-x-clip bg-white px-4 pb-6 pt-12 lg:px-12 lg:py-24 xl:px-[160px]"
     >
-      <div className="mx-auto grid w-full grid-cols-1 items-center gap-12 lg:grid-cols-[minmax(0,460px)_minmax(0,1fr)] min-[1440px]:grid-cols-[minmax(0,550px)_minmax(0,1fr)] min-[1440px]:gap-16">
-        {/* Left Staggered 2×2 Collage (Figma Collage_4_Members 2225:939) */}
-        <div className="relative mx-auto w-full max-w-[530px] lg:mx-0">
+      <div className="mx-auto grid w-full max-w-[428px] grid-cols-1 gap-y-8 lg:max-w-none lg:grid-cols-[minmax(0,460px)_minmax(0,1fr)] lg:gap-x-12 lg:gap-y-0 min-[1440px]:grid-cols-[minmax(0,550px)_minmax(0,1fr)] min-[1440px]:gap-x-16">
+        {/* Editorial Intro Copy (Mobile top · Desktop right top) */}
+        <div className="text-left lg:col-start-2 lg:row-start-1 lg:self-end">
+          <p className="font-glacial text-[18px] font-normal uppercase leading-8 tracking-[0.04em] text-lw-primary lg:text-[24px] lg:leading-[42px]">
+            DERRIÈRE LOVELY WEDDING
+          </p>
+          <h2 className="mt-1 font-lora text-[26px] font-medium leading-[34px] text-[#332B29] lg:text-[48px] lg:leading-[56px]">
+            Pensé avec amour,
+            <br />
+            façonné en équipe.
+          </h2>
+          <p className="mt-4 max-w-[600px] font-glacial text-[16px] font-normal leading-[24px] text-[#78716C] lg:mt-5 lg:text-[20px] lg:leading-[28px]">
+            Nous sommes une équipe de designers et créatifs passionnés par la papeterie
+            d&apos;exception et le digital. Chaque invitation est imaginée pour refléter votre
+            histoire et émouvoir vos proches dès la première seconde.
+          </p>
+        </div>
+
+        {/* Staggered 2×2 Collage (Mobile middle · Desktop left spanning both rows) */}
+        <div className="relative mx-auto w-full max-w-[399px] lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:mx-0 lg:max-w-[530px] lg:self-center">
           <img
             src={a.teamBgArch}
             alt=""
@@ -148,7 +165,7 @@ function TeamSection() {
                 <TeamMemberCard key={member.name} member={member} />
               ))}
             </div>
-            <div className="flex flex-col gap-4 pt-16 sm:gap-5 sm:pt-28">
+            <div className="flex flex-col gap-4 pt-14 sm:gap-5 sm:pt-28">
               {rightMembers.map((member) => (
                 <TeamMemberCard key={member.name} member={member} />
               ))}
@@ -156,32 +173,18 @@ function TeamSection() {
           </div>
         </div>
 
-        {/* Right Copy & KPIs (Figma Team_Split_3_Members 2225:901) */}
-        <div className="text-left">
-          <p className="font-glacial text-[16px] font-normal uppercase leading-8 tracking-[0.04em] text-lw-primary lg:text-[24px] lg:leading-[42px]">
-            DERRIÈRE LOVELY WEDDING
-          </p>
-          <h2 className="mt-1 font-lora text-[32px] font-medium leading-[40px] text-[#332B29] lg:text-[48px] lg:leading-[56px]">
-            Pensé avec amour,
-            <br />
-            façonné en équipe.
-          </h2>
-          <p className="mt-5 max-w-[600px] font-glacial text-[16px] font-normal leading-[26px] text-[#78716C] lg:text-[20px] lg:leading-[28px]">
-            Nous sommes une équipe de designers et créatifs passionnés par la papeterie
-            d&apos;exception et le digital. Chaque invitation est imaginée pour refléter votre
-            histoire et émouvoir vos proches dès la première seconde.
-          </p>
-
-          <div ref={statsRef} className="mt-8 border-t border-[#E6DCD2] pt-7">
+        {/* KPIs + WhatsApp CTA (Mobile bottom · Desktop right bottom) */}
+        <div className="text-left lg:col-start-2 lg:row-start-2 lg:self-start">
+          <div ref={statsRef} className="border-t border-[#E6DCD2] pt-5 lg:mt-8 lg:pt-7">
             <div className="grid grid-cols-3 gap-4 sm:gap-6">
               {TEAM_STATS.map((stat, idx) => (
                 <div key={stat.label}>
-                  <p className="font-lora text-[24px] font-normal tabular-nums leading-tight text-[#3A2E2A] sm:text-[30px]">
+                  <p className="font-lora text-[22px] font-medium tabular-nums leading-tight text-[#3A2E2A] sm:text-[30px]">
                     {counts[idx] >= stat.target
                       ? stat.finalValue
                       : `${stat.prefix}${counts[idx]}${stat.suffix}`}
                   </p>
-                  <p className="mt-1 font-glacial text-[13px] leading-tight text-[#766B65] sm:text-[15px]">
+                  <p className="mt-1 font-glacial text-[12px] leading-[16px] text-[#766B65] sm:text-[15px]">
                     {stat.label}
                   </p>
                 </div>
@@ -189,12 +192,12 @@ function TeamSection() {
             </div>
           </div>
 
-          <div className="mt-9">
+          <div className="mt-8 flex justify-center lg:mt-9 lg:justify-start">
             <a
               href={WHATSAPP_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex h-[56px] w-full max-w-[326px] items-center justify-center gap-2 rounded-full bg-lw-primary px-7 font-glacial text-[17px] font-bold text-white shadow-[0_12px_28px_-10px_rgba(161,9,43,0.45)] transition hover:bg-lw-primaryHover sm:text-[19px]"
+              className="inline-flex h-[42px] items-center justify-center gap-2 rounded-full bg-lw-primary px-6 font-glacial text-[14px] font-bold text-white shadow-[0_8px_20px_rgba(168,125,115,0.28)] transition hover:bg-lw-primaryHover lg:h-[56px] lg:w-full lg:max-w-[326px] lg:px-7 lg:text-[19px]"
             >
               Discuter avec notre équipe →
             </a>
