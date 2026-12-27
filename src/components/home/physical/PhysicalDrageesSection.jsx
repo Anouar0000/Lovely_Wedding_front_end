@@ -1,6 +1,5 @@
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import useHorizontalWheelScroll from "../../../hooks/useHorizontalWheelScroll";
 import { useFavorites } from "../../../context/FavoritesContext";
 import FavoritesHeartIcon from "../../icons/FavoritesHeartIcon";
 import { homePhysicalAssets as a } from "../homePhysicalAssets";
@@ -46,46 +45,11 @@ const DESKTOP_DRAGEES = [
   },
 ];
 
-/** Dragées — mobile scroll · desktop Figma 1121:289 "LA COLLECTION / Dragées" */
+/** Dragées — mobile 2×2 + filtres (aligné avec SaveTheDatesSection) · desktop Figma 1121:289 */
 function PhysicalDrageesSection() {
   const navigate = useNavigate();
   const { isFavorite, toggleFavorite } = useFavorites();
   const [activeCategory, setActiveCategory] = useState("Tous");
-  const scrollerRef = useRef(null);
-  const THUMB_W = 93;
-  const TRACK_W = 396;
-  const [thumbLeft, setThumbLeft] = useState(0);
-
-  const mobileItems = [
-    { title: "Sidi Bou Said", image: a.drageeSidi, price: "À partir de 99 DT" },
-    { title: "La Dolce Vita", image: a.drageeDolce, isNew: true, price: "À partir de 99 DT" },
-  ];
-
-  const updateProgress = useCallback(() => {
-    const el = scrollerRef.current;
-    if (!el) return;
-    const max = el.scrollWidth - el.clientWidth;
-    if (max <= 0) {
-      setThumbLeft(0);
-      return;
-    }
-    const travel = TRACK_W - THUMB_W;
-    setThumbLeft((el.scrollLeft / max) * travel);
-  }, []);
-
-  useEffect(() => {
-    const el = scrollerRef.current;
-    if (!el) return undefined;
-    updateProgress();
-    el.addEventListener("scroll", updateProgress, { passive: true });
-    window.addEventListener("resize", updateProgress);
-    return () => {
-      el.removeEventListener("scroll", updateProgress);
-      window.removeEventListener("resize", updateProgress);
-    };
-  }, [updateProgress]);
-
-  useHorizontalWheelScroll(scrollerRef);
 
   const filteredDesktop =
     activeCategory === "Tous"
@@ -95,70 +59,129 @@ function PhysicalDrageesSection() {
   return (
     <section
       id="dragees"
-      className="scroll-mt-24 bg-white px-0 pt-[60px] pb-[92px] lg:px-12 lg:py-24 xl:px-[160px]"
+      className="scroll-mt-24 bg-white px-4 py-5 lg:px-12 lg:py-24 xl:px-[160px]"
     >
-      {/* ── MOBILE (< lg) — conservé intact ── */}
+      {/* ── MOBILE (< lg) — aligné avec SaveTheDatesSection Digitale ── */}
       <div className="mx-auto w-full max-w-[428px] lg:hidden">
-        <div className="mx-auto flex w-[399px] max-w-[calc(100%-16px)] flex-col items-center gap-2.5 text-center">
-          <h2 className="font-lora text-[26px] font-medium leading-[36px] tracking-[-1px] text-lw-text">
+        <div className="mx-auto flex max-w-[320px] flex-col items-center text-center">
+          <span className="font-glacial text-[16px] font-normal uppercase leading-7 tracking-[0.04em] text-lw-primary">
+            LA COLLECTION
+          </span>
+          <h2 className="font-lora text-[26px] font-medium leading-[34px] text-[#383131]">
             Dragées
           </h2>
-          <p className="font-glacial text-[18px] font-normal leading-6 text-lw-muted">
+          <p className="mt-1.5 font-glacial text-[14px] font-normal leading-[18px] text-[#332B29]">
             Des créations personnalisées pour
             <br />
             accompagner votre grand jour.
           </p>
         </div>
 
-        <div
-          ref={scrollerRef}
-          className="mt-8 flex gap-[30px] overflow-x-auto hide-scrollbar px-4 pb-1"
-        >
-          {mobileItems.map((item) => (
-            <article key={item.title} className="lw-product-card w-[280px] shrink-0 p-1">
-              <button
-                type="button"
-                className="w-full text-left"
-                onClick={() => navigate("/invitations-physique")}
-              >
-                <div className="relative h-[310px] w-[280px] shrink-0 overflow-hidden rounded-[5px]">
-                  <img
-                    src={item.image}
-                    alt={item.title}
-                    width={280}
-                    height={310}
-                    className="h-full w-full object-cover"
-                  />
-                  {item.isNew ? (
-                    <span className="absolute right-0 top-0 flex h-[30px] w-[70px] items-center justify-center rounded-bl-[5px] bg-lw-sage font-glacial text-[11px] font-bold uppercase text-white">
-                      NEW
-                    </span>
-                  ) : null}
-                </div>
-                <div className="mt-[9px] flex flex-col gap-[2px]">
-                  <h3 className="font-lora text-[18px] font-normal leading-[34px] tracking-[-1px] text-[#4B4242]">
-                    {item.title}
-                  </h3>
-                  <p className="font-glacial text-[14px] font-normal leading-[18px] tracking-normal text-[#78716c]">
-                    Boîte personnalisée · finition soignée
-                  </p>
-                  <p className="font-glacial text-[14px] font-bold leading-[24px] text-lw-text">
-                    {item.price}
-                  </p>
-                </div>
-              </button>
-            </article>
-          ))}
+        <div className="mt-5 overflow-x-auto hide-scrollbar pb-1">
+          <div
+            className="mx-auto flex w-max items-center gap-1.5 px-1"
+            role="tablist"
+            aria-label="Filtrer les dragées par thème"
+          >
+            {DRAGEES_CATEGORIES.map((category) => {
+              const active = activeCategory === category;
+              return (
+                <button
+                  key={category}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => setActiveCategory(category)}
+                  className={`inline-flex h-[24px] shrink-0 items-center justify-center rounded-full px-3 font-glacial text-[11px] transition-colors ${
+                    active
+                      ? "bg-lw-primary font-bold text-white"
+                      : "bg-[#F7F2EC] font-normal text-[#332B29]"
+                  }`}
+                >
+                  {category}
+                </button>
+              );
+            })}
+          </div>
         </div>
 
-        <div
-          className="relative mx-auto mt-[32px] h-px w-[396px] max-w-[calc(100%-32px)] bg-[#C4BBB3]"
-          aria-hidden
-        >
-          <div
-            className="absolute top-1/2 h-0.5 w-[93px] -translate-y-1/2 rounded-full bg-[#4B4242] transition-[left] duration-150 ease-out"
-            style={{ left: `${thumbLeft}px` }}
-          />
+        <div className="mt-6 grid grid-cols-2 gap-x-3.5 gap-y-7">
+          {filteredDesktop.map((c) => {
+            const liked = isFavorite(c.id);
+            return (
+              <article key={c.id} className="group flex min-w-0 flex-col">
+                <div className="relative w-full min-w-0">
+                  {c.badge ? (
+                    <span
+                      className={`pointer-events-none absolute left-2.5 top-2.5 z-20 inline-flex h-[18px] items-center justify-center rounded-full px-2 font-glacial text-[9px] font-bold leading-none ${
+                        c.badge.variant === "accent"
+                          ? "bg-lw-primary text-white"
+                          : "bg-white text-lw-primary"
+                      }`}
+                    >
+                      {c.badge.text}
+                    </span>
+                  ) : null}
+
+                  <button
+                    type="button"
+                    aria-label={liked ? "Retirer des favoris" : "Ajouter aux favoris"}
+                    aria-pressed={liked}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      toggleFavorite({
+                        id: c.id,
+                        title: c.title,
+                        to: "/invitations-physique",
+                        image: c.image,
+                        productType: "print",
+                      });
+                    }}
+                    className="absolute right-2.5 top-2.5 z-30 flex h-[28px] w-[28px] items-center justify-center rounded-full bg-white shadow-[0_2px_8px_rgba(75,66,66,0.08)] transition-transform active:scale-90"
+                  >
+                    <FavoritesHeartIcon width={13} height={12} filled={liked} />
+                  </button>
+
+                  <button
+                    type="button"
+                    className="w-full min-w-0 text-left"
+                    onClick={() => navigate("/invitations-physique")}
+                  >
+                    <div className="relative aspect-[190/258] w-full overflow-hidden rounded-[20px] bg-[#F7F2EC]">
+                      <img
+                        src={c.image}
+                        alt={c.title}
+                        className="h-full w-full object-cover"
+                        draggable={false}
+                      />
+                    </div>
+                    <div className="mt-2.5 flex items-baseline justify-between gap-1.5">
+                      <h3 className="truncate font-lora text-[17px] font-normal leading-6 tracking-[-0.01em] text-[#332B29]">
+                        {c.title}
+                      </h3>
+                      <span className="shrink-0 font-glacial text-[13px] font-bold leading-6 text-[#332B29]">
+                        {c.price}
+                      </span>
+                    </div>
+                    <p className="mt-0.5 line-clamp-2 font-glacial text-[12px] font-normal leading-[16px] text-[#78716C]">
+                      {c.desc}
+                    </p>
+                  </button>
+                </div>
+              </article>
+            );
+          })}
+        </div>
+
+        <div className="mt-8 flex justify-center">
+          <button
+            type="button"
+            onClick={() => navigate("/invitations-physique")}
+            className="inline-flex h-[42px] items-center justify-center gap-2 rounded-full bg-lw-primary px-6 font-glacial text-[14px] font-bold text-white shadow-[0_8px_20px_rgba(168,125,115,0.28)] transition-colors hover:bg-lw-primaryHover"
+          >
+            Découvrir la collection →
+          </button>
         </div>
       </div>
 

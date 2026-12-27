@@ -5,37 +5,6 @@ import FavoritesHeartIcon from "../../icons/FavoritesHeartIcon";
 import { DottedLineBurgundy } from "../InvitationsWebSection";
 import { homePhysicalAssets as a } from "../homePhysicalAssets";
 
-const mobileProducts = [
-  {
-    id: "versailles",
-    name: "Versailles",
-    img: a.productVersailles,
-    price: "À partir de 1,5 DT",
-    category: "Rustique",
-  },
-  {
-    id: "sacre-coeur",
-    name: "Sacré cœur",
-    img: a.productSacreCoeur,
-    price: "À partir de 1,5 DT",
-    category: "Outeya",
-  },
-  {
-    id: "aime",
-    name: "Aimé",
-    img: a.productAime,
-    price: "À partir de 1,5 DT",
-    category: "Cire",
-  },
-  {
-    id: "passeport-rose",
-    name: "Passeport rosé",
-    img: a.productPasseport,
-    price: "À partir de 1,5 DT",
-    category: "Rustique",
-  },
-];
-
 const DESKTOP_CATEGORIES = ["Tous", "Classique", "Cire", "Rustique", "Outeya"];
 
 const desktopProducts = [
@@ -167,28 +136,72 @@ function PhysicalBestsellersSection() {
       : desktopProducts.filter((p) => p.categories.includes(activeCategory));
 
   return (
-    <section className="relative overflow-x-clip bg-white px-0 py-8 lg:px-12 lg:py-24 xl:px-[160px]">
-      <DottedLineBurgundy />
+    <section className="relative overflow-hidden bg-white px-0 pb-6 pt-5 lg:overflow-x-clip lg:overflow-y-visible lg:px-12 lg:py-24 xl:px-[160px]">
+      <DottedLineBurgundy showOnMobile />
 
-      {/* ── MOBILE (< lg) — conservé intact ── */}
-      <div className="mx-auto w-full max-w-[428px] lg:hidden">
-        <div className="mx-auto flex w-[399px] max-w-[calc(100%-16px)] flex-col items-center gap-3 text-center">
-          <h2 className="font-lora text-[26px] font-medium leading-[30px] text-lw-text">
-            Invitations physiques
+      {/* ── MOBILE (< lg) — aligné avec InvitationsWebSection Digitale ── */}
+      <div className="relative z-20 mx-auto w-full max-w-[428px] px-4 lg:hidden">
+        <div className="mx-auto flex max-w-[320px] flex-col items-center text-center">
+          <span className="font-glacial text-[16px] font-normal uppercase leading-7 tracking-[0.04em] text-lw-primary">
+            LA COLLECTION
+          </span>
+          <h2 className="font-lora text-[26px] font-medium leading-[34px] text-[#383131]">
+            Invitations imprimées
           </h2>
-          <p className="font-glacial text-[16px] font-normal leading-6 text-lw-muted">
-            Une invitation personnalisée, imprimée
+          <p className="mt-1.5 font-glacial text-[14px] font-normal leading-[18px] text-[#332B29]">
+            Des créations personnalisées sur papier
             <br />
-            avec soin pour votre grand jour.
+            d&apos;exception pour annoncer votre mariage.
           </p>
         </div>
 
-        <div className="mt-[35px] grid grid-cols-2 gap-x-4 gap-y-10 px-4">
-          {mobileProducts.map((p) => {
-            const liked = isFavorite(p.id);
+        {/* Category Filter Pills (w-max + mx-auto so "Tous" is never clipped) */}
+        <div className="mt-5 overflow-x-auto hide-scrollbar pb-1">
+          <div
+            className="mx-auto flex w-max items-center gap-1.5 px-1"
+            role="tablist"
+            aria-label="Filtrer les invitations imprimées par style"
+          >
+            {DESKTOP_CATEGORIES.map((category) => {
+              const active = activeCategory === category;
+              return (
+                <button
+                  key={category}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => setActiveCategory(category)}
+                  className={`inline-flex h-[24px] shrink-0 items-center justify-center rounded-full px-3 font-glacial text-[11px] transition-colors ${
+                    active
+                      ? "bg-lw-primary font-bold text-white"
+                      : "bg-[#F7F2EC] font-normal text-[#332B29]"
+                  }`}
+                >
+                  {category}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        <div className="mt-6 grid grid-cols-2 gap-x-3.5 gap-y-7">
+          {filteredDesktop.slice(0, 4).map((c) => {
+            const liked = isFavorite(c.id);
             return (
-              <article key={p.id} className="lw-product-card group flex w-full min-w-0 flex-col">
+              <article key={c.id} className="group flex min-w-0 flex-col">
                 <div className="relative w-full min-w-0">
+                  {c.badge ? (
+                    <span
+                      className={`pointer-events-none absolute left-2.5 top-2.5 z-20 inline-flex h-[18px] items-center justify-center rounded-full px-2 font-glacial text-[9px] font-bold leading-none ${
+                        c.badge.variant === "accent"
+                          ? "bg-lw-primary text-white"
+                          : "bg-white text-lw-primary"
+                      }`}
+                    >
+                      {c.badge.text}
+                    </span>
+                  ) : null}
+
                   <button
                     type="button"
                     aria-label={liked ? "Retirer des favoris" : "Ajouter aux favoris"}
@@ -197,33 +210,41 @@ function PhysicalBestsellersSection() {
                       e.preventDefault();
                       e.stopPropagation();
                       toggleFavorite({
-                        id: p.id,
-                        title: p.name,
-                        to: `/invitation-model/${encodeURIComponent(p.name)}`,
-                        image: p.img,
+                        id: c.id,
+                        title: c.name,
+                        to: `/invitation-model/${encodeURIComponent(c.modelName)}`,
+                        image: c.image,
                         productType: "print",
                       });
                     }}
-                    className="absolute right-2 top-2 z-30 flex h-8 w-8 items-center justify-center text-[#E23D48] transition-transform active:scale-90"
+                    className="absolute right-2.5 top-2.5 z-30 flex h-[28px] w-[28px] items-center justify-center rounded-full bg-white shadow-[0_2px_8px_rgba(75,66,66,0.08)] transition-transform active:scale-90"
                   >
-                    <FavoritesHeartIcon filled={liked} />
+                    <FavoritesHeartIcon width={13} height={12} filled={liked} />
                   </button>
+
                   <button
                     type="button"
                     className="w-full min-w-0 text-left"
-                    onClick={() => openPhysicalProduct(navigate, p)}
+                    onClick={() => openPhysicalProduct(navigate, c)}
                   >
-                    <div className="lw-product-card-media relative aspect-[189/224] w-full overflow-hidden rounded-[5px] bg-[#fffaed]">
-                      <img src={p.img} alt={p.name} className="h-full w-full object-cover" />
+                    <div className="relative aspect-[190/258] w-full overflow-hidden rounded-[20px] bg-[#F7F2EC]">
+                      <img
+                        src={c.image}
+                        alt={c.name}
+                        className="h-full w-full object-cover object-center"
+                        draggable={false}
+                      />
                     </div>
-                    <h3 className="mt-[9px] break-words font-lora text-[16px] font-normal leading-6 tracking-[-0.5px] text-[#4B4242] sm:text-[18px]">
-                      {p.name}
-                    </h3>
-                    <p className="mt-[2px] break-words font-glacial text-[13px] font-normal leading-[18px] tracking-normal text-[#78716c]">
-                      Impression soignée · papier premium
-                    </p>
-                    <p className="mt-[2px] font-glacial text-[14px] font-bold leading-[24px] text-lw-text">
-                      {p.price}
+                    <div className="mt-2.5 flex items-baseline justify-between gap-1.5">
+                      <h3 className="truncate font-lora text-[17px] font-normal leading-6 tracking-[-0.01em] text-[#332B29]">
+                        {c.name}
+                      </h3>
+                      <span className="shrink-0 font-glacial text-[13px] font-bold leading-6 text-[#332B29]">
+                        {c.price}
+                      </span>
+                    </div>
+                    <p className="mt-0.5 line-clamp-2 font-glacial text-[12px] font-normal leading-[16px] text-[#78716C]">
+                      {c.desc}
                     </p>
                   </button>
                 </div>
@@ -232,16 +253,22 @@ function PhysicalBestsellersSection() {
           })}
         </div>
 
-        <div className="mt-[42px] flex justify-center">
+        {/* Shared Features Strip */}
+        <div className="mt-6 flex justify-center">
+          <div className="rounded-[20px] bg-[#F7F2EC] px-5 py-2 text-center font-glacial text-[12px] leading-[18px] text-[#332B29]">
+            ✓ Papiers texturés premium · ✓ Cachets de cire &amp; rubans ·
+            <br />✓ Maquette sur mesure incluse
+          </div>
+        </div>
+
+        <div className="mt-6 flex justify-center">
           <button
             type="button"
             onClick={() => navigate("/invitations-physique")}
-            className="inline-flex h-12 items-center gap-1.5 font-glacial text-[14px] font-bold leading-[24px] text-lw-primary underline-offset-4 hover:underline"
+            className="inline-flex h-[42px] w-[218px] items-center justify-between rounded-full border-[1.5px] border-lw-primary bg-white px-6 font-glacial text-[14px] font-bold leading-none text-lw-primary transition-colors hover:bg-lw-primary hover:text-white"
           >
-            Découvrir toute la collection
-            <span aria-hidden className="text-[14px] font-bold leading-[24px]">
-              →
-            </span>
+            <span>Voir tous les designs</span>
+            <span aria-hidden>→</span>
           </button>
         </div>
       </div>

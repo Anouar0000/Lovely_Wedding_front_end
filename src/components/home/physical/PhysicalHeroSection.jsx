@@ -5,60 +5,113 @@ import { InvitationModeSwitcher } from "../InvitationModeSwitcher";
 import { homeDigitalAssets as da } from "../homeDigitalAssets";
 import { homePhysicalAssets as pa } from "../homePhysicalAssets";
 
-const INVITES = [
-  { name: "Sacré cœur", cover: pa.heroCoverSacre },
-  { name: "Passeport rosé", cover: pa.heroCoverPasseport },
-  { name: "Versailles", cover: pa.heroCoverVersailles },
-  { name: "Aimé", cover: pa.heroCoverAime },
-  { name: "Floral", cover: pa.heroCoverFloral },
-  { name: "With Love", cover: pa.heroCoverEnvelopes },
-];
-
-// Double liste : assez de cartes à droite jusqu’à la fin de boucle (évite le trou).
-const RAIL = [...INVITES, ...INVITES];
-
-/** Mockup mobile — un par invitation, clic → catalogue physique. */
-function InviteCard({ invite, index, onOpen }) {
+/** Composition mobile alignée avec HeroSection Digitale — 2 téléphones, badge qualité et illustrations */
+function MobilePhysicalHeroShowcase({ onOpenCatalog, onOpenShowcase }) {
   return (
-    <button
-      type="button"
-      onClick={onOpen}
-      className="relative h-[428px] w-[200px] shrink-0 rounded-[32px] border-[4px] border-[#131313] shadow-[0_20px_45px_-20px_rgba(75,66,66,0.55)]"
-      aria-label={`Voir ${invite.name}`}
+    <div
+      className="relative mx-auto w-full max-w-[399px] select-none"
+      style={{ aspectRatio: "399 / 446" }}
     >
-      <div className="h-full w-full overflow-hidden rounded-[26px] bg-[#F7F2EC]">
-        <img
-          src={invite.cover}
-          alt={index < 2 ? `Invitation ${invite.name}` : ""}
-          className="pointer-events-none block h-full w-full object-cover object-center"
-          loading={index > 1 ? "lazy" : "eager"}
-          decoding={index > 1 ? "async" : "sync"}
-          fetchPriority={index === 0 ? "high" : "low"}
-          draggable={false}
-        />
-      </div>
-      <span
-        className="pointer-events-none absolute left-1/2 top-[8px] h-[12px] w-[50px] -translate-x-1/2 rounded-full bg-[#131313]"
+      {/* Cercle décoratif taupe/marron */}
+      <div
         aria-hidden
+        className="pointer-events-none absolute left-0 top-[3.8%] z-[0] aspect-square w-full rounded-full bg-[#C4A69C]/20"
       />
-    </button>
-  );
-}
 
-/** Rail horizontal mobile : chaque invitation dans son mockup, défilement continu. */
-function InviteRail({ onOpen }) {
-  return (
-    <div className="relative h-[428px] w-full shrink-0 overflow-hidden">
-      <div className="lw-hero-rail absolute left-1/2 top-0 flex w-max gap-[15px]">
-        {RAIL.map((invite, i) => (
-          <InviteCard
-            key={`${invite.name}-${i}`}
-            invite={invite}
-            index={i}
-            onOpen={onOpen}
+      {/* Pendentif cœurs */}
+      <img
+        src={da.heroHeartPendant}
+        alt=""
+        aria-hidden
+        draggable={false}
+        className="pointer-events-none absolute z-[1] object-contain"
+        style={{ left: "70.2%", top: "0%", width: "14.04%", height: "16.82%" }}
+      />
+
+      {/* Téléphone arrière (Sceaux de cire dorés) */}
+      <button
+        type="button"
+        onClick={onOpenCatalog}
+        aria-label="Découvrir les cachets de cire et invitations imprimées"
+        className="group absolute z-[2] cursor-pointer text-left"
+        style={{ left: "49.6%", top: "15.36%", width: "40.66%", height: "72.07%" }}
+      >
+        <div className="relative h-full w-full rounded-[26px] bg-[#1F1C1B] p-[3.8%] shadow-[0_18px_40px_-14px_rgba(62,53,49,0.28)]">
+          <div className="h-full w-full overflow-hidden rounded-[22px] bg-[#F7F2EC]">
+            <img
+              src={pa.heroBackV2}
+              alt="Cachets de cire dorés floraux"
+              className="h-full w-full object-cover object-center"
+              draggable={false}
+            />
+          </div>
+          <span
+            className="pointer-events-none absolute left-1/2 top-[4.4%] h-[3.8%] w-[25.7%] -translate-x-1/2 rounded-full bg-[#1F1C1B]"
+            aria-hidden
           />
-        ))}
+        </div>
+      </button>
+
+      {/* Téléphone avant (Vellum floral & sceau bronze) */}
+      <button
+        type="button"
+        onClick={onOpenShowcase}
+        aria-label="Découvrir le modèle Vellum floral et sceau doré"
+        className="group absolute z-[3] cursor-pointer text-left"
+        style={{ left: "11.3%", top: "9.87%", width: "43.73%", height: "78.25%" }}
+      >
+        <div className="relative h-full w-full rounded-[28px] bg-[#1A1817] p-[3.5%] shadow-[0_20px_48px_-14px_rgba(62,53,49,0.34)]">
+          <div className="h-full w-full overflow-hidden rounded-[23px] bg-white">
+            <img
+              src={pa.heroFrontV2}
+              alt="Invitation imprimée Vellum floral avec cachet de cire"
+              fetchPriority="high"
+              className="h-full w-full object-cover object-center"
+              draggable={false}
+            />
+          </div>
+          <span
+            className="pointer-events-none absolute left-1/2 top-[4.2%] h-[3.86%] w-[26.67%] -translate-x-1/2 rounded-full bg-[#1A1817]"
+            aria-hidden
+          />
+        </div>
+      </button>
+
+      {/* Badge flottant Qualité */}
+      <div
+        className="lw-float-rsvp pointer-events-none absolute z-[4] flex items-center gap-1.5 rounded-[10px] bg-white px-2.5 py-1.5 shadow-[0_6px_20px_rgba(62,53,49,0.1)]"
+        style={{ left: "1%", top: "31.8%" }}
+      >
+        <span className="flex size-[16px] shrink-0 items-center justify-center rounded-full bg-lw-primary text-white">
+          <FiCheck size={10} strokeWidth={2.5} aria-hidden />
+        </span>
+        <span
+          className="whitespace-nowrap text-[10px] font-bold leading-tight text-[#332B29]"
+          style={{ fontFamily: "Inter, system-ui, sans-serif" }}
+        >
+          Papier texturé &amp; cire
+        </span>
       </div>
+
+      {/* Illustration couple fontaine */}
+      <img
+        src={da.heroCoupleDrawing}
+        alt=""
+        aria-hidden
+        draggable={false}
+        className="pointer-events-none absolute z-[4] object-contain"
+        style={{ left: "0%", top: "44.6%", width: "17.79%", height: "28.48%" }}
+      />
+
+      {/* Cachet de cire doré SF */}
+      <img
+        src={da.heroWaxSeal}
+        alt=""
+        aria-hidden
+        draggable={false}
+        className="pointer-events-none absolute z-[4] object-contain"
+        style={{ left: "76.2%", top: "73.1%", width: "17.04%", height: "27.35%" }}
+      />
     </div>
   );
 }
@@ -197,8 +250,8 @@ function PhysicalHeroSection() {
 
         <div className="flex flex-1 flex-col lg:grid lg:flex-none lg:grid-cols-[minmax(0,1fr)_minmax(0,1.08fr)] lg:items-center lg:gap-6">
           <div className="mx-auto flex w-full flex-col items-center px-6 pt-4 text-center lg:mx-0 lg:items-start lg:px-0 lg:pt-4 lg:text-left">
-            <h1 className="lw-hero w-full text-center text-[#332B29] lg:text-left lg:text-[38px] lg:leading-[47px] lg:tracking-normal min-[1440px]:text-[48px] min-[1440px]:leading-[58px]">
-              <span className="block whitespace-nowrap">Pour tous les moments</span>
+            <h1 className="lw-hero w-full text-center text-[26px] leading-[33px] text-[#332B29] min-[380px]:text-[30px] min-[380px]:leading-[36px] lg:text-left lg:text-[38px] lg:leading-[47px] lg:tracking-normal min-[1440px]:text-[48px] min-[1440px]:leading-[58px]">
+              <span className="block min-[360px]:whitespace-nowrap">Pour tous les moments</span>
               <span className="relative inline-block">
                 qui comptent
                 <img
@@ -223,9 +276,12 @@ function PhysicalHeroSection() {
             </button>
           </div>
 
-          {/* Mobile : rail full-bleed */}
-          <div className="my-[25px] flex w-full justify-center lg:hidden">
-            <InviteRail onOpen={goCatalog} />
+          {/* Mobile : composition 2 téléphones alignée avec HeroSection Digitale */}
+          <div className="my-4 flex w-full justify-center px-3 lg:hidden">
+            <MobilePhysicalHeroShowcase
+              onOpenCatalog={goCatalog}
+              onOpenShowcase={goCatalog}
+            />
           </div>
 
           {/* Desktop : composition Figma 1121:289 */}
@@ -234,11 +290,11 @@ function PhysicalHeroSection() {
             onOpenShowcase={() => navigate("/invitations-physique")}
           />
 
-          <div className="flex justify-center px-6 pb-[25px] lg:hidden">
+          <div className="flex justify-center px-6 pb-6 lg:hidden">
             <button
               type="button"
               onClick={goCatalog}
-              className="inline-flex h-[48px] w-auto items-center justify-center gap-2 rounded-full bg-lw-primary pl-6 pr-5 font-glacial text-[16px] font-bold leading-none text-white shadow-none transition-[background-color,box-shadow] duration-200 hover:bg-lw-primaryHover hover:shadow-[0_8px_20px_rgba(168,125,115,0.28)]"
+              className="inline-flex h-[44px] w-auto items-center justify-center gap-2 rounded-full bg-lw-primary pl-6 pr-5 font-glacial text-[15px] font-bold leading-none text-white shadow-none transition-[background-color,box-shadow] duration-200 hover:bg-lw-primaryHover hover:shadow-[0_8px_20px_rgba(168,125,115,0.28)]"
             >
               Découvrir la collection
               <FiArrowRight aria-hidden className="size-[18px] shrink-0" strokeWidth={1.75} />
