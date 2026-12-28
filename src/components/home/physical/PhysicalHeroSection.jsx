@@ -6,7 +6,7 @@ import { homeDigitalAssets as da } from "../homeDigitalAssets";
 import { homePhysicalAssets as pa } from "../homePhysicalAssets";
 
 /** Composition mobile alignée avec HeroSection Digitale — 2 téléphones, badge qualité et illustrations */
-function MobilePhysicalHeroShowcase({ onOpenCatalog, onOpenShowcase }) {
+function MobilePhysicalHeroShowcase() {
   return (
     <div
       className="relative mx-auto w-full max-w-[399px] select-none"
@@ -29,11 +29,8 @@ function MobilePhysicalHeroShowcase({ onOpenCatalog, onOpenShowcase }) {
       />
 
       {/* Téléphone arrière (Sceaux de cire dorés) */}
-      <button
-        type="button"
-        onClick={onOpenCatalog}
-        aria-label="Découvrir les cachets de cire et invitations imprimées"
-        className="group absolute z-[2] cursor-pointer text-left"
+      <div
+        className="absolute z-[2]"
         style={{ left: "49.6%", top: "15.36%", width: "40.66%", height: "72.07%" }}
       >
         <div className="relative h-full w-full rounded-[26px] bg-[#1F1C1B] p-[3.8%] shadow-[0_18px_40px_-14px_rgba(62,53,49,0.28)]">
@@ -50,14 +47,11 @@ function MobilePhysicalHeroShowcase({ onOpenCatalog, onOpenShowcase }) {
             aria-hidden
           />
         </div>
-      </button>
+      </div>
 
       {/* Téléphone avant (Vellum floral & sceau bronze) */}
-      <button
-        type="button"
-        onClick={onOpenShowcase}
-        aria-label="Découvrir le modèle Vellum floral et sceau doré"
-        className="group absolute z-[3] cursor-pointer text-left"
+      <div
+        className="absolute z-[3]"
         style={{ left: "11.3%", top: "9.87%", width: "43.73%", height: "78.25%" }}
       >
         <div className="relative h-full w-full rounded-[28px] bg-[#1A1817] p-[3.5%] shadow-[0_20px_48px_-14px_rgba(62,53,49,0.34)]">
@@ -75,7 +69,7 @@ function MobilePhysicalHeroShowcase({ onOpenCatalog, onOpenShowcase }) {
             aria-hidden
           />
         </div>
-      </button>
+      </div>
 
       {/* Badge flottant Qualité */}
       <div
@@ -117,7 +111,7 @@ function MobilePhysicalHeroShowcase({ onOpenCatalog, onOpenShowcase }) {
 }
 
 /** Composition desktop Figma 1121:289 — 2 téléphones invitations imprimées, badge qualité & illustrations */
-function DesktopPhysicalHeroShowcase({ onOpenCatalog, onOpenShowcase }) {
+function DesktopPhysicalHeroShowcase() {
   return (
     <div
       className="relative hidden w-full select-none justify-self-end lg:mt-0 lg:block"
@@ -144,11 +138,8 @@ function DesktopPhysicalHeroShowcase({ onOpenCatalog, onOpenShowcase }) {
       />
 
       {/* Téléphone arrière (Figma Back_Phone #2261:912 — Sceaux de cire dorés) */}
-      <button
-        type="button"
-        onClick={onOpenCatalog}
-        aria-label="Découvrir les cachets de cire et invitations imprimées"
-        className="group absolute z-[2] cursor-pointer text-left transition-transform duration-300 ease-out hover:-translate-y-1"
+      <div
+        className="absolute z-[2]"
         style={{ left: "54.96%", top: "7.02%", width: "36.39%", height: "92.11%" }}
       >
         <div className="relative h-full w-full rounded-[32px] bg-[#1F1C1B] p-[3.77%] shadow-[0_20px_48px_-18px_rgba(62,53,49,0.28)]">
@@ -156,7 +147,7 @@ function DesktopPhysicalHeroShowcase({ onOpenCatalog, onOpenShowcase }) {
             <img
               src={pa.heroBackV2}
               alt="Cachets de cire dorés floraux"
-              className="h-full w-full object-cover object-center transition-transform duration-500 group-hover:scale-[1.03]"
+              className="h-full w-full object-cover object-center"
               draggable={false}
             />
           </div>
@@ -165,14 +156,11 @@ function DesktopPhysicalHeroShowcase({ onOpenCatalog, onOpenShowcase }) {
             aria-hidden
           />
         </div>
-      </button>
+      </div>
 
       {/* Téléphone avant (Figma Front_Phone #2261:916 — Vellum floral & sceau bronze) */}
-      <button
-        type="button"
-        onClick={onOpenShowcase}
-        aria-label="Découvrir le modèle Vellum floral et sceau doré"
-        className="group absolute z-[3] cursor-pointer text-left transition-transform duration-300 ease-out hover:-translate-y-1.5"
+      <div
+        className="absolute z-[3]"
         style={{ left: "20.63%", top: "0%", width: "39.14%", height: "100%" }}
       >
         <div className="relative h-full w-full rounded-[34px] bg-[#1A1817] p-[3.51%] shadow-[0_24px_56px_-16px_rgba(62,53,49,0.35)]">
@@ -181,7 +169,7 @@ function DesktopPhysicalHeroShowcase({ onOpenCatalog, onOpenShowcase }) {
               src={pa.heroFrontV2}
               alt="Invitation imprimée Vellum floral avec cachet de cire"
               fetchPriority="high"
-              className="h-full w-full object-cover object-center transition-transform duration-500 group-hover:scale-[1.02]"
+              className="h-full w-full object-cover object-center"
               draggable={false}
             />
           </div>
@@ -190,7 +178,7 @@ function DesktopPhysicalHeroShowcase({ onOpenCatalog, onOpenShowcase }) {
             aria-hidden
           />
         </div>
-      </button>
+      </div>
 
       {/* Badge flottant Qualité (Figma Floating_RSVP_Badge #2261:923) */}
       <div
@@ -278,17 +266,11 @@ function PhysicalHeroSection() {
 
           {/* Mobile : composition 2 téléphones alignée avec HeroSection Digitale */}
           <div className="my-4 flex w-full justify-center px-3 lg:hidden">
-            <MobilePhysicalHeroShowcase
-              onOpenCatalog={goCatalog}
-              onOpenShowcase={goCatalog}
-            />
+            <MobilePhysicalHeroShowcase />
           </div>
 
           {/* Desktop : composition Figma 1121:289 */}
-          <DesktopPhysicalHeroShowcase
-            onOpenCatalog={goCatalog}
-            onOpenShowcase={() => navigate("/invitations-physique")}
-          />
+          <DesktopPhysicalHeroShowcase />
 
           <div className="flex justify-center px-6 pb-6 lg:hidden">
             <button

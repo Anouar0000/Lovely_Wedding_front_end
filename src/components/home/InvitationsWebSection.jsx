@@ -188,10 +188,10 @@ export function DottedLineBurgundy({ showOnMobile = false } = {}) {
             className="block h-full w-full max-w-none"
           />
 
-          {/* Enveloppe Figma Group 56 (1983:1713) avec ses 7 calques SVG exacts */}
+          {/* Enveloppe Figma Group 56 (1983:1713) voyageant le long des pointillés */}
           <div
-            className="absolute drop-shadow-[0_6px_12px_rgba(51,43,41,0.22)]"
-            style={{ left: "78.97%", top: "45.24%", width: "10.03%", height: "43.98%" }}
+            className="lw-brief-along-dashes absolute drop-shadow-[0_6px_12px_rgba(51,43,41,0.22)]"
+            style={{ width: "10.03%", height: "43.98%" }}
           >
             {LETTER_V2_PARTS.map((part, idx) => (
               <img
