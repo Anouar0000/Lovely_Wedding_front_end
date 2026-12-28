@@ -6,6 +6,7 @@ import { createOrder } from "../services/orders";
 import { createFlouciPaymentSession, isFlouciLiveMode } from "../services/payments";
 import { getDigitalPricing, defaultDigitalPricing } from "../services/pricing";
 import { DIGITAL_PRODUCTS } from "./DigitalProductDetailPage";
+import { orderFormPath } from "../utils/orderPlan";
 import {
   DIGITAL_EXTRAS,
   DIGITAL_SECTIONS,
@@ -125,6 +126,10 @@ function DigitalRecapPage() {
   }, [extras, sections]);
 
   const closeToExtras = () => {
+    if (location.state?.fromOrderForm) {
+      navigate(orderFormPath(product.slug, pack.id));
+      return;
+    }
     navigate(`/invitations-digital/${product.slug}/extras`, {
       state: {
         pack: pack.id,

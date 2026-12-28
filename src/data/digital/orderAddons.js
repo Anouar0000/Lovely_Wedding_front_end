@@ -20,6 +20,14 @@ export const DIGITAL_SECTIONS = [
   { id: "rsvp", label: "Section RSVP+", price: 20 },
 ];
 
+/**
+ * Extras offered in the order form. Express delivery is left out of self-serve
+ * packs: those invitations are online in minutes anyway.
+ */
+export function getOrderFormExtras(pack) {
+  return DIGITAL_EXTRAS.filter((e) => e.id !== "express" || pack.flowType !== "self_serve");
+}
+
 export function resolveDigitalPack(packId) {
   return DIGITAL_PACKS[packId] || DIGITAL_PACKS.essentiel;
 }
