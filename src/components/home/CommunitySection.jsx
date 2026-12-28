@@ -48,37 +48,9 @@ function CommunitySection() {
     <section id="communaute" className="scroll-mt-24 overflow-x-hidden bg-white py-6 lg:py-24">
       <div className="mx-auto w-full max-w-[428px] lg:max-w-none lg:px-12 xl:px-[160px]">
         <div className="px-4 text-left lg:px-0 lg:text-center">
-          <div className="flex items-center justify-start gap-3.5 lg:justify-center">
-            <h2 className="font-lora text-[26px] font-medium leading-[34px] text-[#3A2E2A] lg:text-[48px] lg:leading-[1.12] lg:tracking-[-0.02em] lg:text-[#332B29]">
-              Communauté
-            </h2>
-            <div className="hidden items-center gap-2.5 pt-1 lg:flex">
-              <a
-                href="https://www.instagram.com/invitationsmariagetn/"
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="Instagram Lovely Invitations"
-                className="text-[#332B29] transition-opacity hover:opacity-70"
-              >
-                <svg viewBox="0 0 24 24" className="h-[22px] w-[22px]" fill="none" stroke="currentColor" strokeWidth="1.6">
-                  <rect x="3" y="3" width="18" height="18" rx="5" />
-                  <circle cx="12" cy="12" r="4" />
-                  <circle cx="17.2" cy="6.8" r="1" fill="currentColor" stroke="none" />
-                </svg>
-              </a>
-              <a
-                href="https://www.tiktok.com/@invitationsmariagetn"
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="TikTok Lovely Invitations"
-                className="text-[#332B29] transition-opacity hover:opacity-70"
-              >
-                <svg viewBox="0 0 24 24" className="h-[22px] w-[22px]" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M9 12a4 4 0 1 0 4 4V4a5 5 0 0 0 5 5" />
-                </svg>
-              </a>
-            </div>
-          </div>
+          <h2 className="font-lora text-[26px] font-medium leading-[34px] text-[#3A2E2A] lg:text-[48px] lg:leading-[1.12] lg:tracking-[-0.02em] lg:text-[#332B29]">
+            Communauté
+          </h2>
           <p className="mt-1.5 max-w-[295px] font-glacial text-[16px] font-normal leading-[24px] text-[#332B29] lg:hidden">
             Écoutez les avis et découvrez les préparatifs de nos mariées en vidéo.
           </p>

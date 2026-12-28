@@ -43,6 +43,36 @@ function GoldStars({ count = 5, className = "" }) {
   );
 }
 
+function getInitials(name = "") {
+  const parts = String(name)
+    .trim()
+    .split(/[\s&]+/)
+    .filter(Boolean);
+  if (parts.length >= 2) {
+    const hasAmp = name.includes("&");
+    return hasAmp
+      ? `${parts[0][0]}&${parts[1][0]}`.toUpperCase()
+      : `${parts[0][0]}${parts[1][0]}`.toUpperCase();
+  }
+  return (parts[0] || "LW").slice(0, 2).toUpperCase();
+}
+
+function normalizeReview(r, idx) {
+  const rawQuote = r.quote || r.text || "";
+  const trimmed = String(rawQuote).trim();
+  const quote =
+    trimmed.startsWith("“") || trimmed.startsWith('"') ? trimmed : `“${trimmed}”`;
+  return {
+    id: r.id || `${r.name || "review"}-${idx}-${r.date || ""}`,
+    initials: r.initials || getInitials(r.name),
+    name: r.name || "Mariés Lovely Wedding",
+    meta: r.meta || "Achat vérifié",
+    date: r.date || "",
+    quote,
+    rating: r.rating || 5,
+  };
+}
+
 /** Enveloppe qui s'ouvre au clic pour révéler la lettre d'avis (#F7F2EC) et reste ouverte */
 function ReviewBriefCard({ review, opened, onOpen }) {
   return (
@@ -62,7 +92,7 @@ function ReviewBriefCard({ review, opened, onOpen }) {
         {/* Top stars & serif quotation mark */}
         <div>
           <div className="flex items-start justify-between gap-2">
-            <GoldStars className="mt-1" />
+            <GoldStars count={review.rating || 5} className="mt-1" />
             <span
               aria-hidden
               className="font-lora text-[64px] font-normal leading-[0.65] text-[#E3D5C8] select-none"
@@ -127,18 +157,34 @@ function ReviewBriefCard({ review, opened, onOpen }) {
 }
 
 /** Témoignages / Lettres d'amour — Mobile carousel + rose (Figma 2239:1139..1217) · Desktop 3 cartes */
-function ReviewsSection() {
-  const [openedStates, setOpenedStates] = useState([true, false, false]);
+function ReviewsSection({
+  sectionId = "our-story",
+  sectionRef = null,
+  customReviews = null,
+  ctaLabel = "Lire tous les avis",
+  ctaHref = "#communaute",
+  onCtaClick = null,
+} = {}) {
+  const items =
+    Array.isArray(customReviews) && customReviews.length > 0
+      ? customReviews.map(normalizeReview)
+      : REVIEWS;
+
+  const [openedIds, setOpenedIds] = useState(() =>
+    items[0]?.id ? { [items[0].id]: true } : {}
+  );
   const mobileTrackRef = useRef(null);
   const [progressPct, setProgressPct] = useState(0);
 
-  const openBrief = (idx) => {
-    setOpenedStates((prev) => {
-      if (prev[idx]) return prev;
-      const next = [...prev];
-      next[idx] = true;
-      return next;
-    });
+  // Ensure the first review is always open (including when a new review is prepended)
+  useEffect(() => {
+    const firstId = items[0]?.id;
+    if (!firstId) return;
+    setOpenedIds((prev) => (prev[firstId] ? prev : { ...prev, [firstId]: true }));
+  }, [items[0]?.id]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const openBrief = (id) => {
+    setOpenedIds((prev) => (prev[id] ? prev : { ...prev, [id]: true }));
   };
 
   const syncScrollProgress = useCallback(() => {
@@ -166,7 +212,8 @@ function ReviewsSection() {
 
   return (
     <section
-      id="our-story"
+      ref={sectionRef}
+      id={sectionId}
       className="relative scroll-mt-24 overflow-x-clip bg-white px-4 pb-10 pt-6 lg:px-12 lg:py-24 xl:px-[160px]"
     >
       <div className="relative z-10 mx-auto w-full max-w-[428px] lg:max-w-none">
@@ -231,12 +278,12 @@ function ReviewsSection() {
             ref={mobileTrackRef}
             className="relative z-10 -mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto hide-scrollbar scroll-px-4 px-4 pb-1 lg:mx-0 lg:grid lg:grid-cols-3 lg:gap-[29px] lg:overflow-visible lg:px-0 lg:pb-0"
           >
-            {REVIEWS.map((review, idx) => (
+            {items.map((review) => (
               <ReviewBriefCard
                 key={review.id}
                 review={review}
-                opened={openedStates[idx]}
-                onOpen={() => openBrief(idx)}
+                opened={Boolean(openedIds[review.id])}
+                onOpen={() => openBrief(review.id)}
               />
             ))}
           </div>
@@ -252,13 +299,24 @@ function ReviewsSection() {
 
         {/* Outlined Crimson CTA (Figma Dynamic_CTA 2239:1214 — text left, arrow right on mobile) */}
         <div className="mt-9 flex justify-center lg:mt-12">
-          <a
-            href="#communaute"
-            className="inline-flex h-[42px] w-[218px] items-center justify-between rounded-full border-[1.5px] border-lw-primary bg-white px-6 font-glacial text-[14px] font-bold text-lw-primary transition-all duration-200 hover:bg-lw-primary hover:text-white lg:h-[56px] lg:w-[285px] lg:justify-center lg:gap-2 lg:text-[20px]"
-          >
-            <span>Lire tous les avis</span>
-            <span aria-hidden>→</span>
-          </a>
+          {onCtaClick ? (
+            <button
+              type="button"
+              onClick={onCtaClick}
+              className="inline-flex h-[42px] w-[218px] items-center justify-between rounded-full border-[1.5px] border-lw-primary bg-white px-6 font-glacial text-[14px] font-bold text-lw-primary transition-all duration-200 hover:bg-lw-primary hover:text-white lg:h-[56px] lg:w-[285px] lg:justify-center lg:gap-2 lg:text-[20px]"
+            >
+              <span>{ctaLabel}</span>
+              <span aria-hidden>→</span>
+            </button>
+          ) : (
+            <a
+              href={ctaHref}
+              className="inline-flex h-[42px] w-[218px] items-center justify-between rounded-full border-[1.5px] border-lw-primary bg-white px-6 font-glacial text-[14px] font-bold text-lw-primary transition-all duration-200 hover:bg-lw-primary hover:text-white lg:h-[56px] lg:w-[285px] lg:justify-center lg:gap-2 lg:text-[20px]"
+            >
+              <span>{ctaLabel}</span>
+              <span aria-hidden>→</span>
+            </a>
+          )}
         </div>
       </div>
     </section>
