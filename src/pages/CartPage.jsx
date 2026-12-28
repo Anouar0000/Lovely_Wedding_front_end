@@ -13,7 +13,7 @@ function CartPage() {
     <div className="flex min-h-screen flex-col overflow-x-hidden bg-white font-glacial text-[#4B4242]">
       <SiteHeader />
 
-      <main className="mx-auto w-full max-w-[428px] flex-1 px-4 pb-12 pt-6 md:max-w-3xl lg:max-w-6xl lg:px-8 lg:pb-16 lg:pt-10">
+      <main className="mx-auto w-full max-w-[428px] flex-1 px-4 pb-12 pt-6 md:max-w-3xl lg:max-w-none lg:px-12 lg:pb-16 lg:pt-10 xl:px-[160px]">
         <nav className="flex flex-wrap items-center gap-2 text-[14px] leading-[18px] text-[#4B4242]">
           <Link to="/" className="font-normal hover:text-[#A97C72]">
             Accueil

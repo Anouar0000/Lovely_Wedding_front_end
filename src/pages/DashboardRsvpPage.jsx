@@ -94,7 +94,7 @@ function DashboardRsvpPage({ clientMode = false }) {
 
   const body = (
     <>
-      <div className="mx-auto flex w-full max-w-6xl flex-wrap items-end justify-between gap-4 px-5 pt-10 lg:px-8">
+      <div className="mx-auto flex w-full flex-wrap items-end justify-between gap-4 px-5 pt-10 lg:px-12 xl:px-[160px]">
         <div>
           <p className="text-xs font-semibold uppercase tracking-[0.22em] text-lw-accent">
             {clientMode ? "Espace client" : "Dashboard"}
@@ -125,7 +125,7 @@ function DashboardRsvpPage({ clientMode = false }) {
         </div>
       </div>
 
-      <section className="mx-auto w-full max-w-6xl px-5 py-8 lg:px-8">
+      <section className="mx-auto w-full px-5 py-8 lg:px-12 xl:px-[160px]">
         {error ? (
           <div className="mb-4 rounded-[8px] border border-red-200 bg-red-50 px-4 py-3 text-sm font-semibold text-red-700">
             {error}

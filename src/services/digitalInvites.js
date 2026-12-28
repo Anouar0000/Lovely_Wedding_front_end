@@ -252,6 +252,233 @@ export async function deleteDigitalInvite(id) {
   await deleteDoc(doc(db, DIGITAL_INVITES_COLLECTION, id));
 }
 
+function slugifySegment(value) {
+  return String(value || "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 32);
+}
+
+export function buildClientInviteSlug({
+  templateId,
+  brideName = "",
+  groomName = "",
+  orderId = "",
+}) {
+  const bridePart = slugifySegment(brideName);
+  const groomPart = slugifySegment(groomName);
+  const templatePart = slugifySegment(templateId) || "invitation";
+  const orderSuffix =
+    slugifySegment(String(orderId || "").slice(0, 6)) ||
+    Math.random().toString(36).slice(2, 8);
+
+  let prefix = templatePart;
+  if (bridePart && groomPart) {
+    prefix = `${bridePart}-et-${groomPart}`;
+  } else if (bridePart || groomPart) {
+    prefix = `${bridePart || groomPart}-${templatePart}`;
+  }
+
+  return `${prefix}-${orderSuffix}`.slice(0, 80);
+}
+
+function mapInvitationDetailsToInvitePatch(invitationDetails = {}, templateDefaults = {}) {
+  const brideName = String(invitationDetails?.brideName || "").trim();
+  const groomName = String(invitationDetails?.groomName || "").trim();
+  const eventDate = normalizeEventDate(invitationDetails?.eventDate || "");
+  const eventTime = String(invitationDetails?.eventTime || "").trim();
+  const venueName = String(invitationDetails?.venueName || "").trim();
+  const city = String(invitationDetails?.city || "").trim();
+  const mapUrl = String(invitationDetails?.mapUrl || "").trim();
+  const storyText = String(invitationDetails?.storyText || "").trim();
+
+  const coupleDisplay =
+    brideName && groomName
+      ? `${brideName} & ${groomName}`
+      : brideName || groomName || templateDefaults?.coupleNames || "";
+
+  const mappedCelebrationAddress = [venueName, city, eventTime]
+    .filter(Boolean)
+    .join("\n");
+
+  return {
+    ...(brideName ? { brideName } : {}),
+    ...(groomName ? { groomName } : {}),
+    ...(coupleDisplay
+      ? { coupleNames: coupleDisplay, footerCoupleNames: coupleDisplay }
+      : {}),
+    ...(eventDate ? { eventDate } : {}),
+    ...(eventTime ? { time: eventTime, eventTime } : {}),
+    ...(venueName ? { venueName, celebration1Title: venueName } : {}),
+    ...(city ? { city, locationLabel: city.toUpperCase() } : {}),
+    ...(mappedCelebrationAddress ? { celebration1Address: mappedCelebrationAddress } : {}),
+    ...(mapUrl ? { mapUrl, celebration1MapUrl: mapUrl } : {}),
+    ...(storyText ? { storyText, ourStoryText: storyText } : {}),
+  };
+}
+
+export function sanitizeInviteSlug(value) {
+  return String(value || "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9-]+/g, "-")
+    .replace(/-{2,}/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 80);
+}
+
+export async function provisionClientInviteForOrder({
+  user,
+  orderId,
+  templateId,
+  templateDefaults = {},
+  customerEmail = "",
+  invitationDetails = null,
+  addons = [],
+  sectionIds = [],
+  packLabel = "",
+}) {
+  assertFirestoreReady();
+
+  if (!user?.uid || !orderId || !templateId) {
+    throw new Error("Informations incomplètes pour créer le lien d'invitation.");
+  }
+
+  const slug = buildClientInviteSlug({
+    templateId,
+    brideName: invitationDetails?.brideName || "",
+    groomName: invitationDetails?.groomName || "",
+    orderId,
+  });
+  const inviteRef = doc(db, DIGITAL_INVITES_COLLECTION, slug);
+  const existing = await getDoc(inviteRef);
+  if (existing.exists()) {
+    const data = existing.data();
+    if (data.clientUserId === user.uid || data.ownerId === user.uid) {
+      return {
+        id: existing.id,
+        ...data,
+        eventDate: normalizeEventDate(data.eventDate),
+      };
+    }
+  }
+
+  const defaultSections = Array.isArray(templateDefaults?.activeSections)
+    ? [...templateDefaults.activeSections]
+    : [];
+  (sectionIds || []).forEach((sectionId) => {
+    if (sectionId && !defaultSections.includes(sectionId)) {
+      defaultSections.push(sectionId);
+    }
+  });
+
+  const cleanEmail = String(customerEmail || user.email || "")
+    .trim()
+    .toLowerCase();
+  const detailPatch = mapInvitationDetailsToInvitePatch(
+    invitationDetails,
+    templateDefaults
+  );
+
+  const inviteDocData = stripUndefined({
+    ...createDigitalInviteDraft(templateDefaults),
+    slug,
+    template: templateId,
+    status: DIGITAL_INVITE_STATUSES.PUBLISHED,
+    orderId,
+    ownerId: user.uid,
+    clientUserId: user.uid,
+    clientEmail: cleanEmail,
+    ...detailPatch,
+    addons: Array.isArray(addons) ? addons : [],
+    packLabel: String(packLabel || ""),
+    ...(defaultSections.length ? { activeSections: defaultSections } : {}),
+    createdAt: serverTimestamp(),
+    updatedAt: serverTimestamp(),
+  });
+
+  await setDoc(inviteRef, inviteDocData);
+
+  return {
+    id: slug,
+    ...inviteDocData,
+    eventDate: normalizeEventDate(inviteDocData.eventDate),
+  };
+}
+
+export async function updateClientInviteAndSlug({
+  user,
+  currentInvite,
+  invitationDetails,
+  desiredSlug = "",
+}) {
+  assertFirestoreReady();
+
+  if (!user?.uid || !currentInvite?.id) {
+    throw new Error("Invitation introuvable.");
+  }
+
+  const cleanedSlug = sanitizeInviteSlug(desiredSlug || currentInvite.slug || currentInvite.id);
+  if (cleanedSlug.length < 4) {
+    throw new Error("Le lien personnalisé doit contenir au moins 4 caractères.");
+  }
+
+  const detailPatch = mapInvitationDetailsToInvitePatch(invitationDetails, currentInvite);
+  const oldId = currentInvite.id;
+
+  if (cleanedSlug === oldId) {
+    const updatedPayload = stripUndefined({
+      ...detailPatch,
+      updatedAt: serverTimestamp(),
+    });
+    await updateDoc(doc(db, DIGITAL_INVITES_COLLECTION, oldId), updatedPayload);
+    return {
+      ...currentInvite,
+      ...detailPatch,
+      id: oldId,
+      slug: oldId,
+    };
+  }
+
+  if (!currentInvite.orderId) {
+    throw new Error(
+      "Le renommage du lien nécessite une commande liée. Seules les informations ont été mises à jour."
+    );
+  }
+
+  const targetRef = doc(db, DIGITAL_INVITES_COLLECTION, cleanedSlug);
+  const existingTarget = await getDoc(targetRef);
+  if (existingTarget.exists()) {
+    const existingData = existingTarget.data();
+    if (existingData.ownerId !== user.uid && existingData.clientUserId !== user.uid) {
+      throw new Error("Ce lien est déjà utilisé par une autre invitation.");
+    }
+  }
+
+  const newDocData = stripUndefined({
+    ...currentInvite,
+    ...detailPatch,
+    slug: cleanedSlug,
+    ownerId: currentInvite.ownerId || user.uid,
+    clientUserId: currentInvite.clientUserId || user.uid,
+    updatedAt: serverTimestamp(),
+  });
+  delete newDocData.id;
+
+  await setDoc(targetRef, newDocData);
+  await deleteDoc(doc(db, DIGITAL_INVITES_COLLECTION, oldId));
+
+  return {
+    ...newDocData,
+    id: cleanedSlug,
+    slug: cleanedSlug,
+  };
+}
+
 export async function listDigitalInvitesForClient(user) {
   assertFirestoreReady();
 

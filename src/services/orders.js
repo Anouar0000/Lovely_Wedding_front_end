@@ -5,8 +5,10 @@ import {
   doc,
   getDoc,
   getDocs,
+  query,
   serverTimestamp,
   updateDoc,
+  where,
 } from "firebase/firestore";
 import { getFunctions, httpsCallable } from "firebase/functions";
 import app, { db, isFirebaseConfigured } from "../lib/firebase";
@@ -48,7 +50,38 @@ function mapOrder(snap) {
   return { id: snap.id, ...snap.data() };
 }
 
-async function createOrderClient({ items, customer, shipping, userId = null }) {
+function normalizeInvitationDetails(details) {
+  if (!details || typeof details !== "object") return null;
+  const brideName = String(details.brideName || "").trim().slice(0, 60);
+  const groomName = String(details.groomName || "").trim().slice(0, 60);
+  const eventDate = String(details.eventDate || "").trim().slice(0, 20);
+  const eventTime = String(details.eventTime || "").trim().slice(0, 40);
+  const venueName = String(details.venueName || "").trim().slice(0, 120);
+  const city = String(details.city || "").trim().slice(0, 80);
+  const mapUrl = String(details.mapUrl || "").trim().slice(0, 300);
+  const storyText = String(details.storyText || "").trim().slice(0, 1500);
+  if (!brideName && !groomName && !eventDate && !venueName && !city) {
+    return null;
+  }
+  return {
+    brideName,
+    groomName,
+    eventDate,
+    eventTime,
+    venueName,
+    city,
+    mapUrl,
+    storyText,
+  };
+}
+
+async function createOrderClient({
+  items,
+  customer,
+  shipping,
+  invitationDetails = null,
+  userId = null,
+}) {
   assertFirestoreReady();
 
   if (!items?.length) {
@@ -91,6 +124,7 @@ async function createOrderClient({ items, customer, shipping, userId = null }) {
           notes: shipping.notes?.trim() || "",
         }
       : null,
+    invitationDetails: normalizeInvitationDetails(invitationDetails),
     pricedServerSide: false,
     createdAt: serverTimestamp(),
     updatedAt: serverTimestamp(),
@@ -139,10 +173,23 @@ async function createOrderServer({ items, customer, shipping }) {
  * Default (Spark): client Firestore write.
  * After Blaze: set REACT_APP_SERVER_ORDERS=true + deploy createOrder + lock rules.
  */
-export async function createOrder({ items, customer, shipping, userId = null }) {
+export async function createOrder({
+  items,
+  customer,
+  shipping,
+  invitationDetails = null,
+  userId = null,
+}) {
+  const cleanDetails = normalizeInvitationDetails(invitationDetails);
   const orderId = isServerOrdersEnabled()
     ? await createOrderServer({ items, customer, shipping })
-    : await createOrderClient({ items, customer, shipping, userId });
+    : await createOrderClient({
+        items,
+        customer,
+        shipping,
+        invitationDetails: cleanDetails,
+        userId,
+      });
 
   logSecurityEvent("order_create_client", {
     email: customer?.email || "",
@@ -165,6 +212,22 @@ export async function getOrderById(orderId) {
 export async function listAllOrders() {
   assertFirestoreReady();
   const snap = await getDocs(collection(db, ORDERS_COLLECTION));
+  const items = snap.docs.map(mapOrder);
+  return items.sort((a, b) => {
+    const ta = a.createdAt?.toMillis?.() || a.createdAt?.seconds * 1000 || 0;
+    const tb = b.createdAt?.toMillis?.() || b.createdAt?.seconds * 1000 || 0;
+    return tb - ta;
+  });
+}
+
+export async function listOrdersByUser(userId) {
+  assertFirestoreReady();
+  if (!userId) return [];
+  const ordersQuery = query(
+    collection(db, ORDERS_COLLECTION),
+    where("userId", "==", userId)
+  );
+  const snap = await getDocs(ordersQuery);
   const items = snap.docs.map(mapOrder);
   return items.sort((a, b) => {
     const ta = a.createdAt?.toMillis?.() || a.createdAt?.seconds * 1000 || 0;

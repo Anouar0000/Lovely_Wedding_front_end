@@ -27,8 +27,8 @@ function CommunityVideoCard({
 
     const showFirstFrame = () => {
       try {
-        if (el.readyState >= 1 && el.currentTime < 0.05) {
-          el.currentTime = 0.05;
+        if (el.readyState >= 1 && !active && el.currentTime < 0.08) {
+          el.currentTime = 0.1;
         }
       } catch {
         /* ignore seek errors */
@@ -82,6 +82,7 @@ function CommunityVideoCard({
       setPlaying(false);
     };
 
+    el.addEventListener("loadedmetadata", showFirstFrame);
     el.addEventListener("loadeddata", showFirstFrame);
     el.addEventListener("canplay", onCanPlay);
     el.addEventListener("error", onError);
@@ -100,7 +101,7 @@ function CommunityVideoCard({
       el.setAttribute("muted", "");
       setMuted(true);
       try {
-        el.currentTime = 0.05;
+        if (el.readyState >= 1) el.currentTime = 0.1;
       } catch {
         /* ignore */
       }
@@ -109,6 +110,7 @@ function CommunityVideoCard({
 
     return () => {
       cancelled = true;
+      el.removeEventListener("loadedmetadata", showFirstFrame);
       el.removeEventListener("loadeddata", showFirstFrame);
       el.removeEventListener("canplay", onCanPlay);
       el.removeEventListener("error", onError);
@@ -209,12 +211,12 @@ function CommunityVideoCard({
     >
       <video
         ref={videoRef}
-        src={active || playing || failed ? slide.video : undefined}
+        src={`${slide.video}#t=0.1`}
         className="absolute inset-0 h-full w-full object-cover"
         playsInline
         muted
         loop
-        preload={active ? "metadata" : "none"}
+        preload={active ? "auto" : "metadata"}
         controls={false}
         webkit-playsinline="true"
         x-webkit-airplay="allow"
