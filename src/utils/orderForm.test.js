@@ -60,7 +60,7 @@ test("express delivery is not sold with a self-serve pack", () => {
 
 describe("validation", () => {
   const schema = getOrderFormSchema("brezza-marina");
-  const valid = { partner1: "Lina", partner2: "Sami", eventDate: "2027-06-15", venueName: "Dar" };
+  const valid = { partner1: "Lina", partner2: "Sami", eventDate: "2027-06-15", venueName: "Dar", storyPhoto: "data:image/jpeg;base64,AAAA" };
   const check = (extra) => validateForm(schema, { ...valid, ...extra }, "2026-12-16");
 
   test("accepts a complete form, today included", () => {
@@ -115,4 +115,21 @@ describe("draft", () => {
       partner1: "Lina",
     });
   });
+});
+
+test("the server checks orders with the same fields as the form", () => {
+  const file = path.join(__dirname, "../../functions/orderFormSchema.json");
+  const server = JSON.parse(fs.readFileSync(file, "utf8"));
+  const form = Object.fromEntries(
+    Object.keys(PAGES).map((id) => [
+      id,
+      getOrderFormSchema(id).map(({ key, type, required, maxLength }) => ({
+        key,
+        type,
+        required,
+        ...(maxLength ? { maxLength } : {}),
+      })),
+    ])
+  );
+  expect(server).toEqual(form);
 });

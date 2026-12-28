@@ -8,6 +8,12 @@
  *  - sidi-bousaid venueName / time → last `timeline` entry
  * Only ask for what the template displays, and keep maxLength close to the
  * length of its demo text: the text boxes are fixed in the designs.
+ *
+ * A photo is required where the template can't hide that section: the demo
+ * photo of another couple would be published instead (functions/inviteFromOrder.js).
+ *
+ * After a change, update functions/orderFormSchema.json too (the server checks
+ * orders with it, and orderForm.test.js compares the two).
  */
 export const FIELD_GROUPS = ["couple", "date", "venue", "rsvp", "message"];
 
@@ -92,7 +98,7 @@ const ORDER_FORM_SCHEMAS = {
     field("quote", { key: "heroQuote", maxLength: 85 }),
     field("storyText", { key: "ourStoryText", maxLength: 70 }),
     field("dressCode", { key: "dressCodeText" }),
-    field("photo", { key: "storyPhoto" }),
+    field("photo", { key: "storyPhoto", required: true }),
   ],
   celestial: [
     ...COUPLE_AND_DATE,
@@ -100,7 +106,7 @@ const ORDER_FORM_SCHEMAS = {
     field("venueName"),
     field("mapUrl"),
     field("storyText", { key: "principlesP1" }),
-    field("photo", { key: "storyPhoto" }),
+    field("photo", { key: "storyPhoto", required: true }),
   ],
   "roaring-20s": [
     ...COUPLE_AND_DATE,

@@ -831,7 +831,7 @@ function SidiBouSaidInvitePage({
 
                   <div style={{ display: "flex", flexDirection: "column", alignItems: "center", marginTop: "40px" }}>
                     <span style={{ fontFamily: "Cormorant Infant, serif", fontSize: `clamp(10px, calc(${(13 / pageWidth) * 100} * var(--vwu, 1vw)), 13px)`, color: blue, letterSpacing: "0.15em", textTransform: "uppercase", textAlign: "center", lineHeight: "1.4", whiteSpace: "pre-wrap" }}>{`${event.venue || ""}\n${event.city || ""}`}</span>
-                    <span style={{ fontFamily: "Gulzar, serif", fontSize: `clamp(14px, calc(${(18 / pageWidth) * 100} * var(--vwu, 1vw)), 18px)`, color: blue, textAlign: "center", marginTop: "10px", lineHeight: "1.4" }}>{getArabicVenueAndCity(event.venue, event.city)}</span>
+                    <span style={{ fontFamily: "Gulzar, serif", fontSize: `clamp(14px, calc(${(18 / pageWidth) * 100} * var(--vwu, 1vw)), 18px)`, color: blue, textAlign: "center", marginTop: "10px", lineHeight: "1.4" }}>{event.venueAr ?? getArabicVenueAndCity(event.venue, event.city)}</span>
                   </div>
 
                   <button

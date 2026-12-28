@@ -51,7 +51,7 @@ service cloud.firestore {
     }
 
     function validOrderStatus(status) {
-      return status in ['pending_payment', 'paid', 'fulfilled', 'cancelled'];
+      return status in ['pending_payment', 'paid', 'published', 'failed', 'fulfilled', 'cancelled'];
     }
 
     match /users/{userId} {
@@ -102,8 +102,10 @@ service cloud.firestore {
     }
 
     match /digitalInvites/{inviteId} {
-      allow read: if resource.data.status == 'published'
-        || (isSignedIn() && resource.data.ownerId == request.auth.uid)
+      // By link only: published invitations can't be listed, their IDs are the secret.
+      allow get: if resource.data.status == 'published';
+
+      allow read: if (isSignedIn() && resource.data.ownerId == request.auth.uid)
         || (isSignedIn() && resource.data.clientUserId == request.auth.uid)
         || verifiedEmailIs(resource.data.clientEmail)
         || isAdmin();
@@ -124,6 +126,8 @@ service cloud.firestore {
     match /orders/{orderId} {
       allow create: if request.resource.data.keys().hasAll(['status', 'items', 'customer', 'totals'])
         && request.resource.data.status == 'pending_payment'
+        // Self-serve orders are only created by startEssentielCheckout
+        && !('flow' in request.resource.data)
         && request.resource.data.items is list
         && request.resource.data.items.size() > 0
         && request.resource.data.items.size() <= 50

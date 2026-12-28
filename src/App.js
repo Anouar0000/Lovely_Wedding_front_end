@@ -1,10 +1,11 @@
 import React, { Suspense, lazy } from 'react';
-import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
+import { BrowserRouter as Router, Navigate, Routes, Route } from 'react-router-dom';
 import { AuthProvider } from './components/auth/AuthProvider';
 import { CartProvider } from './context/CartContext';
 import { FavoritesProvider } from './context/FavoritesContext';
 import ProtectedRoute from './components/auth/ProtectedRoute';
 import ScrollToTop from './components/ScrollToTop';
+import { isEssentielV2Enabled } from './config/featureFlags';
 
 /** Accueil chargé en premier — le reste en lazy pour alléger le bundle initial */
 import HomePage from './pages/HomePage';
@@ -24,6 +25,8 @@ const CelestialInvitePage = lazy(() => import('./pages/CelestialInvitePage'));
 const Roaring20sInvitePage = lazy(() => import('./pages/Roaring20sInvitePage'));
 const SharedDigitalInvitePage = lazy(() => import('./pages/SharedDigitalInvitePage'));
 const AdminLayout = lazy(() => import('./components/admin/AdminLayout'));
+const CheckoutOrderPage = lazy(() => import('./pages/CheckoutOrderPage'));
+const OrderSuccessPage = lazy(() => import('./pages/OrderSuccessPage'));
 const LoginPage = lazy(() => import('./pages/LoginPage'));
 const SignUpPage = lazy(() => import('./pages/SignUpPage'));
 const AdminOverviewPage = lazy(() => import('./pages/admin/AdminOverviewPage'));
@@ -74,7 +77,17 @@ function App() {
             <Route path="/invitations-physique" element={<InvitationsPhysiquePage />} />
             <Route path="/invitations-digital" element={<InvitationsDigitalPage />} />
             <Route path="/invitations-digital/e/:slug" element={<SharedDigitalInvitePage />} />
-            <Route path="/invitations-digital/:slug/extras" element={<DigitalExtrasPage />} />
+            {/* Extras moved to the order form. Delete this page once the flag is on for good. */}
+            <Route
+              path="/invitations-digital/:slug/extras"
+              element={
+                isEssentielV2Enabled() ? (
+                  <Navigate to="/invitations-digital" replace />
+                ) : (
+                  <DigitalExtrasPage />
+                )
+              }
+            />
             <Route path="/invitations-digital/:slug/commander" element={<DigitalOrderFormPage />} />
             <Route path="/invitations-digital/:slug/checkout" element={<DigitalRecapPage />} />
             <Route path="/invitations-digital/:slug/merci" element={<DigitalMerciPage />} />
@@ -94,6 +107,8 @@ function App() {
             <Route path="/cart" element={<CartPage />} />
             <Route path="/favoris" element={<FavoritesPage />} />
             <Route path="/checkout" element={<CheckoutPage />} />
+            <Route path="/commande/paiement" element={<CheckoutOrderPage />} />
+            <Route path="/commande/confirmation/:orderId" element={<OrderSuccessPage />} />
             <Route path="/payment/result" element={<PaymentResultPage />} />
             <Route path="/order-confirmation/:orderId" element={<OrderConfirmationPage />} />
             <Route

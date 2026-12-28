@@ -17,6 +17,8 @@ export const ORDERS_COLLECTION = "orders";
 export const ORDER_STATUSES = {
   PENDING_PAYMENT: "pending_payment",
   PAID: "paid",
+  PUBLISHED: "published",
+  FAILED: "failed",
   FULFILLED: "fulfilled",
   CANCELLED: "cancelled",
 };
@@ -24,11 +26,21 @@ export const ORDER_STATUSES = {
 export const ORDER_STATUS_LABELS = {
   pending_payment: "Paiement en attente",
   paid: "Payée",
+  published: "Invitation publiée",
+  failed: "Paiement échoué",
   fulfilled: "Livrée / traitée",
   cancelled: "Annulée",
 };
 
-const ALLOWED_ADMIN_STATUSES = new Set(Object.values(ORDER_STATUSES));
+/** Self-serve orders are published, or marked as failed, by the payment webhook only. */
+export const ADMIN_ORDER_STATUSES = Object.values(ORDER_STATUSES).filter(
+  (status) => status !== ORDER_STATUSES.PUBLISHED && status !== ORDER_STATUSES.FAILED
+);
+const ALLOWED_ADMIN_STATUSES = new Set(ADMIN_ORDER_STATUSES);
+
+/** Money received, whatever happened next. */
+export const isOrderPaid = (order) =>
+  [ORDER_STATUSES.PAID, ORDER_STATUSES.PUBLISHED, ORDER_STATUSES.FULFILLED].includes(order.status);
 
 const functions =
   isFirebaseConfigured && app ? getFunctions(app, "europe-west1") : null;
