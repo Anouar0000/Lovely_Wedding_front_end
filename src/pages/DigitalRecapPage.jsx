@@ -11,6 +11,7 @@ import { getDigitalInviteTemplate } from "../templates/digitalInviteTemplates";
 import DigitalInvitationCheckoutFields, {
   DEFAULT_INVITATION_DETAILS,
 } from "../components/checkout/DigitalInvitationCheckoutFields";
+import { orderFormPath } from "../utils/orderPlan";
 import {
   DIGITAL_EXTRAS,
   DIGITAL_SECTIONS,
@@ -133,6 +134,10 @@ function DigitalRecapPage() {
   }, [extras, sections]);
 
   const closeToExtras = () => {
+    if (location.state?.fromOrderForm) {
+      navigate(orderFormPath(product.slug, pack.id));
+      return;
+    }
     navigate(`/invitations-digital/${product.slug}/extras`, {
       state: {
         pack: pack.id,
