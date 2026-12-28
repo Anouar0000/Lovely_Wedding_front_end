@@ -14,6 +14,7 @@ const FeaturesMarquee = lazy(() => import("../components/home/FeaturesMarquee"))
 const ExperienceSection = lazy(() => import("../components/home/ExperienceSection"));
 const SaveTheDatesSection = lazy(() => import("../components/home/SaveTheDatesSection"));
 const PacksSection = lazy(() => import("../components/home/PacksSection"));
+const TeamSection = lazy(() => import("../components/home/TeamSection"));
 const CommunitySection = lazy(() => import("../components/home/CommunitySection"));
 const ReviewsSection = lazy(() => import("../components/home/ReviewsSection"));
 const FaqSection = lazy(() => import("../components/home/FaqSection"));
@@ -36,7 +37,7 @@ function HomePage() {
   }, [hash]);
 
   return (
-    <div className="min-h-screen overflow-x-hidden bg-[#F7F2EC] font-glacial text-lw-text">
+    <div className="min-h-screen overflow-x-clip bg-[#F7F2EC] font-glacial text-lw-text">
       <HomeEntranceOverlay />
       <div className="flex flex-col bg-[#F7F2EC] lg:min-h-[100dvh]">
         <SiteHeader />
@@ -53,12 +54,13 @@ function HomePage() {
           <DigitalEtapeSection />
           <InvitationsWebSection />
           <FeaturesMarquee />
-          <div className="h-10 bg-white lg:h-14" aria-hidden />
+          <div className="hidden bg-white lg:block lg:h-14" aria-hidden />
           <ExperienceSection />
           <SaveTheDatesSection />
-          <PacksSection />
-          <CommunitySection />
           <ReviewsSection />
+          <PacksSection />
+          <TeamSection />
+          <CommunitySection />
           <FaqSection />
         </Suspense>
       </main>

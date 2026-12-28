@@ -354,7 +354,7 @@ function BestsellersSection() {
           <h2 className="px-4 text-center font-lora text-[26px] font-medium leading-9 tracking-[-0.01em] text-lw-text">
             Les Best-Sellers
           </h2>
-          <p className="mx-auto mt-2 w-[357px] max-w-[calc(100%-16px)] whitespace-nowrap text-center font-glacial text-[18px] font-normal leading-6 text-lw-muted">
+          <p className="mx-auto mt-2 max-w-[calc(100%-32px)] text-center font-glacial text-[16px] font-normal leading-6 text-lw-muted min-[385px]:w-[357px] min-[385px]:whitespace-nowrap min-[385px]:text-[18px]">
             Les créations que vous avez le plus aimées.
           </p>
         </div>
@@ -376,7 +376,7 @@ function BestsellersSection() {
                 <img
                   src={card.src}
                   alt={card.alt}
-                  className={`lw-product-card w-[256px] rounded-[5px] object-cover transition-[height,opacity,box-shadow] duration-300 ease-out ${
+                  className={`lw-product-card w-[256px] rounded-[20px] object-cover transition-[height,opacity,box-shadow] duration-300 ease-out ${
                     isActive ? "h-[410px] opacity-100 shadow-md" : "h-[320px] opacity-90"
                   }`}
                   draggable={false}
@@ -396,9 +396,9 @@ function BestsellersSection() {
           <button
             type="button"
             onClick={() => navigate("/invitations-digital")}
-            className="mt-5 inline-flex h-[44px] items-center justify-center gap-2 rounded-full border border-lw-primary px-6 font-glacial text-[14px] font-bold leading-none text-lw-primary transition-colors hover:bg-lw-primary hover:text-white"
+            className="mt-5 inline-flex h-[42px] items-center justify-center gap-2 rounded-full border-[1.5px] border-lw-primary bg-white px-5 font-glacial text-[14px] font-bold leading-none text-lw-primary transition-colors hover:bg-lw-primary hover:text-white"
           >
-            Créer mon invitation
+            Choisir ce modèle
             <span aria-hidden className="text-[16px] leading-none">
               →
             </span>
@@ -407,10 +407,10 @@ function BestsellersSection() {
       </div>
 
       {/* ─── Desktop layout (6 videos, 3 visible, Gisou-style track) ─── */}
-      <div className="mx-auto hidden w-full max-w-[1440px] lg:block lg:px-12 xl:px-[77px]">
+      <div className="mx-auto hidden w-full lg:block lg:px-12 xl:px-[160px]">
         <div className="flex items-center gap-6 xl:gap-[24px]">
           {/* Left column (active selection details) */}
-          <div className="w-[270px] shrink-0 xl:w-[316px]">
+          <div className="w-[260px] shrink-0 min-[1440px]:w-[316px]">
             <h2 className="font-lora text-[42px] font-medium leading-[50px] tracking-normal text-[#4B4242] xl:text-[48px] xl:leading-[58px]">
               Best-Sellers
             </h2>

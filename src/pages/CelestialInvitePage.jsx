@@ -142,7 +142,13 @@ export default function CelestialInvitePage({
 
   // Welcome video (same behaviour as Sakura / Capri / Sidi)
   const welcomeEnabled = currentInvite.videoIntroEnabled !== false;
-  const skipWelcome = !welcomeEnabled || Boolean(editorPreview) || editable;
+  const skipWelcome =
+    !welcomeEnabled ||
+    Boolean(editorPreview) ||
+    editable ||
+    (typeof window !== "undefined" &&
+      (new URLSearchParams(window.location.search).get("skipIntro") === "1" ||
+        new URLSearchParams(window.location.search).get("preview") === "1"));
   const [entered, setEntered] = useState(skipWelcome);
   useEffect(() => {
     setEntered(skipWelcome);

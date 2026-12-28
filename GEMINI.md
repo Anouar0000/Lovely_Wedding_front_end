@@ -51,5 +51,24 @@
   - Diff mode toggle: Checkbox labeled `Diff Mode` with border separator `borderLeft: 1px solid #475569`.
   - Reference image overlay: Absolute at `top: 0`, `left: 0`, `width: CANVAS_WIDTH`, `height: CANVAS_HEIGHT`, `pointerEvents: "none"`, `zIndex: 99999`, and `mixBlendMode: isDiffMode ? "difference" : "normal"`.
 
+## Site-Wide Design System Reference (LOCKED — Digital Home Standard)
+Use the Digital Home Page (`src/pages/HomePage.jsx`, `src/components/home/*`, and `src/components/navigation/SiteHeader.jsx`) as the visual and structural reference for all non-invite storefront pages (`InvitationsDigitalPage`, `DigitalProductDetailPage`, `InvitationsPhysiquePage`, `PhysicalHomePage`, `CartPage`, `CheckoutPage`, `FavoritesPage`, `ClientEspacePage`, `LoginPage`, `SignUpPage`, etc.). DO NOT revert or overwrite these finalized home choices:
+
+- **Layout & Desktop Margins**:
+  - Apply uniform `160px` outer desktop horizontal margins (`lg:px-12 xl:px-[160px]`) without narrow `max-w-*` caps above `1280px` (`lg:max-w-none`), while preserving mobile `px-4` (`max-w-[428px]` where mobile-scoped) and responsive multi-column sizing at `1280px` / `min-[1440px]:`.
+- **Typography & Font Rendering**:
+  - Headings: `font-lora` (`Lora`), primary ink `#332B29` / `#4B4242`.
+  - Body, UI labels, buttons & captions: `font-glacial` (`Glacial Indifference`). Keep `src/fonts/GlacialIndifference-*.ttf` (`gasp` v1 `0x000A` ClearType symmetric smoothing) and `text-rendering: optimizeLegibility` in `src/index.css`. Avoid fractional small pixel sizes (like `12.5px`) on captions—prefer integer `text-[13px]` / `text-[14px]` for crisp Windows DirectWrite rendering.
+  - Accent & Surface Palette: `bg-lw-primary` (`#A1092B`), `hover:bg-lw-primaryHover` (`#B11A3C`), warm cream `#F7F2EC`, crisp `#FFFFFF`, muted copy `#78716C` / `#766B65`, dividers `#EAE0D5` / `#EFE6DC`.
+- **CTA Button Standard**:
+  - Primary pill CTA (`Découvrir la collection` style in `HeroSection.jsx` & `DigitalEtapeSection.jsx`): `h-[56px] min-w-[285px] rounded-full bg-lw-primary pl-6 pr-5 font-glacial text-[20px] font-bold leading-[24px] text-white`, **shadow ONLY on hover** (`shadow-none hover:bg-lw-primaryHover hover:shadow-[0_8px_10px_#a87d7347]`).
+  - Secondary / Outlined pill CTA: `rounded-full border-[1.5px] border-lw-primary bg-white text-lw-primary hover:bg-lw-primary hover:text-white`.
+- **Locked Home Section Details**:
+  - `HeroSection.jsx`: Subtitle `"Un site d'invitation élégant à partager en un clic, enveloppe animée, musique, suivi RSVP en direct pour simplifier votre organisation."`, left phone preview video playback rate `0.72`, static illustrations + `lw-float-rsvp` badge animation.
+  - `SaveTheDatesSection.jsx`: Sharp `299×409` transparent-corner PNGs (`std-card-1.png`–`std-card-4.png`) at `1:1` aspect ratio with subtle hover scale.
+  - `PacksSection.jsx`: All 4 outer table corners rounded (`rounded-tl/tr/bl/br-[28px]`), animated `ShiningStarsOverlay` on **Signature** (crimson) and **Sur Mesure** (hover gold) only (no stars on **Essentiel**).
+  - `TeamSection.jsx`: Scroll-triggered count-up (`+250`, `30+`, `< 2h`), enlarged `w-[108%] max-w-none` background circle, staggered 2×2 portraits (`sm:pb-10` left / `sm:pt-28` right).
+
+
 
 

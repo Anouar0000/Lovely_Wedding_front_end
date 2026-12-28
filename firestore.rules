@@ -79,6 +79,10 @@ service cloud.firestore {
         );
 
       allow delete: if isAdmin();
+
+      match /guestTrackers/{trackerId} {
+        allow read, write: if isAdmin() || isOwner(userId);
+      }
     }
 
     // One account per mailbox: doc id = canonical email, held by a single uid.
@@ -108,8 +112,21 @@ service cloud.firestore {
         || verifiedEmailIs(resource.data.clientEmail)
         || isAdmin();
 
-      allow create: if isAdmin()
-        && request.resource.data.keys().hasAll(['ownerId', 'status', 'slug']);
+      allow create: if (isAdmin()
+          && request.resource.data.keys().hasAll(['ownerId', 'status', 'slug']))
+        || (
+          isSignedIn()
+          && request.resource.data.keys().hasAll(['ownerId', 'clientUserId', 'status', 'slug', 'orderId'])
+          && request.resource.data.ownerId == request.auth.uid
+          && request.resource.data.clientUserId == request.auth.uid
+          && request.resource.data.slug == inviteId
+          && request.resource.data.slug.size() >= 4
+          && request.resource.data.slug.size() <= 96
+          && request.resource.data.status in ['draft', 'published']
+          && request.resource.data.orderId is string
+          && exists(/databases/$(database)/documents/orders/$(request.resource.data.orderId))
+          && get(/databases/$(database)/documents/orders/$(request.resource.data.orderId)).data.userId == request.auth.uid
+        );
 
       allow update: if isAdmin()
         || (isOwner(resource.data.ownerId)
@@ -229,6 +246,12 @@ service cloud.firestore {
           || (request.resource.data.guestCount is number
             && request.resource.data.guestCount >= 1
             && request.resource.data.guestCount <= 50))
+        && (!('message' in request.resource.data)
+          || (request.resource.data.message is string && request.resource.data.message.size() <= 1500))
+        && (!('gift' in request.resource.data)
+          || (request.resource.data.gift is string && request.resource.data.gift.size() <= 300))
+        && (!('entryType' in request.resource.data)
+          || request.resource.data.entryType in ['rsvp', 'message', 'gift'])
         && inviteDoc(request.resource.data.inviteId).status == 'published'
         && request.resource.data.ownerId == inviteDoc(request.resource.data.inviteId).ownerId
         && (

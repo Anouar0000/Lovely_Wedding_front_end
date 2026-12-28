@@ -10,6 +10,28 @@ function ScrollToTop() {
     if (!keepScroll) window.scrollTo(0, 0);
   }, [pathname, search, keepScroll]);
 
+  useEffect(() => {
+    const params = new URLSearchParams(search);
+    const inEmbedFrame =
+      typeof window !== "undefined" &&
+      (window.self !== window.top || params.get("hideScrollbar") === "1");
+    if (!inEmbedFrame) return undefined;
+
+    const html = document.documentElement;
+    const body = document.body;
+    const root = document.getElementById("root");
+    html.classList.add("hide-scrollbar");
+    body.classList.add("hide-scrollbar");
+    root?.classList.add("hide-scrollbar");
+    html.style.overflowX = "hidden";
+    body.style.overflowX = "hidden";
+    return () => {
+      html.classList.remove("hide-scrollbar");
+      body.classList.remove("hide-scrollbar");
+      root?.classList.remove("hide-scrollbar");
+    };
+  }, [search]);
+
   return null;
 }
 

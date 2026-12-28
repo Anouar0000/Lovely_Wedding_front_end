@@ -1,144 +1,170 @@
-import React, { useEffect, useState } from "react";
-import { FiChevronLeft, FiChevronRight } from "react-icons/fi";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import CommunityVideoCard from "./CommunityVideoCard";
-import {
-  communitySlides as slides,
-  COMMUNITY_CARD_W as CARD_W,
-  COMMUNITY_CARD_H as CARD_H,
-} from "./communitySlides";
-import { useCommunityCarousel } from "./useCommunityCarousel";
+import { communitySlides as slides } from "./communitySlides";
 
-const DESKTOP_VISIBLE = 3;
+const FEATURED_META = [
+  { id: "nourlookie", handleLabel: "@nourlookie", duration: "0:24", tag: "Imprimée" },
+  { id: "najla", handleLabel: "@najla.chtourou", duration: "0:38", tag: "Modèle Passeport" },
+  { id: "nourhen", handleLabel: "@nourhene.khayati", duration: "0:19", tag: "Sur Mesure" },
+  { id: "raouia", handleLabel: "@dr.raouia", duration: "0:31", tag: "Digitale" },
+];
 
-/** Communauté — mobile snap · desktop 3 cartes centrées + flèches */
+const FEATURED_CARDS = FEATURED_META.map((meta) => {
+  const slide = slides.find((s) => s.id === meta.id) || slides[0];
+  return { ...meta, slide };
+});
+
+/** Communauté — mobile carousel + CTA (Figma 2247:1664..1698) · desktop grille 4 vidéos UGC (Figma 2139:829) */
 function CommunitySection() {
-  const { scrollerRef, index, activeId, go, setActiveId } = useCommunityCarousel(slides);
-  const [deskStart, setDeskStart] = useState(0);
-  const [deskActive, setDeskActive] = useState(slides[0].id);
+  const [deskActive, setDeskActive] = useState(FEATURED_CARDS[0]?.slide.id);
+  const [mobActive, setMobActive] = useState(FEATURED_CARDS[0]?.slide.id);
+  const mobileTrackRef = useRef(null);
+  const [progressPct, setProgressPct] = useState(0);
 
-  const maxStart = Math.max(0, slides.length - DESKTOP_VISIBLE);
-  const deskSlides = slides.slice(deskStart, deskStart + DESKTOP_VISIBLE);
-
-  const deskGo = (dir) => {
-    setDeskStart((s) => Math.min(maxStart, Math.max(0, s + dir)));
-  };
+  const syncScrollProgress = useCallback(() => {
+    const el = mobileTrackRef.current;
+    if (!el) return;
+    const max = el.scrollWidth - el.clientWidth;
+    if (max <= 0) {
+      setProgressPct(0);
+      return;
+    }
+    setProgressPct(Math.max(0, Math.min(100, (el.scrollLeft / max) * 100)));
+  }, []);
 
   useEffect(() => {
-    const mid = deskSlides[Math.min(1, deskSlides.length - 1)];
-    if (mid) setDeskActive(mid.id);
-  }, [deskStart]); // eslint-disable-line react-hooks/exhaustive-deps
+    const el = mobileTrackRef.current;
+    if (!el) return undefined;
+    syncScrollProgress();
+    el.addEventListener("scroll", syncScrollProgress, { passive: true });
+    window.addEventListener("resize", syncScrollProgress);
+    return () => {
+      el.removeEventListener("scroll", syncScrollProgress);
+      window.removeEventListener("resize", syncScrollProgress);
+    };
+  }, [syncScrollProgress]);
 
   return (
-    <section id="communaute" className="scroll-mt-24 overflow-x-hidden bg-white py-10 lg:py-24">
-      <div className="mx-auto w-full max-w-[428px] lg:max-w-6xl">
-        <h2 className="px-4 text-center lw-h1 lg:text-[40px]">Communauté</h2>
-        <p className="mx-auto mt-2 max-w-[241px] px-4 text-center lw-sub lg:mt-3 lg:max-w-none lg:text-[18px]">
-          Ecoutez leurs avis
-        </p>
-
-        {/* Desktop — 3 cartes centrées */}
-        <div className="relative mt-14 hidden lg:block">
-          <div className="flex items-end justify-center gap-8 px-14">
-            {deskSlides.map((s) => (
-              <figure key={s.id} className="w-[280px] shrink-0 text-left">
-                <CommunityVideoCard
-                  slide={s}
-                  active={deskActive === s.id}
-                  onActivate={setDeskActive}
-                  className="mx-auto"
-                  style={{ width: 280, height: Math.round((280 * CARD_H) / CARD_W) }}
-                />
-                <figcaption className="mt-3 text-left font-glacial text-sm font-medium text-lw-text">
-                  {s.handle}
-                </figcaption>
-              </figure>
-            ))}
+    <section id="communaute" className="scroll-mt-24 overflow-x-hidden bg-white py-6 lg:py-24">
+      <div className="mx-auto w-full max-w-[428px] lg:max-w-none lg:px-12 xl:px-[160px]">
+        <div className="px-4 text-left lg:px-0 lg:text-center">
+          <div className="flex items-center justify-start gap-3.5 lg:justify-center">
+            <h2 className="font-lora text-[26px] font-medium leading-[34px] text-[#3A2E2A] lg:text-[48px] lg:leading-[1.12] lg:tracking-[-0.02em] lg:text-[#332B29]">
+              Communauté
+            </h2>
+            <div className="hidden items-center gap-2.5 pt-1 lg:flex">
+              <a
+                href="https://www.instagram.com/invitationsmariagetn/"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Instagram Lovely Invitations"
+                className="text-[#332B29] transition-opacity hover:opacity-70"
+              >
+                <svg viewBox="0 0 24 24" className="h-[22px] w-[22px]" fill="none" stroke="currentColor" strokeWidth="1.6">
+                  <rect x="3" y="3" width="18" height="18" rx="5" />
+                  <circle cx="12" cy="12" r="4" />
+                  <circle cx="17.2" cy="6.8" r="1" fill="currentColor" stroke="none" />
+                </svg>
+              </a>
+              <a
+                href="https://www.tiktok.com/@invitationsmariagetn"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="TikTok Lovely Invitations"
+                className="text-[#332B29] transition-opacity hover:opacity-70"
+              >
+                <svg viewBox="0 0 24 24" className="h-[22px] w-[22px]" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M9 12a4 4 0 1 0 4 4V4a5 5 0 0 0 5 5" />
+                </svg>
+              </a>
+            </div>
           </div>
-
-          <button
-            type="button"
-            aria-label="Précédent"
-            disabled={deskStart === 0}
-            onClick={() => deskGo(-1)}
-            className="absolute left-2 top-[42%] z-20 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-white text-lw-text shadow disabled:opacity-30"
-          >
-            <FiChevronLeft className="text-lg" />
-          </button>
-          <button
-            type="button"
-            aria-label="Suivant"
-            disabled={deskStart >= maxStart}
-            onClick={() => deskGo(1)}
-            className="absolute right-2 top-[42%] z-20 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-white text-lw-text shadow disabled:opacity-30"
-          >
-            <FiChevronRight className="text-lg" />
-          </button>
-
-          <div className="mt-8 flex justify-center gap-1.5">
-            {Array.from({ length: maxStart + 1 }).map((_, i) => (
-              <button
-                key={i}
-                type="button"
-                aria-label={`Page ${i + 1}`}
-                onClick={() => setDeskStart(i)}
-                className={`h-1.5 rounded-full transition-all ${
-                  i === deskStart ? "w-4 bg-lw-accent" : "w-1.5 bg-lw-line"
-                }`}
-              />
-            ))}
-          </div>
+          <p className="mt-1.5 max-w-[295px] font-glacial text-[16px] font-normal leading-[24px] text-[#332B29] lg:hidden">
+            Écoutez les avis et découvrez les préparatifs de nos mariées en vidéo.
+          </p>
+          <p className="mx-auto mt-3 hidden max-w-[700px] font-glacial text-[22px] font-normal leading-[1.4] text-[#4C423E] lg:block">
+            Un site personnalisé pour partager tous les détails de votre mariage.
+          </p>
         </div>
 
-        {/* Mobile — snap carousel */}
-        <div className="relative mt-8 lg:hidden">
-          <div
-            ref={scrollerRef}
-            className="flex snap-x snap-mandatory gap-3 overflow-x-auto hide-scrollbar scroll-smooth px-[calc((100%-min(78vw,305px))/2)] pb-1"
-          >
-            {slides.map((s) => (
-              <figure
-                key={s.id}
-                className="w-[min(78vw,305px)] shrink-0 snap-center text-left"
-              >
+        {/* Desktop — 4 vidéos UGC (Figma 2139:829) */}
+        <div className="mt-14 hidden grid-cols-4 gap-7 lg:grid">
+          {FEATURED_CARDS.map((card) => (
+            <figure key={card.id} className="min-w-0 text-left">
+              <div className="relative aspect-[305/486] w-full overflow-hidden rounded-[12px] bg-[#1a1612] shadow-sm">
                 <CommunityVideoCard
-                  slide={s}
-                  active={activeId === s.id}
-                  onActivate={setActiveId}
-                  className="mx-auto aspect-[305/486] w-full shadow-md"
+                  slide={card.slide}
+                  active={deskActive === card.slide.id}
+                  onActivate={setDeskActive}
+                  className="h-full w-full rounded-[12px]"
                 />
-                <figcaption className="mt-3 text-left font-glacial text-[14px] font-medium text-lw-text">
-                  {s.handle}
+                <span className="pointer-events-none absolute left-3 top-3 z-10 rounded-full bg-black/50 px-2.5 py-1 font-glacial text-[11px] font-medium tracking-wide text-white backdrop-blur-sm">
+                  {card.duration}
+                </span>
+              </div>
+              <figcaption className="mt-3 flex items-center justify-between gap-2 px-0.5">
+                <span className="truncate font-glacial text-[14px] font-bold text-[#332B29]">
+                  {card.handleLabel}
+                </span>
+                <span className="shrink-0 font-glacial text-[12px] font-medium text-lw-primary">
+                  {card.tag}
+                </span>
+              </figcaption>
+            </figure>
+          ))}
+        </div>
+
+        {/* Mobile — snap carousel (Figma Mobile_UGC_Reels 2247:1670) */}
+        <div className="mt-6 lg:hidden">
+          <div
+            ref={mobileTrackRef}
+            className="flex snap-x snap-mandatory gap-4 overflow-x-auto hide-scrollbar scroll-px-4 scroll-smooth px-4 pb-1"
+          >
+            {FEATURED_CARDS.map((card) => (
+              <figure key={card.id} className="w-[270px] shrink-0 snap-start text-left">
+                <div className="relative aspect-[270/382] w-full overflow-hidden rounded-[12px] bg-[#1a1612] shadow-sm">
+                  <CommunityVideoCard
+                    slide={card.slide}
+                    active={mobActive === card.slide.id}
+                    onActivate={setMobActive}
+                    className="h-full w-full rounded-[12px]"
+                  />
+                  <span className="pointer-events-none absolute left-3 top-3 z-10 rounded-full bg-black/50 px-2.5 py-1 font-glacial text-[11px] font-bold tracking-wide text-white backdrop-blur-sm">
+                    {card.duration}
+                  </span>
+                </div>
+                <figcaption className="mt-2.5 flex items-center justify-between gap-2">
+                  <span className="truncate font-glacial text-[15px] font-normal text-[#766B65]">
+                    {card.handleLabel}
+                  </span>
+                  <span className="shrink-0 font-glacial text-[14px] font-normal text-lw-primary">
+                    {card.tag}
+                  </span>
                 </figcaption>
               </figure>
             ))}
           </div>
 
-          <button
-            type="button"
-            aria-label="Précédent"
-            onClick={() => go(-1)}
-            className="absolute left-2 top-[42%] z-20 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full bg-white text-lw-text shadow"
-          >
-            <FiChevronLeft className="text-base" />
-          </button>
-          <button
-            type="button"
-            aria-label="Suivant"
-            onClick={() => go(1)}
-            className="absolute right-2 top-[42%] z-20 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full bg-white text-lw-text shadow"
-          >
-            <FiChevronRight className="text-base" />
-          </button>
-
-          <div className="mt-4 flex justify-center gap-1.5">
-            {slides.map((s, i) => (
-              <span
-                key={s.id}
-                className={`h-1.5 rounded-full transition-all duration-300 ${
-                  i === index ? "w-4 bg-lw-accent" : "w-1.5 bg-lw-line"
-                }`}
+          <div className="px-4">
+            {/* Mobile scroll progress bar */}
+            <div className="relative mt-6 h-px w-full bg-[#E2D6CC]" aria-hidden>
+              <div
+                className="absolute top-1/2 h-[2px] w-[77px] -translate-y-1/2 rounded-full bg-lw-primary transition-[left] duration-150 ease-out"
+                style={{ left: `calc((100% - 77px) * ${progressPct / 100})` }}
               />
-            ))}
+            </div>
+
+            <div className="mt-7 flex justify-center">
+              <a
+                href="https://www.instagram.com/invitationsmariagetn/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex h-[42px] w-[218px] items-center justify-between rounded-full border-[1.5px] border-lw-primary bg-white px-6 font-glacial text-[14px] font-bold text-lw-primary transition-colors hover:bg-lw-primary hover:text-white"
+              >
+                <span>Suivre sur Instagram</span>
+                <span aria-hidden>→</span>
+              </a>
+            </div>
           </div>
         </div>
       </div>
