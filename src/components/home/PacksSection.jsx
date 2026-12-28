@@ -1,5 +1,8 @@
 import React, { useLayoutEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { isEssentielV2Enabled } from "../../config/featureFlags";
+import { track } from "../../lib/analytics";
+import { saveEntryPoint, withPlan } from "../../utils/orderPlan";
 
 const SUR_MESURE_STARS = "/assets/home-digital/figma/sur-mesure-stars.png";
 
@@ -510,8 +513,15 @@ const TRUST_POINTS = [
 
 function PacksSection() {
   const navigate = useNavigate();
-  const choose = (packId) =>
+  const choose = (packId) => {
+    if (isEssentielV2Enabled()) {
+      track("plan_selected", { plan: packId });
+      saveEntryPoint("pricing");
+      navigate(withPlan("/invitations-digital", packId));
+      return;
+    }
     navigate("/invitations-digital", { state: { pack: packId } });
+  };
 
   return (
     <section id="forfaits" className="scroll-mt-24 bg-[#F7F2EC] px-4 py-10 lg:px-8 lg:py-24">

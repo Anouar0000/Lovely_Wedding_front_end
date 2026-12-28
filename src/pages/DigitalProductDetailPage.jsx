@@ -4,7 +4,7 @@ import React, {
   useRef,
   useState,
 } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { FiPlay, FiVolume2, FiVolumeX, FiStar, FiExternalLink } from "react-icons/fi";
 import SiteHeader from "../components/navigation/SiteHeader";
 import DigitalHomeFooter from "../components/home/DigitalHomeFooter";
@@ -17,6 +17,17 @@ import { INVITATION_VIDEOS } from "../assets/videos/inviteVideos";
 import { useFavorites } from "../context/FavoritesContext";
 import WriteReviewModal from "../components/catalog/WriteReviewModal";
 import { isFirebaseConfigured } from "../lib/firebase";
+import { track } from "../lib/analytics";
+import { isEssentielV2Enabled } from "../config/featureFlags";
+import { DIGITAL_PACKS } from "../data/digital/orderAddons";
+import { useT } from "../i18n/useT";
+import {
+  orderFormPath,
+  PLAN_PARAM,
+  resolveEntryPoint,
+  resolvePlanId,
+  withPlan,
+} from "../utils/orderPlan";
 import {
   createProductReview,
   DEFAULT_PRODUCT_REVIEWS,
@@ -168,7 +179,16 @@ function DigitalProductDetailPage() {
   const { isFavorite, toggleFavorite } = useFavorites();
   const product = DIGITAL_PRODUCTS[slug] || DIGITAL_PRODUCTS["sidi-bousaid"];
 
-  const [packId, setPackId] = useState("essentiel");
+  const t = useT();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const v2 = isEssentielV2Enabled();
+  const hasPlanParam = searchParams.has(PLAN_PARAM);
+  const [localPackId, setLocalPackId] = useState("essentiel");
+  // New flow: the URL holds the plan. Current flow: local state.
+  const packId = v2 ? resolvePlanId(searchParams.get(PLAN_PARAM)) : localPackId;
+  const selfServe = v2 && DIGITAL_PACKS[packId].flowType === "self_serve";
+  const linkPlan = v2 && hasPlanParam ? packId : null;
+  const trackedSlugRef = useRef(null);
   const [openAcc, setOpenAcc] = useState(-1);
   const [heroSlide, setHeroSlide] = useState(0);
   const [reviews, setReviews] = useState(DEFAULT_PRODUCT_REVIEWS);
@@ -179,6 +199,32 @@ function DigitalProductDetailPage() {
   const [showLiveInvite, setShowLiveInvite] = useState(false);
   const [isVideoMuted, setIsVideoMuted] = useState(true);
   const videoRef = useRef(null);
+
+  const selectPack = (id) => {
+    if (!v2) {
+      setLocalPackId(id);
+      return;
+    }
+    resolveEntryPoint(hasPlanParam); // remember the entry point before the URL gets a plan
+    setSearchParams(
+      (prev) => {
+        prev.set(PLAN_PARAM, id);
+        return prev;
+      },
+      { replace: true, state: { keepScroll: true } }
+    );
+  };
+
+  // One view per template, not one per pack change
+  useEffect(() => {
+    if (!v2 || trackedSlugRef.current === product.slug) return;
+    trackedSlugRef.current = product.slug;
+    track("template_preview_viewed", {
+      template_id: product.slug,
+      plan: packId,
+      entry_point: resolveEntryPoint(hasPlanParam),
+    });
+  }, [v2, product.slug, packId, hasPlanParam]);
 
   const productVideo = product.video || INVITATION_VIDEOS[product.slug];
 
@@ -285,6 +331,15 @@ function DigitalProductDetailPage() {
     }
   }, [isPlayingVideo]);
   const handleOrder = () => {
+    if (selfServe) {
+      track("order_started", {
+        template_id: product.slug,
+        plan: packId,
+        entry_point: resolveEntryPoint(hasPlanParam),
+      });
+      navigate(orderFormPath(product.slug, packId));
+      return;
+    }
     navigate(`/invitations-digital/${product.slug}/extras`, {
       state: { pack: selectedPack.id, fromOverview: true },
     });
@@ -304,7 +359,7 @@ function DigitalProductDetailPage() {
           Accueil
         </Link>
         <span aria-hidden>›</span>
-        <Link to="/invitations-digital" className="font-normal hover:text-lw-accent">
+        <Link to={withPlan("/invitations-digital", linkPlan)} className="font-normal hover:text-lw-accent">
           Invitations Digitales
         </Link>
         <span aria-hidden>›</span>
@@ -510,7 +565,7 @@ function DigitalProductDetailPage() {
               <button
                 key={pack.id}
                 type="button"
-                onClick={() => setPackId(pack.id)}
+                onClick={() => selectPack(pack.id)}
                 className="relative flex h-[82px] w-[399px] max-w-full shrink-0 overflow-hidden rounded-[5px] border border-[#C4A69C] bg-white text-left"
               >
                 {active ? (
@@ -647,7 +702,7 @@ function DigitalProductDetailPage() {
                     productType: "digital",
                   })
                 }
-                onOpen={(product) => navigate(product.to)}
+                onOpen={(product) => navigate(withPlan(product.to, linkPlan))}
               />
             ))}
           </div>
@@ -660,6 +715,21 @@ function DigitalProductDetailPage() {
     {/* Hors overflow-x-hidden : Safari iOS casse sinon le position:fixed — masquée si modale avis ouverte */}
     {!reviewOpen ? (
       <div className="fixed inset-x-0 bottom-0 z-[60] border-t border-[#C4BBB3] bg-white px-4 pt-3 pb-[max(12px,env(safe-area-inset-bottom,0px))] shadow-[0_-4px_24px_rgba(75,66,66,0.12)]">
+        {selfServe ? (
+          <div className="mx-auto flex w-full max-w-[428px] flex-col items-center gap-2 md:max-w-3xl md:flex-row md:justify-between md:gap-6 lg:max-w-6xl">
+            <p className="font-glacial text-[14px] leading-[18px] text-[#4B4242] md:text-[18px] md:leading-6">
+              {t("preview.plan_reminder", { price: DIGITAL_PACKS[packId].price })}
+            </p>
+            <button
+              type="button"
+              onClick={handleOrder}
+              className="inline-flex h-[48px] w-full shrink-0 items-center justify-center gap-2 rounded-full bg-lw-primary px-6 font-glacial text-[16px] font-bold text-white transition-colors hover:bg-lw-primaryHover md:w-auto"
+            >
+              {t("preview.cta.order")}
+              <span aria-hidden>→</span>
+            </button>
+          </div>
+        ) : (
         <div className="mx-auto flex w-full max-w-[428px] items-center justify-between gap-3 lg:max-w-6xl">
           <div className="min-w-0">
             <p className="truncate font-lora text-[18px] font-normal leading-[34px] tracking-[-0.18px] text-[#4B4242]">
@@ -678,6 +748,7 @@ function DigitalProductDetailPage() {
             <span aria-hidden>→</span>
           </button>
         </div>
+        )}
       </div>
     ) : null}
 

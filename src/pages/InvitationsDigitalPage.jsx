@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from "react";
 import { FiSliders } from "react-icons/fi";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import SiteHeader from "../components/navigation/SiteHeader";
 import DigitalHomeFooter from "../components/home/DigitalHomeFooter";
 import CatalogFilterSheet from "../components/catalog/CatalogFilterSheet";
@@ -9,6 +9,9 @@ import {
   DigitalCatalogCard,
 } from "../components/digital/DigitalCatalogCard";
 import { useFavorites } from "../context/FavoritesContext";
+import { isEssentielV2Enabled } from "../config/featureFlags";
+import { useT } from "../i18n/useT";
+import { PLAN_PARAM, resolvePlanId, withPlan } from "../utils/orderPlan";
 
 /**
  * Catalogue Figma Group 23 — mobile 2 col · desktop 3/4 col responsive
@@ -17,6 +20,13 @@ const FILTERS = ["Romantique", "Moderne", "Arabesque"];
 
 function InvitationsDigitalPage() {
   const navigate = useNavigate();
+  const t = useT();
+  const [searchParams] = useSearchParams();
+  // Only set when a pack was chosen before reaching the gallery
+  const planId =
+    isEssentielV2Enabled() && searchParams.has(PLAN_PARAM)
+      ? resolvePlanId(searchParams.get(PLAN_PARAM))
+      : null;
   const [filter, setFilter] = useState(null);
   const [filterOpen, setFilterOpen] = useState(false);
   const { isFavorite, toggleFavorite } = useFavorites();
@@ -41,6 +51,12 @@ function InvitationsDigitalPage() {
           <span aria-hidden>›</span>
           <span className="font-bold leading-6">Invitations Digitales</span>
         </nav>
+
+        {planId === "essentiel" ? (
+          <p className="mt-6 rounded-[12px] bg-[#F7F2EC] px-5 py-4 text-[16px] leading-6 text-[#4B4242]">
+            {t("gallery.plan_banner")}
+          </p>
+        ) : null}
 
         <div className="mt-[28px] flex gap-3 overflow-x-auto hide-scrollbar lg:mt-8 lg:flex-wrap">
           {FILTERS.map((f) => {
@@ -94,7 +110,7 @@ function InvitationsDigitalPage() {
                   productType: "digital",
                 })
               }
-              onOpen={(product) => navigate(product.to)}
+              onOpen={(product) => navigate(withPlan(product.to, planId))}
             />
           ))}
         </div>

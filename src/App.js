@@ -40,6 +40,7 @@ const DigitalInviteEditorPage = lazy(() => import('./pages/DigitalInviteEditorPa
 const InvitationModelPage = lazy(() => import('./pages/InvitationModelPage'));
 const DigitalProductDetailPage = lazy(() => import('./pages/DigitalProductDetailPage'));
 const DigitalExtrasPage = lazy(() => import('./pages/DigitalExtrasPage'));
+const DigitalOrderFormPage = lazy(() => import('./pages/DigitalOrderFormPage'));
 const DigitalRecapPage = lazy(() => import('./pages/DigitalRecapPage'));
 const DigitalMerciPage = lazy(() => import('./pages/DigitalMerciPage'));
 const PersonalizeInvitationPage = lazy(() => import('./pages/PersonalizeInvitationPage'));
@@ -74,6 +75,7 @@ function App() {
             <Route path="/invitations-digital" element={<InvitationsDigitalPage />} />
             <Route path="/invitations-digital/e/:slug" element={<SharedDigitalInvitePage />} />
             <Route path="/invitations-digital/:slug/extras" element={<DigitalExtrasPage />} />
+            <Route path="/invitations-digital/:slug/commander" element={<DigitalOrderFormPage />} />
             <Route path="/invitations-digital/:slug/checkout" element={<DigitalRecapPage />} />
             <Route path="/invitations-digital/:slug/merci" element={<DigitalMerciPage />} />
             <Route path="/invitations-digital/:slug" element={<DigitalProductDetailPage />} />

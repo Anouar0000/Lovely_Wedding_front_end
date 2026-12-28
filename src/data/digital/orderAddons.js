@@ -1,7 +1,7 @@
 export const DIGITAL_PACKS = {
-  essentiel: { id: "essentiel", label: "Essentiel", price: 99 },
-  signature: { id: "signature", label: "Signature", price: 175 },
-  "sur-mesure": { id: "sur-mesure", label: "Sur Mesure", price: 275 },
+  essentiel: { id: "essentiel", label: "Essentiel", price: 99, flowType: "self_serve", isActive: true },
+  signature: { id: "signature", label: "Signature", price: 175, flowType: "designer_review", isActive: true },
+  "sur-mesure": { id: "sur-mesure", label: "Sur Mesure", price: 275, flowType: "consultation", isActive: true },
 };
 
 export const DIGITAL_EXTRAS = [
