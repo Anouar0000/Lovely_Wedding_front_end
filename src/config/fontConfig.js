@@ -78,15 +78,50 @@ export const fontOptions = [
     files: { regular: '/fonts/OpenSans-Regular.ttf' }
   },
   {
+    name: 'Amiri',
+    displayName: 'أميري · Amiri',
+    pdfName: 'Amiri',
+    isArabic: true,
+    files: {}
+  },
+  {
+    name: 'Aref Ruqaa',
+    displayName: 'رقعة · Aref Ruqaa',
+    pdfName: 'Aref Ruqaa',
+    isArabic: true,
+    files: {}
+  },
+  {
+    name: 'Gulzar',
+    displayName: 'غلزار · Gulzar',
+    pdfName: 'Gulzar',
+    isArabic: true,
+    files: {}
+  },
+  {
     name: 'Cairo',
-    displayName: 'كايرو',
+    displayName: 'كايرو · Cairo',
     pdfName: 'Cairo',
     isArabic: true,
-    files: {} // No local files needed for Google Fonts
+    files: {}
+  },
+  {
+    name: 'Tajawal',
+    displayName: 'تجوال · Tajawal',
+    pdfName: 'Tajawal',
+    isArabic: true,
+    files: {}
+  },
+  {
+    name: 'Reem Kufi',
+    displayName: 'كوفي · Reem Kufi',
+    pdfName: 'Reem Kufi',
+    isArabic: true,
+    files: {}
   },
   {
     name: 'Amiri Quran',
-    displayName: 'عَمِيري',
+    displayName: 'عَمِيري قرآني',
     pdfName: 'Amiri Quran',
     isArabic: true,
     files: { regular: '/fonts/AmiriQuran-Regular.ttf' }

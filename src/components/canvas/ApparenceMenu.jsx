@@ -116,11 +116,26 @@ function ApparenceMenu({ model, designOptions: designOptionsProp, onDesignChange
                       onTemplateChange?.(design.fullData || design);
                     }}
                   >
-                    <img
-                      src={design.frontImage}
-                      alt={design.name || `Design ${index + 1}`}
-                      className="h-full w-full object-cover"
-                    />
+                    {design.frontImage ? (
+                      <img
+                        src={design.frontImage}
+                        alt={design.name || `Design ${index + 1}`}
+                        className="h-full w-full object-cover"
+                      />
+                    ) : (
+                      <div
+                        className="flex h-full w-full flex-col items-center justify-center p-2 text-center"
+                        style={{ backgroundColor: design.bg || "#FFFFFF" }}
+                      >
+                        <span
+                          className={`font-lora text-[13px] font-medium ${
+                            design.bg === "#1E1B1A" ? "text-white" : "text-[#3A2E2A]"
+                          }`}
+                        >
+                          {design.name}
+                        </span>
+                      </div>
+                    )}
                   </button>
                 );
               })}
