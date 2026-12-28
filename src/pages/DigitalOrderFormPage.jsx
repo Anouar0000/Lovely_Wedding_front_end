@@ -3,12 +3,20 @@ import { Link, Navigate, useNavigate, useParams, useSearchParams } from "react-r
 import SiteHeader from "../components/navigation/SiteHeader";
 import { prefersReducedMotion } from "../components/navigation/navHooks";
 import OrderField from "../components/digital/OrderField";
+import OrderSummary, {
+  orderCardClass as cardClass,
+  orderHeadingClass as headingClass,
+  orderSubmitClass as submitClass,
+  orderTotal,
+  Skeleton,
+} from "../components/digital/OrderSummary";
 import { isEssentielV2Enabled } from "../config/featureFlags";
 import { DIGITAL_PACKS, getOrderFormExtras, toggleAddonId } from "../data/digital/orderAddons";
 import { FIELD_GROUPS, getOrderFormSchema } from "../data/digital/orderFormSchema";
+import { useDigitalPricing } from "../hooks/useDigitalPricing";
 import { useT } from "../i18n/useT";
 import { track } from "../lib/analytics";
-import { defaultDigitalPricing, getDigitalPricing } from "../services/pricing";
+import { CHECKOUT_PATH, saveCheckout } from "../utils/checkout";
 import {
   readOrderDraft,
   saveOrderDraft,
@@ -21,33 +29,7 @@ import { PLAN_PARAM, resolveEntryPoint, resolvePlanId, withPlan } from "../utils
 import { DIGITAL_PRODUCTS } from "./DigitalProductDetailPage";
 
 const FORM_ID = "order-form";
-const PRICING_TIMEOUT_MS = 4000;
 const WIDE_TYPES = ["textarea", "url", "address", "image"];
-
-const cardClass = "min-w-0 rounded-[16px] bg-white p-5 lg:p-7";
-const headingClass = "font-lora text-[22px] font-medium leading-8";
-const submitClass =
-  "h-[48px] items-center justify-center rounded-full bg-lw-primary px-6 text-[16px] font-bold text-white transition-colors hover:bg-lw-primaryHover disabled:opacity-60";
-
-/** Catalogue prices; the built-in ones are used when they can't be loaded in time. */
-function useDigitalPricing() {
-  const [pricing, setPricing] = useState(null);
-  useEffect(() => {
-    let settled = false;
-    const settle = (next) => {
-      if (settled) return;
-      settled = true;
-      setPricing(next);
-    };
-    const timer = setTimeout(() => settle(defaultDigitalPricing()), PRICING_TIMEOUT_MS);
-    getDigitalPricing().then(settle, () => settle(defaultDigitalPricing()));
-    return () => {
-      settled = true;
-      clearTimeout(timer);
-    };
-  }, []);
-  return pricing;
-}
 
 /** Saves the draft shortly after a change, and right away when leaving the page. */
 function useOrderDraft(slug, schema, values, extraIds) {
@@ -79,15 +61,6 @@ function useOrderDraft(slug, schema, values, extraIds) {
   }, []);
 }
 
-function Skeleton({ className }) {
-  return (
-    <span
-      aria-hidden
-      className={`block animate-pulse rounded bg-[#E8E0D8] motion-reduce:animate-none ${className}`}
-    />
-  );
-}
-
 function OrderForm({ product, planId }) {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
@@ -112,10 +85,7 @@ function OrderForm({ product, planId }) {
   const [submitFailed, setSubmitFailed] = useState(false);
   const markChanged = useOrderDraft(product.slug, schema, values, extraIds);
 
-  const packPrice = pricing?.packs[planId].price;
-  const extraPrice = (id) => pricing.extras[id].price;
-  const totalFor = (ids) => ids.reduce((sum, id) => sum + extraPrice(id), packPrice);
-  const total = pricing ? totalFor(extraIds) : null;
+  const total = orderTotal(pricing, planId, extraIds);
   const money = (amount) => t("order.price", { amount });
 
   const hasPlanParam = searchParams.has(PLAN_PARAM);
@@ -170,7 +140,7 @@ function OrderForm({ product, planId }) {
     track("extra_toggled", {
       extra_id: id,
       action: next.includes(id) ? "add" : "remove",
-      total: totalFor(next),
+      total: orderTotal(pricing, planId, next),
     });
   };
 
@@ -203,15 +173,9 @@ function OrderForm({ product, planId }) {
       extras_count: extraIds.length,
       total,
     });
-    navigate(`/invitations-digital/${product.slug}/checkout`, {
-      state: {
-        fromOrderForm: true,
-        pack: planId,
-        extraIds,
-        total,
-        invitationData: toInvitationData(schema, values),
-      },
-    });
+    saveOrderDraft(product.slug, schema, values, extraIds);
+    saveCheckout({ slug: product.slug, planId, extraIds });
+    navigate(CHECKOUT_PATH, { state: { invitationData: toInvitationData(schema, values) } });
   };
 
   return (
@@ -312,7 +276,7 @@ function OrderForm({ product, planId }) {
                           <p className="text-[14px] leading-5 text-[#78716C]">
                             {t(`extra.${id}.description`)}
                           </p>
-                          <p className="mt-1 text-[14px] font-bold">{money(extraPrice(id))}</p>
+                          <p className="mt-1 text-[14px] font-bold">{money(pricing.extras[id].price)}</p>
                         </div>
                         <button
                           type="button"
@@ -333,38 +297,13 @@ function OrderForm({ product, planId }) {
             </section>
           </form>
 
-          <aside className={`${cardClass} lg:sticky lg:top-24`}>
-            <h2 className={headingClass}>{t("order.summary.title")}</h2>
-            <dl className="mt-4 space-y-3 text-[16px] leading-6">
-              <div className="flex justify-between gap-4">
-                <dt className="text-[#78716C]">{t("order.summary.template")}</dt>
-                <dd className="text-right font-bold">{product.name}</dd>
-              </div>
-              <div className="flex justify-between gap-4">
-                <dt className="text-[#78716C]">{t("order.summary.plan")}</dt>
-                <dd className="text-right font-bold">
-                  {plan.label}
-                  {pricing ? ` · ${money(packPrice)}` : null}
-                </dd>
-              </div>
-              {pricing && extraIds.length ? (
-                <div>
-                  <dt className="text-[#78716C]">{t("order.summary.extras")}</dt>
-                  {extraIds.map((id) => (
-                    <dd key={id} className="mt-1 flex justify-between gap-4">
-                      <span>{t(`extra.${id}.name`)}</span>
-                      <span className="shrink-0">{money(extraPrice(id))}</span>
-                    </dd>
-                  ))}
-                </div>
-              ) : null}
-              <div className="flex items-center justify-between gap-4 border-t border-[#E8E0D8] pt-3">
-                <dt className="font-bold">{t("order.summary.total")}</dt>
-                <dd className="text-[20px] font-bold">
-                  {pricing ? money(total) : <Skeleton className="h-6 w-16" />}
-                </dd>
-              </div>
-            </dl>
+          <OrderSummary
+            productName={product.name}
+            planId={planId}
+            extraIds={extraIds}
+            pricing={pricing}
+            className="lg:sticky lg:top-24"
+          >
             <button
               type="submit"
               form={FORM_ID}
@@ -373,7 +312,7 @@ function OrderForm({ product, planId }) {
             >
               {t("order.cta.continue")}
             </button>
-          </aside>
+          </OrderSummary>
         </div>
       </main>
 

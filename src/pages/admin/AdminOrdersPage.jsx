@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { FiRefreshCw, FiSearch } from "react-icons/fi";
 import { isAbortError } from "../../lib/firebase";
 import {
+  isOrderPaid,
   listAllOrders,
   ORDER_STATUS_LABELS,
   ORDER_STATUSES,
@@ -22,10 +23,10 @@ function formatDate(value) {
 }
 
 function statusBadgeClass(status) {
-  if (status === ORDER_STATUSES.PAID || status === ORDER_STATUSES.FULFILLED) {
+  if (isOrderPaid({ status })) {
     return "border-emerald-200 bg-emerald-50 text-emerald-800";
   }
-  if (status === ORDER_STATUSES.CANCELLED) {
+  if (status === ORDER_STATUSES.CANCELLED || status === ORDER_STATUSES.FAILED) {
     return "border-red-200 bg-red-50 text-red-700";
   }
   return "border-amber-200 bg-amber-50 text-amber-800";

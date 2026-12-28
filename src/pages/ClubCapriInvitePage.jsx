@@ -415,7 +415,7 @@ function ClubCapriInvitePage({
       stampA: stampCocktailImg,
       stampB: stampCapriImg,
     },
-  ];
+  ].slice(0, invite.singleCelebration ? 1 : 2);
 
   const handleRsvpSubmit = async (event) => {
     event.preventDefault();

@@ -248,6 +248,8 @@ function ClientEspacePage() {
 
       clientOrders.forEach((order) => {
         if (order.status === "cancelled") return;
+        // Self-serve orders get their invitation from the server once paid
+        if (order.flow) return;
         const groups = groupOrderDigitalItems(order);
         groups.forEach((group) => {
           const alreadyLinked = mergedInvites.some((inv) =>

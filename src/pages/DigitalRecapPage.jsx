@@ -6,12 +6,14 @@ import { createOrder } from "../services/orders";
 import { provisionClientInviteForOrder } from "../services/digitalInvites";
 import { createFlouciPaymentSession, isFlouciLiveMode } from "../services/payments";
 import { getDigitalPricing, defaultDigitalPricing } from "../services/pricing";
+import { isEssentielV2Enabled } from "../config/featureFlags";
+import { confirmationPath } from "../utils/checkout";
+import { withPlan } from "../utils/orderPlan";
 import { DIGITAL_PRODUCTS } from "./DigitalProductDetailPage";
 import { getDigitalInviteTemplate } from "../templates/digitalInviteTemplates";
 import DigitalInvitationCheckoutFields, {
   DEFAULT_INVITATION_DETAILS,
 } from "../components/checkout/DigitalInvitationCheckoutFields";
-import { orderFormPath } from "../utils/orderPlan";
 import {
   DIGITAL_EXTRAS,
   DIGITAL_SECTIONS,
@@ -133,9 +135,11 @@ function DigitalRecapPage() {
     return lines;
   }, [extras, sections]);
 
+  const v2 = isEssentielV2Enabled();
+
   const closeToExtras = () => {
-    if (location.state?.fromOrderForm) {
-      navigate(orderFormPath(product.slug, pack.id));
+    if (v2) {
+      navigate(withPlan(`/invitations-digital/${product.slug}`, pack.id));
       return;
     }
     navigate(`/invitations-digital/${product.slug}/extras`, {
@@ -233,7 +237,10 @@ function DigitalRecapPage() {
       }
 
       const origin = window.location.origin;
-      const successLink = `${origin}/invitations-digital/${product.slug}/merci?orderId=${encodeURIComponent(orderId)}`;
+      const merciPath = `/invitations-digital/${product.slug}/merci`;
+      const successLink = v2
+        ? `${origin}${confirmationPath(orderId)}`
+        : `${origin}${merciPath}?orderId=${encodeURIComponent(orderId)}`;
       const failLink = `${origin}/payment/result?status=fail&orderId=${encodeURIComponent(orderId)}`;
 
       if (isFlouciLiveMode()) {
@@ -246,7 +253,7 @@ function DigitalRecapPage() {
         return;
       }
 
-      navigate(`/invitations-digital/${product.slug}/merci`, {
+      navigate(v2 ? confirmationPath(orderId) : merciPath, {
         state: { orderId, pack: pack.id, total },
       });
     } catch (err) {

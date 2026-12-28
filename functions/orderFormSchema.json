@@ -1,0 +1,97 @@
+{
+  "sidi-bousaid": [
+    {"key":"partner1","type":"text","required":true,"maxLength":14},
+    {"key":"partner2","type":"text","required":true,"maxLength":14},
+    {"key":"eventDate","type":"date","required":true},
+    {"key":"time","type":"time","required":true},
+    {"key":"venueName","type":"text","required":true,"maxLength":24},
+    {"key":"mapUrl","type":"url","required":false,"maxLength":500},
+    {"key":"dressCodeText","type":"textarea","required":false,"maxLength":70},
+    {"key":"storyPhoto","type":"image","required":false}
+  ],
+  "dolce-vita": [
+    {"key":"partner1","type":"text","required":true,"maxLength":14},
+    {"key":"partner2","type":"text","required":true,"maxLength":14},
+    {"key":"eventDate","type":"date","required":true},
+    {"key":"time","type":"time","required":true},
+    {"key":"venueName","type":"text","required":true,"maxLength":32},
+    {"key":"locationLabel","type":"text","required":true,"maxLength":24},
+    {"key":"introText","type":"textarea","required":false,"maxLength":100},
+    {"key":"portraitPhoto","type":"image","required":false}
+  ],
+  "bridgerton": [
+    {"key":"partner1","type":"text","required":true,"maxLength":14},
+    {"key":"partner2","type":"text","required":true,"maxLength":14},
+    {"key":"eventDate","type":"date","required":true},
+    {"key":"venueDetails","type":"address","required":true,"maxLength":60},
+    {"key":"rsvpDeadline","type":"date","required":false},
+    {"key":"heroQuote","type":"textarea","required":false,"maxLength":30},
+    {"key":"dressCodeText","type":"textarea","required":false,"maxLength":70},
+    {"key":"heroPhoto","type":"image","required":false}
+  ],
+  "majestic-white": [
+    {"key":"partner1","type":"text","required":true,"maxLength":14},
+    {"key":"partner2","type":"text","required":true,"maxLength":14},
+    {"key":"eventDate","type":"date","required":true},
+    {"key":"celebration1Title","type":"text","required":true,"maxLength":24},
+    {"key":"celebration1Address","type":"address","required":true,"maxLength":40},
+    {"key":"celebration1MapUrl","type":"url","required":false,"maxLength":500},
+    {"key":"storyText","type":"textarea","required":false,"maxLength":180},
+    {"key":"storyPhoto","type":"image","required":false}
+  ],
+  "club-capri": [
+    {"key":"partner1","type":"text","required":true,"maxLength":14},
+    {"key":"partner2","type":"text","required":true,"maxLength":14},
+    {"key":"eventDate","type":"date","required":true},
+    {"key":"time","type":"time","required":true},
+    {"key":"celebrationAddress1","type":"address","required":true,"maxLength":45},
+    {"key":"rsvpDeadline","type":"date","required":false},
+    {"key":"inviteText","type":"textarea","required":false,"maxLength":70},
+    {"key":"dressCode","type":"textarea","required":false,"maxLength":24},
+    {"key":"celebrationPhoto1","type":"image","required":false}
+  ],
+  "sakura-koi": [
+    {"key":"partner1","type":"text","required":true,"maxLength":14},
+    {"key":"partner2","type":"text","required":true,"maxLength":14},
+    {"key":"eventDate","type":"date","required":true},
+    {"key":"time","type":"time","required":true},
+    {"key":"venueName","type":"text","required":true,"maxLength":32},
+    {"key":"mapUrl","type":"url","required":false,"maxLength":500},
+    {"key":"storyText","type":"textarea","required":false,"maxLength":90},
+    {"key":"storyPhotoLeft","type":"image","required":false}
+  ],
+  "brezza-marina": [
+    {"key":"partner1","type":"text","required":true,"maxLength":14},
+    {"key":"partner2","type":"text","required":true,"maxLength":14},
+    {"key":"eventDate","type":"date","required":true},
+    {"key":"venueName","type":"text","required":true,"maxLength":32},
+    {"key":"mapUrl","type":"url","required":false,"maxLength":500},
+    {"key":"rsvpDeadline","type":"date","required":false},
+    {"key":"heroQuote","type":"textarea","required":false,"maxLength":85},
+    {"key":"ourStoryText","type":"textarea","required":false,"maxLength":70},
+    {"key":"dressCodeText","type":"textarea","required":false,"maxLength":70},
+    {"key":"storyPhoto","type":"image","required":true}
+  ],
+  "celestial": [
+    {"key":"partner1","type":"text","required":true,"maxLength":14},
+    {"key":"partner2","type":"text","required":true,"maxLength":14},
+    {"key":"eventDate","type":"date","required":true},
+    {"key":"eventTime","type":"time","required":true},
+    {"key":"venueName","type":"text","required":true,"maxLength":32},
+    {"key":"mapUrl","type":"url","required":false,"maxLength":500},
+    {"key":"principlesP1","type":"textarea","required":false,"maxLength":180},
+    {"key":"storyPhoto","type":"image","required":true}
+  ],
+  "roaring-20s": [
+    {"key":"partner1","type":"text","required":true,"maxLength":14},
+    {"key":"partner2","type":"text","required":true,"maxLength":14},
+    {"key":"eventDate","type":"date","required":true},
+    {"key":"time","type":"time","required":true},
+    {"key":"venueName","type":"text","required":true,"maxLength":32},
+    {"key":"city","type":"text","required":true,"maxLength":24},
+    {"key":"venueAddress","type":"address","required":true,"maxLength":40},
+    {"key":"mapUrl","type":"url","required":false,"maxLength":500},
+    {"key":"storyText","type":"textarea","required":false,"maxLength":180},
+    {"key":"dresscodeText","type":"textarea","required":false,"maxLength":70}
+  ]
+}

@@ -461,7 +461,8 @@ function DigitalProductDetailPage() {
       navigate(orderFormPath(product.slug, chosenId));
       return;
     }
-    navigate(`/invitations-digital/${product.slug}/extras`, {
+    // The extras page goes away with the new flow
+    navigate(`/invitations-digital/${product.slug}/${v2 ? "checkout" : "extras"}`, {
       state: { pack: chosenId, fromOverview: true },
     });
   };
