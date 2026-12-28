@@ -29,7 +29,7 @@ function CatalogFilterSheet({ open, options, value, onApply, onClose, title = "F
 
   return (
     <div
-      className="fixed inset-0 z-[80] flex items-end justify-center bg-[#C4A69C]/50 sm:items-center"
+      className="fixed inset-0 z-[80] flex items-end justify-center bg-[#332B29]/45 sm:items-center"
       role="presentation"
       onClick={onClose}
     >
@@ -61,10 +61,10 @@ function CatalogFilterSheet({ open, options, value, onApply, onClose, title = "F
           <button
             type="button"
             onClick={() => setDraft(null)}
-            className={`mb-2 flex w-full px-4 py-4 text-left font-glacial text-[14px] text-lw-text transition-colors ${
+            className={`mb-2 flex w-full rounded-[12px] px-4 py-3.5 text-left font-glacial text-[15px] text-lw-text transition-colors ${
               draft == null
-                ? "border border-[#C4A69C] bg-white font-medium"
-                : "border-b border-[#E8E0D8] border-x-0 border-t-0 hover:bg-[#F7F2EC]/40"
+                ? "border border-lw-primary bg-[#FDF3F5] font-bold text-lw-primary"
+                : "border border-[#EAE0D5] bg-white hover:bg-[#F7F2EC]/60"
             }`}
           >
             Tous
@@ -76,10 +76,10 @@ function CatalogFilterSheet({ open, options, value, onApply, onClose, title = "F
                 key={option}
                 type="button"
                 onClick={() => setDraft(option)}
-                className={`mb-2 flex w-full px-4 py-4 text-left font-glacial text-[14px] text-lw-text transition-colors ${
+                className={`mb-2 flex w-full rounded-[12px] px-4 py-3.5 text-left font-glacial text-[15px] text-lw-text transition-colors ${
                   active
-                    ? "border border-[#C4A69C] bg-white font-medium"
-                    : "border-b border-[#E8E0D8] border-x-0 border-t-0 hover:bg-[#F7F2EC]/40"
+                    ? "border border-lw-primary bg-[#FDF3F5] font-bold text-lw-primary"
+                    : "border border-[#EAE0D5] bg-white hover:bg-[#F7F2EC]/60"
                 }`}
               >
                 {option}
@@ -95,7 +95,7 @@ function CatalogFilterSheet({ open, options, value, onApply, onClose, title = "F
               onApply?.(draft);
               onClose?.();
             }}
-            className="flex h-12 w-full items-center justify-center rounded-full bg-[#A97C72] font-glacial text-[14px] font-bold text-white"
+            className="flex h-12 w-full items-center justify-center rounded-full bg-lw-primary font-glacial text-[15px] font-bold text-white shadow-none transition-[background-color,box-shadow] duration-200 hover:bg-lw-primaryHover hover:shadow-[0_8px_10px_#a87d7347]"
           >
             Appliquer
           </button>

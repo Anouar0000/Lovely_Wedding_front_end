@@ -3,12 +3,17 @@ import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import { FiX } from "react-icons/fi";
 import { useAuth } from "../components/auth/AuthProvider";
 import { createOrder } from "../services/orders";
+import { provisionClientInviteForOrder } from "../services/digitalInvites";
 import { createFlouciPaymentSession, isFlouciLiveMode } from "../services/payments";
 import { getDigitalPricing, defaultDigitalPricing } from "../services/pricing";
 import { isEssentielV2Enabled } from "../config/featureFlags";
 import { confirmationPath } from "../utils/checkout";
 import { withPlan } from "../utils/orderPlan";
 import { DIGITAL_PRODUCTS } from "./DigitalProductDetailPage";
+import { getDigitalInviteTemplate } from "../templates/digitalInviteTemplates";
+import DigitalInvitationCheckoutFields, {
+  DEFAULT_INVITATION_DETAILS,
+} from "../components/checkout/DigitalInvitationCheckoutFields";
 import {
   DIGITAL_EXTRAS,
   DIGITAL_SECTIONS,
@@ -61,6 +66,9 @@ function DigitalRecapPage() {
   const [email, setEmail] = useState(user?.email || "");
   const [phone, setPhone] = useState("");
   const [notes, setNotes] = useState("");
+  const [invitationDetails, setInvitationDetails] = useState(
+    DEFAULT_INVITATION_DETAILS
+  );
 
   useEffect(() => {
     let active = true;
@@ -151,6 +159,17 @@ function DigitalRecapPage() {
       if (!fullName.trim() || !email.trim() || !phone.trim()) {
         throw new Error("Nom, email et téléphone sont requis.");
       }
+      if (
+        !invitationDetails.brideName.trim() ||
+        !invitationDetails.groomName.trim() ||
+        !invitationDetails.eventDate.trim() ||
+        !invitationDetails.venueName.trim() ||
+        !invitationDetails.city.trim()
+      ) {
+        throw new Error(
+          "Veuillez renseigner les prénoms des mariés, la date, le lieu et la ville."
+        );
+      }
 
       const items = [
         {
@@ -159,7 +178,7 @@ function DigitalRecapPage() {
           title: `${product.name} digitale · ${pack.label}`,
           qty: 1,
           unitPrice: pack.price,
-          meta: { pack: pack.id },
+          meta: { pack: pack.id, invitationDetails },
         },
       ];
       extras.forEach((extra) => {
@@ -192,7 +211,30 @@ function DigitalRecapPage() {
           phone: phone.trim(),
         },
         shipping: notes.trim() ? { address: "", city: "", notes: notes.trim() } : null,
+        invitationDetails,
       });
+
+      if (user?.uid) {
+        try {
+          const templateEntry = getDigitalInviteTemplate(product.slug);
+          await provisionClientInviteForOrder({
+            user,
+            orderId,
+            templateId: product.slug,
+            templateDefaults: templateEntry?.defaults || {},
+            customerEmail: email.trim(),
+            invitationDetails,
+            addons: [
+              ...extras.map((item) => item.label),
+              ...sections.map((item) => item.label),
+            ],
+            sectionIds,
+            packLabel: pack.label,
+          });
+        } catch {
+          // Best-effort: /espace-client can also provision once rules are active.
+        }
+      }
 
       const origin = window.location.origin;
       const merciPath = `/invitations-digital/${product.slug}/merci`;
@@ -314,6 +356,14 @@ function DigitalRecapPage() {
                   className={fieldClass}
                 />
               </label>
+
+              <DigitalInvitationCheckoutFields
+                values={invitationDetails}
+                onChange={setInvitationDetails}
+                templateId={product.slug}
+                disabled={busy}
+                fieldClass={fieldClass}
+              />
 
               <label className="block">
                 <span className="mb-2 block font-glacial text-[14px] font-bold text-[#4B4242]">
