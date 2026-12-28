@@ -56,16 +56,48 @@ function DigitalRecapPage() {
     [sectionIds]
   );
 
+  const incomingPers = location.state?.personalization || null;
   const [pricing, setPricing] = useState(defaultDigitalPricing());
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const [fullName, setFullName] = useState(user?.displayName || "");
-  const [email, setEmail] = useState(user?.email || "");
-  const [phone, setPhone] = useState("");
-  const [notes, setNotes] = useState("");
-  const [invitationDetails, setInvitationDetails] = useState(
-    DEFAULT_INVITATION_DETAILS
-  );
+  const [fullName, setFullName] = useState(() => {
+    if (incomingPers?.brideName || incomingPers?.groomName) {
+      const couple = [incomingPers.brideName, incomingPers.groomName].filter(Boolean).join(" & ");
+      if (couple) return couple;
+    }
+    return user?.displayName || "";
+  });
+  const [email, setEmail] = useState(incomingPers?.email || user?.email || "");
+  const [phone, setPhone] = useState(incomingPers?.whatsapp || "");
+  const [notes, setNotes] = useState(() => {
+    const parts = [];
+    if (incomingPers?.ceremonyType) parts.push(`Cérémonie : ${incomingPers.ceremonyType}`);
+    if (Array.isArray(incomingPers?.extraCeremonies) && incomingPers.extraCeremonies.length) {
+      incomingPers.extraCeremonies.forEach((c, idx) => {
+        const line = [c.type, c.date, c.time, c.venue].filter(Boolean).join(" · ");
+        if (line) parts.push(`Autre cérémonie ${idx + 1} : ${line}`);
+      });
+    }
+    return parts.join("\n");
+  });
+  const [invitationDetails, setInvitationDetails] = useState(() => {
+    if (!incomingPers) return DEFAULT_INVITATION_DETAILS;
+    const brideFull = [incomingPers.brideName, incomingPers.brideLastName]
+      .filter(Boolean)
+      .join(" ");
+    const groomFull = [incomingPers.groomName, incomingPers.groomLastName]
+      .filter(Boolean)
+      .join(" ");
+    return {
+      ...DEFAULT_INVITATION_DETAILS,
+      brideName: brideFull || DEFAULT_INVITATION_DETAILS.brideName,
+      groomName: groomFull || DEFAULT_INVITATION_DETAILS.groomName,
+      eventDate: incomingPers.eventDate || DEFAULT_INVITATION_DETAILS.eventDate,
+      eventTime: incomingPers.eventTime || DEFAULT_INVITATION_DETAILS.eventTime,
+      venueName: incomingPers.venueName || DEFAULT_INVITATION_DETAILS.venueName,
+      city: incomingPers.city || incomingPers.venueName || DEFAULT_INVITATION_DETAILS.city,
+    };
+  });
 
   useEffect(() => {
     let active = true;

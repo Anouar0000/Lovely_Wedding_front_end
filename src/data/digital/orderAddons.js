@@ -1,16 +1,63 @@
 export const DIGITAL_PACKS = {
-  essentiel: { id: "essentiel", label: "Essentiel", price: 99 },
-  signature: { id: "signature", label: "Signature", price: 175 },
-  "sur-mesure": { id: "sur-mesure", label: "Sur Mesure", price: 275 },
+  essentiel: {
+    id: "essentiel",
+    label: "Essentiel",
+    badge: "INSTANTANÉE",
+    desc: "Instantanée · 6 sections · 1 langue",
+    price: 99,
+  },
+  signature: {
+    id: "signature",
+    label: "Signature",
+    badge: "LE PLUS CHOISI",
+    desc: "2 langues · Retouchée par graphiste · Save The Date",
+    price: 175,
+  },
+  "sur-mesure": {
+    id: "sur-mesure",
+    label: "Sur Mesure",
+    badge: "EXPÉRIENCE VIP",
+    desc: "Création unique · Designer dédié · 3 langues · Monogramme",
+    price: 275,
+  },
 };
 
 export const DIGITAL_EXTRAS = [
-  { id: "video-std", label: "Vidéo save the date", price: 25 },
-  { id: "express", label: "Livraison express", price: 35 },
-  { id: "domain", label: "Domaine personnalisé", price: 50 },
-  { id: "guest-list", label: "Guest list manager", price: 35 },
-  { id: "language", label: "ajouter une langue", price: 45 },
-  { id: "gift", label: "Gift manager", price: 35 },
+  {
+    id: "video-std",
+    label: "Vidéo Save The Date",
+    desc: "Format vertical prêt pour WhatsApp & Stories",
+    price: 25,
+    icon: "play",
+  },
+  {
+    id: "express",
+    label: "Livraison express 24h",
+    desc: "Priorité atelier : votre invitation prête en moins de 24h",
+    price: 35,
+    icon: "clock",
+  },
+  {
+    id: "domain",
+    label: "Domaine personnalisé",
+    desc: "Lien unique ex. dorra-et-houssem.com",
+    price: 50,
+    icon: "globe",
+  },
+  {
+    id: "guest-list",
+    label: "Guest list / Gift manager",
+    desc: "Suivi des invités, RSVP et vitrine cadeaux",
+    price: 50,
+    icon: "gift",
+  },
+  {
+    id: "monogram",
+    label: "Monogramme personnalisé",
+    desc: "Initiales sur mesure dessinées par notre designer",
+    price: 50,
+    icon: "monogram",
+  },
 ];
 
 export const DIGITAL_SECTIONS = [
