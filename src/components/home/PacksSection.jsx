@@ -1,8 +1,5 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { isEssentielV2Enabled } from "../../config/featureFlags";
-import { track } from "../../lib/analytics";
-import { saveEntryPoint, withPlan } from "../../utils/orderPlan";
 import { homeDigitalAssets as a } from "./homeDigitalAssets";
 
 const TWINKLE_SPARKLES_CRIMSON = [
@@ -517,15 +514,8 @@ export function PacksComparisonTable({ onChoose, className = "mt-16" }) {
 function PacksSection() {
   const navigate = useNavigate();
 
-  const choose = (packId) => {
-    if (isEssentielV2Enabled()) {
-      track("plan_selected", { plan: packId });
-      saveEntryPoint("pricing");
-      navigate(withPlan("/invitations-digital", packId));
-      return;
-    }
+  const choose = (packId) =>
     navigate("/invitations-digital", { state: { pack: packId } });
-  };
 
   return (
     <section id="forfaits" className="scroll-mt-24 bg-[#F7F2EC] px-4 py-12 lg:px-12 lg:py-24 xl:px-[160px]">

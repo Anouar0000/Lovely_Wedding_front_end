@@ -24,38 +24,42 @@ function DesignIcon() {
   );
 }
 
-function MainMenu({ onAddText, onShowApparenceMenu }) {
+function MainMenu({ onAddText, onAddArabicText, onShowApparenceMenu }) {
   return (
-    <div className="w-full bg-white font-urbanist text-[#4B4242]">
-      {/* Découpes & Perforations — bandeau au-dessus (Figma y≈850) */}
-      <div className="flex items-center justify-center gap-8 border-t border-[#A19A9A]/50 bg-[#F4F4F4] px-4 py-2.5">
-        <button type="button" className="flex items-center gap-2 text-[14px] font-normal leading-[17px]">
-          <span className="inline-block h-0 w-[35px] border-t-2 border-dashed border-[#4B4242]" aria-hidden />
-          Découpes & rainures
-        </button>
-        <button type="button" className="flex items-center gap-2 text-[14px] font-normal leading-[17px]">
-          <span className="inline-block size-4 rounded-full border border-black" aria-hidden />
-          Perforations
-        </button>
-      </div>
-
-      <div className="flex h-[101px] items-center justify-center gap-[50px] sm:mx-auto sm:max-w-md">
+    <div className="w-full border-t border-[#E4D8CC] bg-white font-glacial text-[#3A2E2A] shadow-[0_-4px_20px_rgba(62,53,49,0.08)]">
+      <div className="mx-auto flex h-[84px] max-w-[430px] items-center justify-around px-3">
         <button
           type="button"
           onClick={onAddText}
-          className="flex w-[112px] flex-col items-center gap-1.5"
+          className="flex flex-col items-center gap-1.5 px-2 py-1 text-[#3A2E2A] transition-colors hover:text-lw-primary"
         >
           <TextBlockIcon />
-          <span className="text-[14px] font-normal leading-[17px]">Ajouter texte</span>
+          <span className="text-[13px] font-medium leading-tight">Texte FR</span>
         </button>
+
+        {onAddArabicText ? (
+          <button
+            type="button"
+            onClick={onAddArabicText}
+            className="flex flex-col items-center gap-1.5 px-2 py-1 text-lw-primary transition-opacity hover:opacity-80"
+          >
+            <span
+              className="flex size-[29px] items-center justify-center rounded-[4px] border-[1.5px] border-lw-primary text-[16px] font-bold leading-none"
+              style={{ fontFamily: "'Amiri', serif" }}
+            >
+              ع
+            </span>
+            <span className="text-[13px] font-bold leading-tight">نص عربي</span>
+          </button>
+        ) : null}
 
         <button
           type="button"
           onClick={onShowApparenceMenu}
-          className="flex w-[112px] flex-col items-center gap-1.5"
+          className="flex flex-col items-center gap-1.5 px-2 py-1 text-[#3A2E2A] transition-colors hover:text-lw-primary"
         >
           <DesignIcon />
-          <span className="text-[14px] font-normal leading-[17px]">Design</span>
+          <span className="text-[13px] font-medium leading-tight">Design</span>
         </button>
       </div>
     </div>

@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from "react";
 import { FiSliders } from "react-icons/fi";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import SiteHeader from "../components/navigation/SiteHeader";
 import DigitalHomeFooter from "../components/home/DigitalHomeFooter";
 import CatalogFilterSheet from "../components/catalog/CatalogFilterSheet";
@@ -11,9 +11,6 @@ import {
 import { homeDigitalAssets as da } from "../components/home/homeDigitalAssets";
 import { homePhysicalAssets as pa } from "../components/home/homePhysicalAssets";
 import { useFavorites } from "../context/FavoritesContext";
-import { isEssentielV2Enabled } from "../config/featureFlags";
-import { useT } from "../i18n/useT";
-import { PLAN_PARAM, resolvePlanId, withPlan } from "../utils/orderPlan";
 
 const CATEGORIES = ["Tous", "Méditerranéen", "Classique", "Floral", "Minimaliste"];
 const SHEET_FILTERS = CATEGORIES.slice(1);
@@ -25,13 +22,6 @@ const SHEET_FILTERS = CATEGORIES.slice(1);
  */
 function InvitationsDigitalPage() {
   const navigate = useNavigate();
-  const t = useT();
-  const [searchParams] = useSearchParams();
-  // Only set when a pack was chosen before reaching the gallery
-  const planId =
-    isEssentielV2Enabled() && searchParams.has(PLAN_PARAM)
-      ? resolvePlanId(searchParams.get(PLAN_PARAM))
-      : null;
   const [activeCategory, setActiveCategory] = useState("Tous");
   const [filterOpen, setFilterOpen] = useState(false);
   const { isFavorite, toggleFavorite } = useFavorites();
@@ -59,12 +49,6 @@ function InvitationsDigitalPage() {
             Un site personnalisé pour partager tous les détails de votre mariage.
           </p>
         </header>
-
-        {planId === "essentiel" ? (
-          <p className="mt-6 rounded-[12px] bg-[#F7F2EC] px-5 py-4 text-[16px] leading-6 text-[#4B4242]">
-            {t("gallery.plan_banner")}
-          </p>
-        ) : null}
 
         {/* Left-aligned Category Filter Pills */}
         <div
@@ -127,7 +111,7 @@ function InvitationsDigitalPage() {
                   productType: "digital",
                 })
               }
-              onOpen={(product) => navigate(withPlan(product.to, planId))}
+              onOpen={(product) => navigate(product.to)}
             />
           ))}
         </div>

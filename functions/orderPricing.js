@@ -10,7 +10,9 @@ const DEFAULT_DIGITAL_PRICING = {
     "video-std": { label: "Vidéo save the date", price: 25 },
     express: { label: "Livraison express", price: 35 },
     domain: { label: "Domaine personnalisé", price: 50 },
-    "guest-list": { label: "Guest list manager", price: 35 },
+    "guest-list": { label: "Guest list / Gift manager", price: 50 },
+    monogram: { label: "Monogramme personnalisé", price: 50 },
+    // No longer offered, kept so older orders keep their price
     language: { label: "ajouter une langue", price: 45 },
     gift: { label: "Gift manager", price: 35 },
   },

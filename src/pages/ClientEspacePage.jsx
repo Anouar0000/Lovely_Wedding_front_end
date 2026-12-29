@@ -248,7 +248,8 @@ function ClientEspacePage() {
 
       clientOrders.forEach((order) => {
         if (order.status === "cancelled") return;
-        // Self-serve orders get their invitation from the server once paid
+        // Orders from the new checkout: Essentiel is published by the server once paid,
+        // Signature / Sur Mesure by the team. Neither uses the old provisioning below.
         if (order.flow) return;
         const groups = groupOrderDigitalItems(order);
         groups.forEach((group) => {

@@ -212,7 +212,7 @@ export default function BrezzaMarinaInvitePage({ invite, editable = false }) {
   const coupleText = (() => {
     if (!currentInvite.coupleNames) return "Houssem\n&\nDorra";
     if (currentInvite.coupleNames.includes("\n")) return currentInvite.coupleNames;
-    const parts = currentInvite.coupleNames.split(/&|and|\+/i).map((s) => s.trim());
+    const parts = currentInvite.coupleNames.split(/\s*(?:&|\+|\band\b)\s*/i).map((s) => s.trim());
     if (parts.length >= 2) {
       return `${parts[0]}\n&\n${parts[1]}`;
     }

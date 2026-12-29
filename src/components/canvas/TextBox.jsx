@@ -4,6 +4,7 @@ import Draggable from 'react-draggable';
 // We accept the `onInteractionChange` prop from the parent
 function TextBox({ id, text, style, position, width, onSelect, onUpdate, onUpdatePosition, onUpdateWidth, isSelected, scale = 1, onInteractionChange }) {
     const [value, setValue] = useState(text);
+    useEffect(() => { setValue(text); }, [text]);
     const [isEditing, setIsEditing] = useState(false);
     const [isDragging, setIsDragging] = useState(false); // Used for cursor style
     
@@ -24,7 +25,7 @@ function TextBox({ id, text, style, position, width, onSelect, onUpdate, onUpdat
 
     const handleBlur = () => {
         if (inputRef.current) {
-            const newText = inputRef.current.textContent;
+            const newText = inputRef.current.innerText ?? inputRef.current.textContent ?? '';
             setValue(newText);
             onUpdate?.(id, newText);
         }
@@ -151,45 +152,57 @@ function TextBox({ id, text, style, position, width, onSelect, onUpdate, onUpdat
                 ref={nodeRef}
                 data-box-id={id}
                 onClick={(e) => e.stopPropagation()} // Prevents deselecting on tap
-                className={`TextBox relative rounded-md ${isSelected ? 'border border-purple-500' : 'border-transparent'} ${isDragging ? 'cursor-grabbing' : 'cursor-grab'}`}
+                className={`TextBox relative rounded-[4px] ${isSelected ? 'border border-[#A1092B] ring-1 ring-[#A1092B]/25' : 'border border-transparent hover:border-[#A1092B]/40'} ${isDragging ? 'cursor-grabbing' : 'cursor-grab'}`}
                 style={{
                     position: 'absolute',
+                    boxSizing: 'border-box',
                     wordWrap: 'break-word',
-                    whiteSpace: 'normal',
+                    wordBreak: 'break-word',
+                    whiteSpace: 'pre-wrap',
                     fontSize: `${style.fontSize}px`,
                     fontWeight: style.bold ? 'bold' : 'normal',
                     fontStyle: style.italic ? 'italic' : 'normal',
-                    textAlign: style.alignment,
-                    color: style.color || 'black',
+                    textAlign: style.alignment || 'center',
+                    color: style.color || '#3A2E2A',
                     lineHeight: style.lineHeight || 1.5,
                     width: `${boxWidth}px`,
                     maxWidth: '100%',
                     fontFamily: style.fontFamily || 'serif',
                     textTransform: style.textTransform && style.textTransform !== 'none' ? style.textTransform : 'none',
                     fontVariant: style.smallCaps ? 'small-caps' : 'normal',
-                    userSelect: isEditing || resizing ? 'none' : 'auto',
+                    userSelect: isEditing || resizing ? 'text' : 'none',
                     touchAction: 'none',
                     direction: style.direction || 'ltr',
+                    unicodeBidi: 'plaintext',
                 }}
             >
                 {isSelected && !isEditing && (
                     <>
                         <div 
-                            className="absolute top-1/2 -right-2 transform -translate-y-1/2 w-4 h-4 bg-white border border-gray-500 rounded-full cursor-ew-resize hover:scale-110 transition-transform no-drag" 
+                            className="absolute top-1/2 -right-2 transform -translate-y-1/2 w-3.5 h-3.5 bg-white border-[1.5px] border-[#A1092B] rounded-full cursor-ew-resize hover:scale-110 transition-transform no-drag shadow-sm" 
                             onMouseDown={(e) => startResize(e, 'right')} 
                             onTouchStart={(e) => startResize(e, 'right')} 
                         />
                         <div 
-                            className="absolute top-1/2 -left-2 transform -translate-y-1/2 w-4 h-4 bg-white border border-gray-500 rounded-full cursor-ew-resize hover:scale-110 transition-transform no-drag" 
+                            className="absolute top-1/2 -left-2 transform -translate-y-1/2 w-3.5 h-3.5 bg-white border-[1.5px] border-[#A1092B] rounded-full cursor-ew-resize hover:scale-110 transition-transform no-drag shadow-sm" 
                             onMouseDown={(e) => startResize(e, 'left')} 
                             onTouchStart={(e) => startResize(e, 'left')} 
                         />
                     </>
                 )}
                 {isEditing ? (
-                    <div ref={inputRef} contentEditable suppressContentEditableWarning={true} className="p-1 outline-none" onBlur={handleBlur}>{value}</div>
+                    <div
+                        ref={inputRef}
+                        contentEditable
+                        suppressContentEditableWarning={true}
+                        dir={style.direction || 'ltr'}
+                        className="p-1 outline-none"
+                        onBlur={handleBlur}
+                    >
+                        {value}
+                    </div>
                 ) : (
-                    <div className="p-1">{value}</div>
+                    <div className="p-1" dir={style.direction || 'ltr'}>{value}</div>
                 )}
             </div>
         </Draggable>

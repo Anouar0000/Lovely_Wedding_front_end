@@ -18,10 +18,6 @@ export function withPlan(path, planId) {
   return planId ? `${path}?${PLAN_PARAM}=${encodeURIComponent(planId)}` : path;
 }
 
-export function orderFormPath(slug, planId) {
-  return withPlan(`/invitations-digital/${slug}/commander`, planId);
-}
-
 export function saveEntryPoint(entryPoint) {
   try {
     window.sessionStorage.setItem(ENTRY_POINT_KEY, entryPoint);

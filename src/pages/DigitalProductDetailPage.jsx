@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import {
   FiClock,
   FiExternalLink,
@@ -11,6 +11,7 @@ import {
 } from "react-icons/fi";
 import SiteHeader from "../components/navigation/SiteHeader";
 import DigitalHomeFooter from "../components/home/DigitalHomeFooter";
+import ReviewsSection from "../components/home/ReviewsSection";
 import { PacksComparisonTable, ShiningStarsOverlay } from "../components/home/PacksSection";
 import {
   DIGITAL_CATALOG_PRODUCTS,
@@ -22,16 +23,6 @@ import { INVITATION_VIDEOS } from "../assets/videos/inviteVideos";
 import { useFavorites } from "../context/FavoritesContext";
 import WriteReviewModal from "../components/catalog/WriteReviewModal";
 import { isFirebaseConfigured } from "../lib/firebase";
-import { track } from "../lib/analytics";
-import { isEssentielV2Enabled } from "../config/featureFlags";
-import { DIGITAL_PACKS } from "../data/digital/orderAddons";
-import {
-  orderFormPath,
-  PLAN_PARAM,
-  resolveEntryPoint,
-  resolvePlanId,
-  withPlan,
-} from "../utils/orderPlan";
 import {
   createProductReview,
   DEFAULT_PRODUCT_REVIEWS,
@@ -209,14 +200,7 @@ function DigitalProductDetailPage() {
   const { isFavorite, toggleFavorite } = useFavorites();
   const product = DIGITAL_PRODUCTS[slug] || DIGITAL_PRODUCTS["sidi-bousaid"];
 
-  const [searchParams, setSearchParams] = useSearchParams();
-  const v2 = isEssentielV2Enabled();
-  const hasPlanParam = searchParams.has(PLAN_PARAM);
-  const [localPackId, setLocalPackId] = useState("signature");
-  // New flow: the URL holds the plan. Current flow: local state.
-  const packId = v2 ? resolvePlanId(searchParams.get(PLAN_PARAM)) : localPackId;
-  const linkPlan = v2 && hasPlanParam ? packId : null;
-  const trackedSlugRef = useRef(null);
+  const [packId, setPackId] = useState("signature");
   const [openAcc, setOpenAcc] = useState(-1);
   const [heroSlide, setHeroSlide] = useState(0);
   const [reviews, setReviews] = useState(DEFAULT_PRODUCT_REVIEWS);
@@ -230,32 +214,6 @@ function DigitalProductDetailPage() {
   const videoRef = useRef(null);
   const phoneScreenRef = useRef(null);
   const reviewsRef = useRef(null);
-
-  const selectPack = (id) => {
-    if (!v2) {
-      setLocalPackId(id);
-      return;
-    }
-    resolveEntryPoint(hasPlanParam); // remember the entry point before the URL gets a plan
-    setSearchParams(
-      (prev) => {
-        prev.set(PLAN_PARAM, id);
-        return prev;
-      },
-      { replace: true, state: { keepScroll: true } }
-    );
-  };
-
-  // One view per template, not one per pack change
-  useEffect(() => {
-    if (!v2 || trackedSlugRef.current === product.slug) return;
-    trackedSlugRef.current = product.slug;
-    track("template_preview_viewed", {
-      template_id: product.slug,
-      plan: packId,
-      entry_point: resolveEntryPoint(hasPlanParam),
-    });
-  }, [v2, product.slug, packId, hasPlanParam]);
 
   const productVideo = product.video || INVITATION_VIDEOS[product.slug];
   const liked = isFavorite(product.slug);
@@ -302,11 +260,11 @@ function DigitalProductDetailPage() {
     const s5 = phoneSrc;
     return [
       { label: "Intro", src: s0, play: true, isIntro: true, objectPos: "object-top" },
-      { label: "Vue 2", src: s1, play: false, isIntro: false, objectPos: "object-top" },
-      { label: "Vue 3", src: s2, play: false, isIntro: false, objectPos: "object-top" },
-      { label: "Vue 4", src: s3, play: false, isIntro: false, objectPos: "object-top" },
-      { label: "Vue 5", src: s4, play: false, isIntro: false, objectPos: "object-top" },
-      { label: "Vue 6", src: s5, play: false, isIntro: false, objectPos: "object-bottom" },
+      { label: "Story", src: s1, play: false, isIntro: false, objectPos: "object-top" },
+      { label: "Lieu", src: s2, play: false, isIntro: false, objectPos: "object-top" },
+      { label: "RSVP", src: s3, play: false, isIntro: false, objectPos: "object-top" },
+      { label: "Détails", src: s4, play: false, isIntro: false, objectPos: "object-top" },
+      { label: "Infos", src: s5, play: false, isIntro: false, objectPos: "object-bottom" },
     ];
   }, [product.cover, product.heroGallery, phoneSrc]);
 
@@ -452,17 +410,7 @@ function DigitalProductDetailPage() {
 
   const handleOrder = (overridePackId) => {
     const chosenId = typeof overridePackId === "string" ? overridePackId : selectedPack.id;
-    if (v2 && DIGITAL_PACKS[chosenId]?.flowType === "self_serve") {
-      track("order_started", {
-        template_id: product.slug,
-        plan: chosenId,
-        entry_point: resolveEntryPoint(hasPlanParam),
-      });
-      navigate(orderFormPath(product.slug, chosenId));
-      return;
-    }
-    // The extras page goes away with the new flow
-    navigate(`/invitations-digital/${product.slug}/${v2 ? "checkout" : "extras"}`, {
+    navigate(`/invitations-digital/${product.slug}/extras`, {
       state: { pack: chosenId, fromOverview: true },
     });
   };
@@ -503,7 +451,7 @@ function DigitalProductDetailPage() {
                 Accueil
               </Link>
               <span aria-hidden>›</span>
-              <Link to={withPlan("/invitations-digital", linkPlan)} className="transition-colors hover:text-lw-primary">
+              <Link to="/invitations-digital" className="transition-colors hover:text-lw-primary">
                 Invitations Digitales
               </Link>
               <span aria-hidden>›</span>
@@ -673,7 +621,7 @@ function DigitalProductDetailPage() {
                         type="button"
                         role="tab"
                         aria-selected={active}
-                        aria-label={slide.isIntro ? "Intro vidéo" : `Aperçu ${i + 1}`}
+                        aria-label={slide.isIntro ? "Intro vidéo" : slide.label}
                         onClick={() => handleSelectSlide(i)}
                         className="group relative shrink-0 pb-2 focus-visible:outline-none"
                       >
@@ -691,9 +639,9 @@ function DigitalProductDetailPage() {
                             className={`h-full w-full object-cover ${slide.objectPos || "object-top"}`}
                           />
                         </span>
-                        {slide.isIntro ? (
-                          <span className="pointer-events-none absolute bottom-0 left-1/2 flex h-[17px] w-[48px] -translate-x-1/2 items-center justify-center rounded-full bg-lw-primary font-glacial text-[12px] font-normal leading-none text-white sm:w-[56px] sm:text-[13px]">
-                            Intro
+                        {active ? (
+                          <span className="pointer-events-none absolute bottom-0 left-1/2 flex h-[17px] min-w-[48px] -translate-x-1/2 items-center justify-center whitespace-nowrap rounded-full bg-lw-primary px-2 font-glacial text-[11px] font-normal leading-none text-white sm:min-w-[56px] sm:px-2.5 sm:text-[12px]">
+                            {slide.label}
                           </span>
                         ) : null}
                       </button>
@@ -764,7 +712,7 @@ function DigitalProductDetailPage() {
                         <button
                           key={pack.id}
                           type="button"
-                          onClick={() => selectPack(pack.id)}
+                          onClick={() => setPackId(pack.id)}
                           className={`relative flex min-h-[78px] w-full items-center justify-between gap-4 overflow-hidden rounded-[20px] px-4 py-3.5 text-left transition-all duration-200 ${cardClasses}`}
                         >
                           {active && isSignature ? (
@@ -904,7 +852,7 @@ function DigitalProductDetailPage() {
             </div>
             <PacksComparisonTable
               onChoose={(chosenPlanId) => {
-                selectPack(chosenPlanId);
+                setPackId(chosenPlanId);
                 handleOrder(chosenPlanId);
               }}
               className="mt-12"
@@ -912,62 +860,14 @@ function DigitalProductDetailPage() {
           </div>
         </section>
 
-        {/* Reviews Band */}
-        <section
-          ref={reviewsRef}
-          id="avis"
-          className="scroll-mt-24 bg-[#F7F2EC]/60 px-4 py-12 md:px-6 lg:bg-white lg:px-12 lg:py-16 xl:px-[160px]"
-        >
-          <div className="mx-auto w-full max-w-[428px] md:max-w-3xl lg:max-w-none">
-            <div className="flex flex-wrap items-center justify-between gap-4">
-              <div>
-                <p className="font-glacial text-[13px] font-bold uppercase tracking-[0.1em] text-lw-primary">
-                  TÉMOIGNAGES
-                </p>
-                <h2 className="mt-1 font-lora text-[26px] font-medium text-[#332B29] lg:text-[34px]">
-                  Avis de nos mariés
-                </h2>
-              </div>
-              <button
-                type="button"
-                onClick={() => setReviewOpen(true)}
-                className="inline-flex h-[46px] items-center justify-center rounded-full border-[1.5px] border-lw-primary bg-white px-6 font-glacial text-[14px] font-bold text-lw-primary transition-colors hover:bg-lw-primary hover:text-white"
-              >
-                Écrire un avis
-              </button>
-            </div>
-
-            <div className="mt-8 grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3 lg:gap-6">
-              {reviews.map((r, i) => (
-                <article
-                  key={`${r.name}-${i}-${r.date}`}
-                  className="flex flex-col justify-between rounded-[20px] border border-[#EAE0D5] bg-[#F7F2EC] p-6"
-                >
-                  <div>
-                    <div className="flex items-start justify-between gap-3">
-                      <p className="font-lora text-[18px] font-medium text-[#332B29]">{r.name}</p>
-                      <div
-                        className="mt-1 flex shrink-0 gap-0.5 text-[12px] leading-none text-[#D4A43C]"
-                        aria-label={`${r.rating || 5} étoiles`}
-                      >
-                        {Array.from({ length: 5 }).map((_, j) => (
-                          <span key={j} className={j < (r.rating || 5) ? "" : "text-[#E4D9CE]"}>
-                            ★
-                          </span>
-                        ))}
-                      </div>
-                    </div>
-                    <p className="mt-0.5 font-glacial text-[13px] text-[#78716C]">{r.meta}</p>
-                    <p className="mt-3 font-glacial text-[15px] leading-[22px] text-[#3E3531]">
-                      &ldquo;{r.text}&rdquo;
-                    </p>
-                  </div>
-                  <p className="mt-4 font-glacial text-[12px] text-[#9E8B84]">{r.date}</p>
-                </article>
-              ))}
-            </div>
-          </div>
-        </section>
+        {/* Reviews Band — même design Témoignages / Lettres d'amour que la page d'accueil */}
+        <ReviewsSection
+          sectionRef={reviewsRef}
+          sectionId="avis"
+          customReviews={reviews}
+          ctaLabel="Écrire un avis"
+          onCtaClick={() => setReviewOpen(true)}
+        />
 
         {/* Other Recommendations */}
         <section className="bg-white px-4 pb-14 pt-12 md:px-6 lg:px-12 lg:pb-24 lg:pt-16 xl:px-[160px]">
@@ -990,7 +890,7 @@ function DigitalProductDetailPage() {
                       productType: "digital",
                     })
                   }
-                  onOpen={(item) => navigate(withPlan(item.to, linkPlan))}
+                  onOpen={(item) => navigate(item.to)}
                 />
               ))}
             </div>

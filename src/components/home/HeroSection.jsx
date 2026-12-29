@@ -9,7 +9,7 @@ const HERO_FRONT_VIDEO_SRC = `${process.env.PUBLIC_URL || ""}/assets/videos/hero
 const HERO_FRONT_PLAYBACK_RATE = 0.72;
 
 /** Composition mobile Figma 2232:976..992 — 2 téléphones, badge RSVP et illustrations */
-function MobileHeroShowcase({ onOpenCatalog, onOpenMajestic }) {
+function MobileHeroShowcase() {
   return (
     <div
       className="relative mx-auto w-full max-w-[399px] select-none"
@@ -32,11 +32,8 @@ function MobileHeroShowcase({ onOpenCatalog, onOpenMajestic }) {
       />
 
       {/* Téléphone arrière (Figma 2232:977 — 162.25×321.45) */}
-      <button
-        type="button"
-        onClick={onOpenCatalog}
-        aria-label="Découvrir les modèles d'invitations"
-        className="group absolute z-[2] cursor-pointer text-left"
+      <div
+        className="absolute z-[2]"
         style={{ left: "49.6%", top: "15.36%", width: "40.66%", height: "72.07%" }}
       >
         <div className="relative h-full w-full rounded-[26px] bg-[#1F1C1B] p-[3.8%] shadow-[0_18px_40px_-14px_rgba(62,53,49,0.28)]">
@@ -53,14 +50,11 @@ function MobileHeroShowcase({ onOpenCatalog, onOpenMajestic }) {
             aria-hidden
           />
         </div>
-      </button>
+      </div>
 
       {/* Téléphone avant (Figma 2232:981 — 174.5×349) */}
-      <button
-        type="button"
-        onClick={onOpenMajestic}
-        aria-label="Découvrir l'invitation Majestic White"
-        className="group absolute z-[3] cursor-pointer text-left"
+      <div
+        className="absolute z-[3]"
         style={{ left: "11.3%", top: "9.87%", width: "43.73%", height: "78.25%" }}
       >
         <div className="relative h-full w-full rounded-[28px] bg-[#1A1817] p-[3.5%] shadow-[0_20px_48px_-14px_rgba(62,53,49,0.34)]">
@@ -86,7 +80,7 @@ function MobileHeroShowcase({ onOpenCatalog, onOpenMajestic }) {
             aria-hidden
           />
         </div>
-      </button>
+      </div>
 
       {/* Badge flottant RSVP (Figma 2232:988) */}
       <div
@@ -128,7 +122,7 @@ function MobileHeroShowcase({ onOpenCatalog, onOpenMajestic }) {
 }
 
 /** Composition desktop Figma 2036:33 — 2 téléphones, badge RSVP et illustrations */
-function DesktopHeroShowcase({ onOpenCatalog, onOpenMajestic }) {
+function DesktopHeroShowcase() {
   const frontVideoRef = useRef(null);
   const [playDesktopVideos, setPlayDesktopVideos] = useState(() => {
     if (typeof window === "undefined" || typeof window.matchMedia !== "function") {
@@ -190,11 +184,8 @@ function DesktopHeroShowcase({ onOpenCatalog, onOpenMajestic }) {
       />
 
       {/* Téléphone arrière (Figma Back_Phone #1912:811) */}
-      <button
-        type="button"
-        onClick={onOpenCatalog}
-        aria-label="Découvrir les modèles d'invitations"
-        className="group absolute z-[2] cursor-pointer text-left transition-transform duration-300 ease-out hover:-translate-y-1"
+      <div
+        className="absolute z-[2]"
         style={{ left: "54.96%", top: "7.02%", width: "36.39%", height: "92.11%" }}
       >
         <div className="relative h-full w-full rounded-[32px] bg-[#1F1C1B] p-[3.77%] shadow-[0_20px_48px_-18px_rgba(62,53,49,0.28)]">
@@ -209,13 +200,13 @@ function DesktopHeroShowcase({ onOpenCatalog, onOpenMajestic }) {
                 playsInline
                 preload="metadata"
                 aria-label="Aperçu vidéo Majestic White avec ruban blanc"
-                className="h-full w-full object-cover object-center transition-transform duration-500 group-hover:scale-[1.03]"
+                className="h-full w-full object-cover object-center"
               />
             ) : (
               <img
                 src={a.heroBackPhone}
                 alt="Aperçu invitation avec ruban blanc"
-                className="h-full w-full object-cover object-center transition-transform duration-500 group-hover:scale-[1.03]"
+                className="h-full w-full object-cover object-center"
                 draggable={false}
               />
             )}
@@ -225,14 +216,11 @@ function DesktopHeroShowcase({ onOpenCatalog, onOpenMajestic }) {
             aria-hidden
           />
         </div>
-      </button>
+      </div>
 
       {/* Téléphone avant (Figma Front_Phone #1912:815 — Majestic White) */}
-      <button
-        type="button"
-        onClick={onOpenMajestic}
-        aria-label="Découvrir l'invitation Majestic White"
-        className="group absolute z-[3] cursor-pointer text-left transition-transform duration-300 ease-out hover:-translate-y-1.5"
+      <div
+        className="absolute z-[3]"
         style={{ left: "20.63%", top: "0%", width: "39.14%", height: "100%" }}
       >
         <div className="relative h-full w-full rounded-[34px] bg-[#1A1817] p-[3.51%] shadow-[0_24px_56px_-16px_rgba(62,53,49,0.35)]">
@@ -255,14 +243,14 @@ function DesktopHeroShowcase({ onOpenCatalog, onOpenMajestic }) {
                   e.currentTarget.playbackRate = HERO_FRONT_PLAYBACK_RATE;
                 }}
                 aria-label="Aperçu vidéo défilante Majestic White"
-                className="h-full w-full object-cover object-top transition-transform duration-500 group-hover:scale-[1.02]"
+                className="h-full w-full object-cover object-top"
               />
             ) : (
               <img
                 src={a.heroFrontPhone}
                 alt="Aperçu invitation Majestic White"
                 fetchPriority="high"
-                className="h-full w-full object-cover object-top transition-transform duration-500 group-hover:scale-[1.02]"
+                className="h-full w-full object-cover object-top"
                 draggable={false}
               />
             )}
@@ -272,7 +260,7 @@ function DesktopHeroShowcase({ onOpenCatalog, onOpenMajestic }) {
             aria-hidden
           />
         </div>
-      </button>
+      </div>
 
       {/* Badge flottant RSVP (Figma Floating_RSVP_Badge #1912:829) */}
       <div
@@ -359,17 +347,11 @@ function HeroSection() {
 
           {/* Mobile : composition Figma 2232:976..992 */}
           <div className="my-4 flex w-full justify-center px-3 lg:hidden">
-            <MobileHeroShowcase
-              onOpenCatalog={() => navigate("/invitations-digital")}
-              onOpenMajestic={() => navigate("/invitations-digital/majestic-white")}
-            />
+            <MobileHeroShowcase />
           </div>
 
           {/* Desktop : composition Figma 2036:33 */}
-          <DesktopHeroShowcase
-            onOpenCatalog={() => navigate("/invitations-digital")}
-            onOpenMajestic={() => navigate("/invitations-digital/majestic-white")}
-          />
+          <DesktopHeroShowcase />
 
           <div className="flex justify-center px-6 pb-6 lg:hidden">
             <button

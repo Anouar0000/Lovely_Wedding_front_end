@@ -1,11 +1,10 @@
 import React, { Suspense, lazy } from 'react';
-import { BrowserRouter as Router, Navigate, Routes, Route } from 'react-router-dom';
+import { BrowserRouter as Router, Navigate, Routes, Route, useParams, useSearchParams } from 'react-router-dom';
 import { AuthProvider } from './components/auth/AuthProvider';
 import { CartProvider } from './context/CartContext';
 import { FavoritesProvider } from './context/FavoritesContext';
 import ProtectedRoute from './components/auth/ProtectedRoute';
 import ScrollToTop from './components/ScrollToTop';
-import { isEssentielV2Enabled } from './config/featureFlags';
 
 /** Accueil chargé en premier — le reste en lazy pour alléger le bundle initial */
 import HomePage from './pages/HomePage';
@@ -43,7 +42,7 @@ const DigitalInviteEditorPage = lazy(() => import('./pages/DigitalInviteEditorPa
 const InvitationModelPage = lazy(() => import('./pages/InvitationModelPage'));
 const DigitalProductDetailPage = lazy(() => import('./pages/DigitalProductDetailPage'));
 const DigitalExtrasPage = lazy(() => import('./pages/DigitalExtrasPage'));
-const DigitalOrderFormPage = lazy(() => import('./pages/DigitalOrderFormPage'));
+const InvitePreviewFramePage = lazy(() => import('./pages/InvitePreviewFramePage'));
 const DigitalRecapPage = lazy(() => import('./pages/DigitalRecapPage'));
 const DigitalMerciPage = lazy(() => import('./pages/DigitalMerciPage'));
 const PersonalizeInvitationPage = lazy(() => import('./pages/PersonalizeInvitationPage'));
@@ -53,6 +52,13 @@ const CheckoutPage = lazy(() => import('./pages/CheckoutPage'));
 const OrderConfirmationPage = lazy(() => import('./pages/OrderConfirmationPage'));
 const PaymentResultPage = lazy(() => import('./pages/PaymentResultPage'));
 const TestPDFDownload = lazy(() => import('./pages/TestPDFDownload'));
+
+/** Keeps the chosen plan: ?plan=signature → state.pack on the extras page. */
+function OrderFormRedirect() {
+  const { slug } = useParams();
+  const [searchParams] = useSearchParams();
+  return <Navigate to={`/invitations-digital/${slug}/extras`} state={{ pack: searchParams.get('plan') }} replace />;
+}
 
 function RouteFallback() {
   return (
@@ -77,18 +83,9 @@ function App() {
             <Route path="/invitations-physique" element={<InvitationsPhysiquePage />} />
             <Route path="/invitations-digital" element={<InvitationsDigitalPage />} />
             <Route path="/invitations-digital/e/:slug" element={<SharedDigitalInvitePage />} />
-            {/* Extras moved to the order form. Delete this page once the flag is on for good. */}
-            <Route
-              path="/invitations-digital/:slug/extras"
-              element={
-                isEssentielV2Enabled() ? (
-                  <Navigate to="/invitations-digital" replace />
-                ) : (
-                  <DigitalExtrasPage />
-                )
-              }
-            />
-            <Route path="/invitations-digital/:slug/commander" element={<DigitalOrderFormPage />} />
+            <Route path="/invitations-digital/:slug/extras" element={<DigitalExtrasPage />} />
+            {/* Old order-form address (KAN-7): the form is now the extras page */}
+            <Route path="/invitations-digital/:slug/commander" element={<OrderFormRedirect />} />
             <Route path="/invitations-digital/:slug/checkout" element={<DigitalRecapPage />} />
             <Route path="/invitations-digital/:slug/merci" element={<DigitalMerciPage />} />
             <Route path="/invitations-digital/:slug" element={<DigitalProductDetailPage />} />
@@ -108,6 +105,8 @@ function App() {
             <Route path="/favoris" element={<FavoritesPage />} />
             <Route path="/checkout" element={<CheckoutPage />} />
             <Route path="/commande/paiement" element={<CheckoutOrderPage />} />
+            {/* Inside the preview iframe only (KAN-9) */}
+            <Route path="/apercu-invitation" element={<InvitePreviewFramePage />} />
             <Route path="/commande/confirmation/:orderId" element={<OrderSuccessPage />} />
             <Route path="/payment/result" element={<PaymentResultPage />} />
             <Route path="/order-confirmation/:orderId" element={<OrderConfirmationPage />} />

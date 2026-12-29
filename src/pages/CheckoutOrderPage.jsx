@@ -1,16 +1,28 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Link, Navigate, useLocation, useNavigate, useSearchParams } from "react-router-dom";
+import { FiArrowLeft, FiLock } from "react-icons/fi";
 import { useSiteLanguage } from "../components/navigation/LanguageSwitch";
 import SiteHeader from "../components/navigation/SiteHeader";
-import OrderSummary, {
-  orderCardClass,
-  orderHeadingClass,
-  orderSubmitClass,
-  orderTotal,
-} from "../components/digital/OrderSummary";
+import DigitalHomeFooter from "../components/home/DigitalHomeFooter";
+import { PreviewThumbnail } from "../components/digital/InvitePreview";
+import {
+  Divider,
+  EditorialStrip,
+  FieldError,
+  OrderLayout,
+  RecapLine,
+  RecapTotal,
+  Skeleton,
+  borderClass,
+  cardClass,
+  ctaClass,
+  labelClass,
+  sectionTitleClass,
+  underlineInputClass,
+} from "../components/digital/orderDesign";
 import { PRIVACY_URL, TERMS_URL } from "../config/business";
 import { isEssentielV2Enabled } from "../config/featureFlags";
-import { DIGITAL_PACKS, getOrderFormExtras } from "../data/digital/orderAddons";
+import { DIGITAL_EXTRAS, DIGITAL_PACKS, getOrderFormExtras } from "../data/digital/orderAddons";
 import { getOrderFormSchema } from "../data/digital/orderFormSchema";
 import { useDigitalPricing } from "../hooks/useDigitalPricing";
 import { useT } from "../i18n/useT";
@@ -24,15 +36,12 @@ import {
   saveCheckout,
   validateContactField,
 } from "../utils/checkout";
-import { readOrderDraft, toInvitationData, validateForm } from "../utils/orderForm";
-import { orderFormPath, resolveEntryPoint } from "../utils/orderPlan";
+import { readExtrasDraft, rulesFor, toOrder } from "../utils/extrasForm";
+import { validateForm } from "../utils/orderForm";
+import { resolveEntryPoint } from "../utils/orderPlan";
 import { DIGITAL_PRODUCTS } from "./DigitalProductDetailPage";
 
 const FORM_ID = "checkout-form";
-
-// 16px text: iOS zooms into smaller inputs
-const inputClass =
-  "block min-h-[48px] w-full min-w-0 rounded-[5px] border bg-white px-4 py-3 font-glacial text-[16px] leading-[22px] text-[#4B4242] outline-none transition placeholder:text-[#78716C] focus:border-lw-primary focus:ring-1 focus:ring-lw-primary disabled:opacity-60";
 
 const FIELDS = [
   {
@@ -44,7 +53,6 @@ const FIELDS = [
     name: "email",
     labelKey: "checkout.field.email",
     placeholderKey: "checkout.field.email.placeholder",
-    helperKey: "checkout.field.email.helper",
     input: { type: "email", autoComplete: "email", maxLength: 200 },
   },
   {
@@ -57,18 +65,37 @@ const FIELDS = [
 
 const EMPTY_CONTACT = { fullName: "", email: "", phone: "" };
 
-function Checkout({ saved, product, invitationData }) {
+export const orderTotal = (pricing, planId, extraIds) =>
+  pricing
+    ? extraIds.reduce((sum, id) => sum + pricing.extras[id].price, pricing.packs[planId].price)
+    : null;
+
+const extrasPath = (slug) => `/invitations-digital/${slug}/extras`;
+
+function formatDate(iso, lang) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(iso || "")) return "";
+  return new Date(`${iso}T12:00:00`).toLocaleDateString(lang === "en" ? "en-GB" : "fr-FR", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  });
+}
+
+function Checkout({ saved, product, invitationData, details }) {
   const t = useT();
   const lang = useSiteLanguage();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const { planId, extraIds } = saved;
+  const plan = DIGITAL_PACKS[planId];
+  const selfServe = plan.flowType === "self_serve";
 
   const [pricingVersion, setPricingVersion] = useState(0);
   const pricing = useDigitalPricing(pricingVersion);
   const total = orderTotal(pricing, planId, extraIds);
+  const money = (amount) => t("order.price", { amount });
 
-  const [contact, setContact] = useState(saved.contact || EMPTY_CONTACT);
+  const [contact, setContact] = useState({ ...EMPTY_CONTACT, ...saved.contact });
   const [consent, setConsent] = useState(Boolean(saved.consent));
   const [errors, setErrors] = useState({});
   const [messageKey, setMessageKey] = useState(null);
@@ -92,8 +119,8 @@ function Checkout({ saved, product, invitationData }) {
     setMessageKey("error.payment_failed");
     track("payment_failed", { plan: planId, reason_code: "declined_or_cancelled" });
     // Clean URL: not reported again if the page is reloaded
-    navigate(".", { replace: true, state: { invitationData } });
-  }, [failed, planId, navigate, invitationData]);
+    navigate(".", { replace: true, state: { invitationData, details } });
+  }, [failed, planId, navigate, invitationData, details]);
 
   useEffect(() => {
     if (messageKey) messageRef.current?.scrollIntoView({ block: "center" });
@@ -156,6 +183,7 @@ function Checkout({ saved, product, invitationData }) {
       extraIds,
       expectedTotal: total,
       invitationData,
+      details,
       customer: {
         fullName: contact.fullName.trim(),
         email: contact.email.trim(),
@@ -191,162 +219,195 @@ function Checkout({ saved, product, invitationData }) {
   const consentParts = t("checkout.consent").split(/\[(.+?)\]/);
   const consentLinks = { 1: TERMS_URL, 3: PRIVACY_URL };
 
-  return (
-    <div className="flex min-h-screen flex-col bg-[#F7F2EC] font-glacial text-[#4B4242]">
-      <SiteHeader />
-      <main className="mx-auto w-full max-w-[428px] flex-1 px-4 pb-32 pt-8 md:max-w-3xl lg:max-w-6xl lg:px-8 lg:pb-16">
-        <h1 className="font-lora text-[28px] font-medium leading-9 lg:text-[36px] lg:leading-[44px]">
-          {t("checkout.title")}
-        </h1>
+  const editLink = paying ? null : (
+    <Link
+      to={extrasPath(product.slug)}
+      state={{ pack: planId, extraIds }}
+      className="mt-0.5 inline-block font-glacial text-[12px] font-normal leading-[14px] text-[#766B65] underline underline-offset-2 transition-colors hover:text-lw-primary"
+    >
+      {t("checkout.edit_order")}
+    </Link>
+  );
+
+  const couple = [invitationData.partner1, invitationData.partner2].filter(Boolean).join(" & ");
+  const coupleLine = [couple, formatDate(invitationData.eventDate, lang)].filter(Boolean).join(" · ");
+  const extras = extraIds.map((id) => DIGITAL_EXTRAS.find((e) => e.id === id)).filter(Boolean);
+  const articles = 1 + extras.length;
+  const price = (amount) => (pricing ? money(amount(pricing)) : <Skeleton className="h-4 w-12" />);
+
+  const main = (
+    <>
+      <Link
+        to={extrasPath(product.slug)}
+        state={{ pack: planId, extraIds }}
+        className="inline-flex items-center gap-1.5 font-glacial text-[15px] font-normal leading-[18px] text-[#766B65] transition-colors hover:text-lw-primary"
+      >
+        <FiArrowLeft className="size-4" aria-hidden />
+        <span>{t("checkout.back")}</span>
+      </Link>
+
+      <EditorialStrip
+        product={product}
+        pack={plan}
+        price={price((p) => p.packs[planId].price)}
+        action={editLink}
+      />
+
+      <section className="mt-9">
+        <h1 className={sectionTitleClass}>{t("checkout.title")}</h1>
+        <p className="mt-2 font-glacial text-[14px] leading-[20px] text-[#766B65]">
+          {t(selfServe ? "checkout.subtitle.self_serve" : "checkout.subtitle.designer")}
+        </p>
 
         <div ref={messageRef} role="alert">
           {messageKey ? (
-            <p className="mt-5 rounded-[12px] border border-lw-primary bg-white px-5 py-4 text-[16px] leading-6 text-lw-primary">
+            <p className="mt-5 rounded-[12px] border border-[#8E0B29] bg-[#FCF6F7] px-4 py-3 font-glacial text-[14px] leading-[20px] text-[#8E0B29]">
               {t(messageKey)}
             </p>
           ) : null}
         </div>
 
-        <div className="mt-6 grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start lg:gap-8">
-          <form
-            id={FORM_ID}
-            ref={formRef}
-            noValidate
-            onSubmit={handleSubmit}
-            className={orderCardClass}
-          >
-            <h2 className={orderHeadingClass}>{t("checkout.section.contact")}</h2>
-            <div className="mt-5 space-y-4">
-              {FIELDS.map(({ name, labelKey, placeholderKey, helperKey, input }) => {
-                const id = `checkout-${name}`;
-                const error = errors[name];
-                const noteKey = error || helperKey;
-                return (
-                  <div key={name}>
-                    <label htmlFor={id} className="mb-2 block text-[14px] font-bold">
-                      {t(labelKey)}
-                      <span aria-hidden className="text-lw-primary">
-                        {" *"}
-                      </span>
-                    </label>
-                    <input
-                      {...input}
-                      id={id}
-                      value={contact[name]}
-                      required
-                      disabled={paying}
-                      placeholder={placeholderKey ? t(placeholderKey) : undefined}
-                      aria-invalid={Boolean(error)}
-                      aria-describedby={noteKey ? `${id}-note` : undefined}
-                      onChange={(e) => changeContact(name, e.target.value)}
-                      onBlur={() =>
-                        setErrors((prev) => ({
-                          ...prev,
-                          [name]: validateContactField(name, contact[name]),
-                        }))
-                      }
-                      className={`${inputClass} ${error ? "border-lw-primary" : "border-[#A19A9A]"}`}
-                    />
-                    {noteKey ? (
-                      <p
-                        id={`${id}-note`}
-                        className={`mt-1 text-[14px] leading-5 ${
-                          error ? "text-lw-primary" : "text-[#78716C]"
-                        }`}
-                      >
-                        {t(noteKey)}
-                      </p>
-                    ) : null}
-                  </div>
-                );
-              })}
-            </div>
-
-            <label className="mt-6 flex min-h-[44px] cursor-pointer items-start gap-3 text-[16px] leading-6">
-              <input
-                id="checkout-consent"
-                type="checkbox"
-                checked={consent}
-                disabled={paying}
-                aria-invalid={Boolean(errors.consent)}
-                aria-describedby={errors.consent ? "checkout-consent-note" : undefined}
-                onChange={(e) => changeConsent(e.target.checked)}
-                className="mt-0.5 size-5 shrink-0 accent-lw-primary"
-              />
-              <span>
-                {consentParts.map((part, index) =>
-                  consentLinks[index] ? (
-                    <a
-                      key={part}
-                      href={consentLinks[index]}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="underline underline-offset-4"
-                    >
-                      {part}
-                    </a>
-                  ) : (
-                    part
-                  )
-                )}
-              </span>
-            </label>
-            {errors.consent ? (
-              <p id="checkout-consent-note" className="mt-1 text-[14px] leading-5 text-lw-primary">
-                {t(errors.consent)}
-              </p>
-            ) : null}
-          </form>
-
-          <OrderSummary
-            productName={product.name}
-            planId={planId}
-            extraIds={extraIds}
-            pricing={pricing}
-            className="lg:sticky lg:top-24"
-            action={
-              paying ? null : (
-                <Link
-                  to={orderFormPath(product.slug, planId)}
-                  className="inline-flex min-h-[44px] items-center text-[14px] underline underline-offset-4"
-                >
-                  {t("checkout.edit_order")}
-                </Link>
-              )
-            }
-          >
-            <button
-              type="submit"
-              form={FORM_ID}
-              disabled={payDisabled}
-              className={`${orderSubmitClass} mt-6 hidden w-full lg:inline-flex`}
-            >
-              {payLabel}
-            </button>
-          </OrderSummary>
-        </div>
-      </main>
-
-      <div
-        data-order-bar
-        className="fixed inset-x-0 bottom-0 z-[60] border-t border-[#C4BBB3] bg-white px-4 pb-[max(12px,env(safe-area-inset-bottom,0px))] pt-3 lg:hidden"
-      >
-        <button
-          type="submit"
-          form={FORM_ID}
-          disabled={payDisabled}
-          className={`${orderSubmitClass} mx-auto flex w-full max-w-[396px]`}
+        <form
+          id={FORM_ID}
+          ref={formRef}
+          noValidate
+          onSubmit={handleSubmit}
+          className={`mt-6 ${cardClass}`}
         >
-          {payLabel}
-        </button>
+          <h2 className="font-lora text-[22px] font-normal leading-[29px] text-[#3A2E2A]">
+            {t("checkout.section.contact")}
+          </h2>
+          <div className="mt-6 grid grid-cols-1 gap-7 sm:grid-cols-2">
+            {FIELDS.map(({ name, labelKey, placeholderKey, input }) => {
+              const id = `checkout-${name}`;
+              const error = errors[name];
+              const helper =
+                name === "email"
+                  ? t(selfServe ? "checkout.field.email.helper" : "checkout.field.email.helper_designer")
+                  : null;
+              return (
+                <div key={name} className={`min-w-0 ${name === "fullName" ? "sm:col-span-2" : ""}`}>
+                  <label htmlFor={id} className={labelClass}>
+                    {t(labelKey)}
+                  </label>
+                  <input
+                    {...input}
+                    id={id}
+                    value={contact[name]}
+                    required
+                    disabled={paying}
+                    placeholder={placeholderKey ? t(placeholderKey) : undefined}
+                    aria-invalid={Boolean(error)}
+                    aria-describedby={error || helper ? `${id}-note` : undefined}
+                    onChange={(e) => changeContact(name, e.target.value)}
+                    onBlur={() =>
+                      setErrors((prev) => ({
+                        ...prev,
+                        [name]: validateContactField(name, contact[name]),
+                      }))
+                    }
+                    className={`${underlineInputClass} ${borderClass(error)} disabled:opacity-60`}
+                  />
+                  {error ? (
+                    <FieldError id={`${id}-note`}>{t(error)}</FieldError>
+                  ) : helper ? (
+                    <p id={`${id}-note`} className="mt-1.5 font-glacial text-[12.5px] leading-[16px] text-[#9E8B84]">
+                      {helper}
+                    </p>
+                  ) : null}
+                </div>
+              );
+            })}
+          </div>
+
+          <label className="mt-8 flex min-h-[44px] cursor-pointer items-start gap-3 font-glacial text-[14px] leading-[20px] text-[#3A2E2A]">
+            <input
+              id="checkout-consent"
+              type="checkbox"
+              checked={consent}
+              disabled={paying}
+              aria-invalid={Boolean(errors.consent)}
+              aria-describedby={errors.consent ? "checkout-consent-note" : undefined}
+              onChange={(e) => changeConsent(e.target.checked)}
+              className="mt-0.5 size-5 shrink-0 accent-[#A1092B]"
+            />
+            <span>
+              {consentParts.map((part, index) =>
+                consentLinks[index] ? (
+                  <a
+                    key={part}
+                    href={consentLinks[index]}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="font-bold text-[#8E0B29] underline underline-offset-2"
+                  >
+                    {part}
+                  </a>
+                ) : (
+                  part
+                )
+              )}
+            </span>
+          </label>
+          <FieldError id="checkout-consent-note">{errors.consent ? t(errors.consent) : null}</FieldError>
+        </form>
+      </section>
+    </>
+  );
+
+  const aside = (
+    <>
+      <h2 className="font-lora text-[26px] font-normal leading-[33px] text-[#3A2E2A]">
+        {t("checkout.summary.title")}
+      </h2>
+      <p className="mt-2 font-glacial text-[13px] font-normal leading-[16px] text-[#766B65]">
+        {t(articles > 1 ? "checkout.summary.articles" : "checkout.summary.article", { count: articles })}
+      </p>
+      <Divider />
+      <div className="space-y-5">
+        <RecapLine
+          label={`${t("checkout.summary.model", { name: product.name })} — ${plan.label}`}
+          amount={price((p) => p.packs[planId].price)}
+          notes={[coupleLine, t("checkout.summary.one_time")]}
+        />
+        {extras.map((extra) => (
+          <RecapLine
+            key={extra.id}
+            label={extra.label}
+            amount={price((p) => p.extras[extra.id].price)}
+            notes={[t("checkout.summary.extra")]}
+          />
+        ))}
       </div>
-    </div>
+      {selfServe ? (
+        <div className="mt-6">
+          <PreviewThumbnail templateId={product.slug} values={invitationData} />
+        </div>
+      ) : null}
+      <Divider />
+      <p className="font-glacial text-[13px] font-normal leading-[19px] text-[#766B65]">
+        {t(selfServe ? "checkout.next.self_serve" : "checkout.next.designer")}
+      </p>
+      <Divider className="my-6" />
+      <RecapTotal label={t("checkout.summary.total")} amount={total === null ? "…" : money(total)} />
+      <p className="mt-1.5 flex items-center justify-end gap-1 font-glacial text-[11.5px] font-normal leading-[14px] text-[#8A7E78]">
+        <FiLock className="size-3" aria-hidden />
+        {t("checkout.secure")}
+      </p>
+      <button type="submit" form={FORM_ID} disabled={payDisabled} className={`mt-7 ${ctaClass}`}>
+        {payLabel}
+      </button>
+    </>
+  );
+
+  return (
+    <OrderLayout header={<SiteHeader />} footer={<DigitalHomeFooter />} main={main} aside={aside} />
   );
 }
 
 /**
- * Last step of a self-serve order: /commande/paiement
- * The order is read from this device (order form draft + checkout state), so it
+ * Step 3 of an order: /commande/paiement
+ * The order is read from this device (extras page draft + checkout state), so it
  * is still there after the trip to the payment page.
  */
 function CheckoutOrderPage() {
@@ -355,27 +416,43 @@ function CheckoutOrderPage() {
     const saved = readCheckout();
     const product = Object.values(DIGITAL_PRODUCTS).find((p) => p.slug === saved?.slug);
     const plan = DIGITAL_PACKS[saved?.planId];
-    if (!product || plan?.flowType !== "self_serve") return null;
+    if (!product || !plan?.isActive) return null;
 
+    const selfServe = plan.flowType === "self_serve";
     const schema = getOrderFormSchema(product.slug);
     const knownIds = getOrderFormExtras(plan).map((extra) => extra.id);
-    const invitationData =
-      location.state?.invitationData ||
-      toInvitationData(schema, readOrderDraft(product.slug, schema, knownIds)?.values || {});
+    let { invitationData, details } = location.state || {};
+    if (!invitationData) {
+      const draft = readExtrasDraft(product.slug);
+      ({ invitationData, details } = draft ? toOrder(schema, draft.form, selfServe) : {});
+    }
+    invitationData = invitationData || {};
     return {
       saved: { ...saved, extraIds: knownIds.filter((id) => saved.extraIds.includes(id)) },
       product,
       invitationData,
-      complete: Object.keys(validateForm(schema, invitationData)).length === 0,
+      details: details || {},
+      complete: Object.keys(validateForm(rulesFor(schema, selfServe), invitationData)).length === 0,
     };
   });
 
   if (!isEssentielV2Enabled() || !order) return <Navigate to="/invitations-digital" replace />;
   if (!order.complete) {
-    return <Navigate to={orderFormPath(order.product.slug, order.saved.planId)} replace />;
+    return (
+      <Navigate
+        to={extrasPath(order.product.slug)}
+        state={{ pack: order.saved.planId, extraIds: order.saved.extraIds }}
+        replace
+      />
+    );
   }
   return (
-    <Checkout saved={order.saved} product={order.product} invitationData={order.invitationData} />
+    <Checkout
+      saved={order.saved}
+      product={order.product}
+      invitationData={order.invitationData}
+      details={order.details}
+    />
   );
 }
 

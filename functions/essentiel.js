@@ -60,6 +60,9 @@ function createEssentielService({ db, flouci, webhookUrl, now = Date.now, log = 
             price_snapshot: item.unitPrice,
           })),
           invitation_data: input.invitationData,
+          // Signature / Sur Mesure: the designer finishes the invitation after payment
+          publish_mode: input.selfServe ? "automatic" : "designer",
+          order_details: input.details,
           locale: input.locale,
           entry_point: input.entryPoint,
           consent_at: FieldValue.serverTimestamp(),
@@ -175,7 +178,24 @@ function createEssentielService({ db, flouci, webhookUrl, now = Date.now, log = 
 
     // Separate step: if it fails the payment is still recorded, and Flouci's
     // next webhook call publishes the invitation
-    if (accepted) await publish(ref);
+    if (accepted) await afterPayment(ref);
+  }
+
+  /** Essentiel goes online now; the other plans wait for the designer. */
+  async function afterPayment(orderRef) {
+    const order = (await orderRef.get()).data();
+    if (order.publish_mode === "designer") await confirmReceived(orderRef);
+    else await publish(orderRef);
+  }
+
+  /** Receipt e-mail only, once (same ID as the order). */
+  async function confirmReceived(orderRef) {
+    await db.runTransaction(async (tx) => {
+      const mail = db.collection("mail").doc(orderRef.id);
+      if ((await tx.get(mail)).exists) return;
+      const order = (await tx.get(orderRef)).data();
+      tx.create(mail, confirmationEmail({ orderId: orderRef.id, order }));
+    });
   }
 
   async function publish(orderRef) {

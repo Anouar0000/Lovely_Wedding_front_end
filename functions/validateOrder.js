@@ -27,13 +27,20 @@ function isHttpUrl(value) {
   }
 }
 
+// Essentiel is published automatically: everything the template needs is required.
+// Signature and Sur Mesure are finished by a designer: only the couple and the date.
+const PLANS = { essentiel: "self_serve", signature: "designer", "sur-mesure": "designer" };
+const DESIGNER_REQUIRED = ["partner1", "partner2", "eventDate"];
+const MAX_EXTRA_CEREMONIES = 6;
+
 /** Known fields only, with the same rules as the form. */
-function cleanInvitationData(templateId, raw, nowMs) {
+function cleanInvitationData(templateId, raw, nowMs, selfServe = true) {
   const schema = Object.hasOwn(SCHEMAS, templateId) ? SCHEMAS[templateId] : null;
   if (!schema) throw invalid("unknown_template");
 
   const data = {};
-  for (const { key, type, required, maxLength } of schema) {
+  for (const { key, type, required: schemaRequired, maxLength } of schema) {
+    const required = selfServe ? schemaRequired : DESIGNER_REQUIRED.includes(key);
     const value = text(raw?.[key]);
     if (!value) {
       if (required) throw invalid(`missing:${key}`);
@@ -74,14 +81,43 @@ function cleanCustomer(raw) {
   return customer;
 }
 
+/** Step 2 details the templates don't display, kept for the team (short texts only). */
+function cleanDetails(raw) {
+  const short = (value, max) => {
+    const value2 = text(value);
+    if (value2.length > max) throw invalid("invalid:details");
+    return value2;
+  };
+  const details = {
+    partner1LastName: short(raw?.partner1LastName, 40),
+    partner2LastName: short(raw?.partner2LastName, 40),
+    ceremonyType: short(raw?.ceremonyType, 60),
+    eventTime: short(raw?.eventTime, 20),
+    venue: short(raw?.venue, 80),
+    whatsapp: short(raw?.whatsapp, 30),
+  };
+  const ceremonies = Array.isArray(raw?.extraCeremonies) ? raw.extraCeremonies : [];
+  if (ceremonies.length > MAX_EXTRA_CEREMONIES) throw invalid("invalid:details");
+  details.extraCeremonies = ceremonies
+    .map((c) => ({
+      type: short(c?.type, 60),
+      date: short(c?.date, 40),
+      time: short(c?.time, 20),
+      venue: short(c?.venue, 80),
+    }))
+    .filter((c) => c.type || c.date || c.time || c.venue);
+  return details;
+}
+
 function cleanOrder(raw, nowMs) {
   if (!ORDER_ID.test(raw?.orderId)) throw invalid("invalid:orderId");
-  if (raw.planId !== "essentiel") throw invalid("invalid:planId");
+  if (!Object.hasOwn(PLANS, raw.planId)) throw invalid("invalid:planId");
   if (raw.consent !== true) throw invalid("consent_required");
+  const selfServe = PLANS[raw.planId] === "self_serve";
 
   const extraIds = Array.isArray(raw.extraIds) ? [...new Set(raw.extraIds.map(String))] : [];
   // Not offered with a pack that is online in minutes (getOrderFormExtras)
-  if (extraIds.includes("express")) throw invalid("invalid:extraIds");
+  if (selfServe && extraIds.includes("express")) throw invalid("invalid:extraIds");
 
   return {
     orderId: raw.orderId,
@@ -89,11 +125,13 @@ function cleanOrder(raw, nowMs) {
     planId: raw.planId,
     extraIds,
     expectedTotal: Number(raw.expectedTotal),
-    invitationData: cleanInvitationData(raw.templateId, raw.invitationData, nowMs),
+    invitationData: cleanInvitationData(raw.templateId, raw.invitationData, nowMs, selfServe),
+    details: cleanDetails(raw.details),
+    selfServe,
     customer: cleanCustomer(raw.customer),
     locale: raw.locale === "en" ? "en" : "fr",
     entryPoint: raw.entryPoint === "pricing" ? "pricing" : "gallery",
   };
 }
 
-module.exports = { cleanOrder, fail };
+module.exports = { cleanOrder, fail, PLANS };

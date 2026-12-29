@@ -99,6 +99,7 @@ function BottomMenu({
   setAlignment,
   fontFamily,
   setFontFamily,
+  textColor,
   setTextColor,
   lineHeight,
   setLineHeight,
@@ -109,6 +110,14 @@ function BottomMenu({
 }) {
   const [activeTab, setActiveTab] = useState("format");
   const [activeSubTab, setActiveSubTab] = useState("FontSize");
+  const [fontLang, setFontLang] = useState("all");
+
+  const visibleFonts =
+    fontLang === "ar"
+      ? fontOptions.filter((f) => f.isArabic)
+      : fontLang === "fr"
+        ? fontOptions.filter((f) => !f.isArabic)
+        : fontOptions;
 
   const subUnderline = (id) =>
     activeSubTab === id ? "bg-[#4B4242]" : "bg-transparent";
@@ -301,13 +310,35 @@ function BottomMenu({
 
         {activeTab === "textStyle" && (
           <div className="flex h-[154px] flex-col">
-            <div className="flex flex-1 items-center gap-6 overflow-x-auto px-3 hide-scrollbar">
-              {fontOptions.map((font) => (
+            <div className="flex items-center justify-center gap-1.5 border-b border-[#EAE0D5] px-2 py-1">
+              {[
+                { id: "all", label: "Tout" },
+                { id: "fr", label: "Français" },
+                { id: "ar", label: "العربية" },
+              ].map((tab) => (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setFontLang(tab.id)}
+                  className={`rounded-full px-3 py-0.5 text-[11px] font-bold transition-colors ${
+                    fontLang === tab.id
+                      ? "bg-lw-primary text-white"
+                      : "bg-[#F7F2EC] text-[#3A2E2A]"
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              ))}
+            </div>
+            <div className="flex flex-1 items-center gap-3 overflow-x-auto px-3 hide-scrollbar">
+              {visibleFonts.map((font) => (
                 <button
                   key={font.name}
                   type="button"
-                  className={`flex h-[101px] w-[101px] shrink-0 items-center justify-center px-2 text-center text-[14px] leading-[18px] ${
-                    fontFamily === font.pdfName ? "bg-[#F3F3F3]" : ""
+                  className={`flex h-[64px] min-w-[92px] shrink-0 items-center justify-center rounded-[10px] border px-2.5 text-center text-[14px] leading-[18px] ${
+                    fontFamily === font.pdfName
+                      ? "border-lw-primary bg-[#FCF6F7] text-lw-primary"
+                      : "border-[#EAE0D5] bg-white text-[#3A2E2A]"
                   }`}
                   style={{ fontFamily: font.pdfName }}
                   onClick={() => setFontFamily(font.pdfName)}
@@ -321,10 +352,12 @@ function BottomMenu({
                 <button
                   key={color}
                   type="button"
-                  className="size-[26px] shrink-0 rounded-full"
+                  className={`size-[26px] shrink-0 rounded-full transition-transform ${
+                    textColor === color ? "scale-110 ring-2 ring-lw-primary ring-offset-1" : ""
+                  }`}
                   style={{
                     backgroundColor: color,
-                    border: color === "#FFFFFF" ? "1px solid #000" : "none",
+                    border: color === "#FFFFFF" ? "1px solid #C4BBB3" : "none",
                   }}
                   onClick={() => setTextColor(color)}
                   aria-label={color}

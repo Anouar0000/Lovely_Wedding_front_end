@@ -194,7 +194,8 @@ test("invalid input is refused", async () => {
   const data = sampleData("celestial");
   const cases = {
     "invalid:orderId": { orderId: "1" },
-    "invalid:planId": { planId: "signature" },
+    "invalid:planId": { planId: "premium" },
+    "invalid:details": { details: { venue: "a".repeat(81) } },
     unknown_template: { templateId: "constructor" },
     "invalid:extraIds": { extraIds: ["express"] },
     consent_required: { consent: false },
@@ -252,4 +253,44 @@ test("webhook signature", () => {
   assert.ok(!isValidSignature(body, `t=1700000000,v1=${sign("other")}`, "secret"));
   assert.ok(!isValidSignature(body, undefined, "secret"));
   assert.ok(!isValidSignature(body, `t=1700000000,v1=${sign("")}`, ""));
+});
+
+test("Signature: paid, no invitation published, one e-mail without a link", async () => {
+  const t = setup();
+  const data = { partner1: "Lina", partner2: "Youssef", eventDate: "2027-06-19" };
+  const details = {
+    partner1LastName: " Ben Ali ",
+    venue: "Dar Zarrouk",
+    extraCeremonies: [{ type: "Henné", date: "2027-06-17", time: "20:00", venue: "Maison" }],
+  };
+  await t.service.start(
+    request({ planId: "signature", extraIds: ["express", "monogram"], expectedTotal: 260, invitationData: data, details }),
+    CALLER,
+  );
+  assert.equal(t.payments["pay-1"].amountMillimes, 260000);
+  const order = t.order();
+  assert.equal(order.publish_mode, "designer");
+  assert.equal(order.order_details.partner1LastName, "Ben Ali");
+  assert.equal(order.order_details.extraCeremonies.length, 1);
+  await t.notify("pay-1");
+  await t.notify("pay-1");
+  assert.equal(t.order().status, "paid");
+  assert.equal(t.db.all("digitalInvites").length, 0);
+  const mails = t.db.all("mail");
+  assert.equal(mails.length, 1);
+  assert.equal(mails[0].message.subject, "Votre commande est confirmée 💌");
+  assert.ok(!mails[0].message.html.includes("href=\"http"));
+});
+
+test("Sur Mesure needs only the names and the date", async () => {
+  const t = setup();
+  await assert.rejects(
+    t.service.start(request({ planId: "sur-mesure", extraIds: [], expectedTotal: 275, invitationData: { partner1: "Lina", partner2: "Youssef" } }), CALLER),
+    { reason: "missing:eventDate" },
+  );
+  await t.service.start(
+    request({ planId: "sur-mesure", extraIds: [], expectedTotal: 275, invitationData: { partner1: "Lina", partner2: "Youssef", eventDate: "2027-06-19" } }),
+    CALLER,
+  );
+  assert.equal(t.order().publish_mode, "designer");
 });

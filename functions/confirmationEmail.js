@@ -9,6 +9,9 @@ const COPY = {
     order: "Commande",
     total: "Total payé",
     help: "Une erreur ? Répondez à cet e-mail, nous vous aiderons.",
+    receivedSubject: "Votre commande est confirmée 💌",
+    receivedIntro:
+      "Merci ! Votre paiement est bien reçu. Votre designer vous contacte très vite sur WhatsApp pour créer votre invitation ensemble.",
   },
   en: {
     subject: "Your invitation is online 💌",
@@ -19,6 +22,9 @@ const COPY = {
     order: "Order",
     total: "Total paid",
     help: "Spotted a mistake? Reply to this email and we'll help.",
+    receivedSubject: "Your order is confirmed 💌",
+    receivedIntro:
+      "Thank you! Your payment has been received. Your designer will contact you on WhatsApp very soon to create your invitation together.",
   },
 };
 
@@ -32,11 +38,13 @@ function confirmationEmail({ orderId, order, inviteUrl }) {
   const total = money(order.totals.subtotal);
   const hello = copy.hello(order.customer.fullName);
 
+  // Without a link: Signature / Sur Mesure, paid and waiting for the designer
+  const intro = inviteUrl ? copy.intro : copy.receivedIntro;
   const textBody = [
     hello,
     "",
-    copy.intro,
-    inviteUrl,
+    intro,
+    ...(inviteUrl ? [inviteUrl] : []),
     "",
     `${copy.receipt} — ${copy.order} ${orderId}`,
     ...rows.map(([title, price]) => `${title} : ${price}`),
@@ -55,16 +63,17 @@ function confirmationEmail({ orderId, order, inviteUrl }) {
   const html = `<div style="background:#F7F2EC;padding:24px 12px;font-family:Arial,sans-serif;font-size:16px;line-height:24px;color:#4B4242">
 <div style="max-width:520px;margin:0 auto;background:#fff;border-radius:16px;padding:28px 24px">
 <p style="margin:0 0 16px">${escapeHtml(hello)}</p>
-<p style="margin:0 0 20px">${escapeHtml(copy.intro)}</p>
-<p style="margin:0 0 12px"><a href="${escapeHtml(inviteUrl)}" style="display:inline-block;background:#A1092B;color:#fff;text-decoration:none;font-weight:bold;border-radius:999px;padding:12px 24px">${escapeHtml(copy.cta)}</a></p>
-<p style="margin:0 0 28px;font-size:14px;word-break:break-all">${escapeHtml(inviteUrl)}</p>
+<p style="margin:0 0 20px">${escapeHtml(intro)}</p>
+${inviteUrl ? `<p style="margin:0 0 12px"><a href="${escapeHtml(inviteUrl)}" style="display:inline-block;background:#A1092B;color:#fff;text-decoration:none;font-weight:bold;border-radius:999px;padding:12px 24px">${escapeHtml(copy.cta)}</a></p>
+<p style="margin:0 0 28px;font-size:14px;word-break:break-all">${escapeHtml(inviteUrl)}</p>` : ""}
 <h2 style="margin:0 0 4px;font-size:18px">${escapeHtml(copy.receipt)}</h2>
 <p style="margin:0 0 12px;font-size:14px;color:#78716C">${escapeHtml(copy.order)} ${escapeHtml(orderId)}</p>
 <table width="100%" cellspacing="0" cellpadding="0" style="font-size:14px">${rows.map((r) => row(r)).join("")}${row([copy.total, total], true)}</table>
 <p style="margin:24px 0 0">${escapeHtml(copy.help)}</p>
 </div></div>`;
 
-  return { to: [order.customer.email], message: { subject: copy.subject, text: textBody, html } };
+  const subject = inviteUrl ? copy.subject : copy.receivedSubject;
+  return { to: [order.customer.email], message: { subject, text: textBody, html } };
 }
 
 module.exports = { confirmationEmail };

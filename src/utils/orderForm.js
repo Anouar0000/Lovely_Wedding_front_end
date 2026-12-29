@@ -37,53 +37,9 @@ export function validateForm(schema, values, today) {
   return errors;
 }
 
-/** invitation_data: filled-in values only, trimmed, keyed by placeholder key. */
-export function toInvitationData(schema, values) {
-  const data = {};
-  schema.forEach(({ key }) => {
-    const value = (values[key] || "").trim();
-    if (value) data[key] = value;
-  });
-  return data;
-}
-
-/* ---- Draft kept on the device ---- */
+/* ---- Draft kept on the device (written by utils/extrasForm.js) ---- */
 
 const draftKey = (slug) => `order_draft_${slug}`;
-
-export function readOrderDraft(slug, schema, knownExtraIds) {
-  try {
-    const raw = JSON.parse(window.localStorage.getItem(draftKey(slug)));
-    if (!raw) return null;
-    const values = {};
-    schema.forEach(({ key }) => {
-      const value = raw.values?.[key];
-      if (typeof value === "string" && value) values[key] = value;
-    });
-    const savedExtras = Array.isArray(raw.extraIds) ? raw.extraIds : [];
-    const extraIds = knownExtraIds.filter((id) => savedExtras.includes(id));
-    return Object.keys(values).length || extraIds.length ? { values, extraIds } : null;
-  } catch {
-    return null;
-  }
-}
-
-export function saveOrderDraft(slug, schema, values, extraIds) {
-  const write = (v) =>
-    window.localStorage.setItem(draftKey(slug), JSON.stringify({ values: v, extraIds }));
-  try {
-    write(values);
-  } catch {
-    // Storage full: photos are the heavy part, keep the texts at least
-    try {
-      const texts = { ...values };
-      schema.filter((f) => f.type === "image").forEach((f) => delete texts[f.key]);
-      write(texts);
-    } catch {
-      /* storage blocked: the form still works, without a draft */
-    }
-  }
-}
 
 /** To call once the payment has succeeded (KAN-8). */
 export function clearOrderDraft(slug) {

@@ -42,17 +42,24 @@ function watchSimulatedOrder(saved, onOrder) {
     extras: saved.extraIds,
     totals: { subtotal: saved.expectedTotal },
     customer: saved.customer,
+    publish_mode: saved.planId === "essentiel" ? "automatic" : "designer",
   };
   onOrder({ ...base, status: "pending_payment" });
+  // Signature / Sur Mesure: paid, then a designer takes over (nothing published)
+  const designer = saved.planId !== "essentiel";
   const timer = setTimeout(
     () =>
-      onOrder({
-        ...base,
-        status: "published",
-        paid_at: paidAt,
-        published_at: { toMillis: () => saved.startedAt + 4000 },
-        invite_path: `/digital-invitation/${saved.templateId}`,
-      }),
+      onOrder(
+        designer
+          ? { ...base, status: "paid", paid_at: paidAt, publish_mode: "designer" }
+          : {
+              ...base,
+              status: "published",
+              paid_at: paidAt,
+              published_at: { toMillis: () => saved.startedAt + 4000 },
+              invite_path: `/digital-invitation/${saved.templateId}`,
+            }
+      ),
     4000
   );
   return () => clearTimeout(timer);

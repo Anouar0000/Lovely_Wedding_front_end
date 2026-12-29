@@ -3,13 +3,7 @@ import path from "path";
 import { DIGITAL_EXTRAS, DIGITAL_PACKS, getOrderFormExtras } from "../data/digital/orderAddons";
 import { FIELD_GROUPS, getOrderFormSchema } from "../data/digital/orderFormSchema";
 import { STRINGS } from "../i18n/strings";
-import {
-  readOrderDraft,
-  saveOrderDraft,
-  todayIso,
-  toInvitationData,
-  validateForm,
-} from "./orderForm";
+import { clearOrderDraft, todayIso, validateForm } from "./orderForm";
 
 const PAGES = {
   "sidi-bousaid": "SidiBouSaid",
@@ -43,13 +37,11 @@ test.each(Object.entries(PAGES))("%s: only asks for data the template renders", 
     .forEach((f) => expect(source).toContain(f.key));
 });
 
-test("every extra has a name and description in both languages", () => {
-  DIGITAL_EXTRAS.forEach(({ id }) =>
-    ["fr", "en"].forEach((lang) => {
-      expect(STRINGS[lang][`extra.${id}.name`]).toBeTruthy();
-      expect(STRINGS[lang][`extra.${id}.description`]).toBeTruthy();
-    })
-  );
+test("every extra has a name and a description", () => {
+  DIGITAL_EXTRAS.forEach(({ label, desc }) => {
+    expect(label).toBeTruthy();
+    expect(desc).toBeTruthy();
+  });
 });
 
 test("express delivery is not sold with a self-serve pack", () => {
@@ -92,29 +84,10 @@ describe("validation", () => {
   });
 });
 
-describe("draft", () => {
-  const schema = getOrderFormSchema("celestial");
-  beforeEach(() => window.localStorage.clear());
-
-  test("restores known fields and extras only", () => {
-    saveOrderDraft("celestial", schema, { partner1: "Lina", old: "x" }, ["gift", "gone"]);
-    expect(readOrderDraft("celestial", schema, ["gift"])).toEqual({
-      values: { partner1: "Lina" },
-      extraIds: ["gift"],
-    });
-    expect(readOrderDraft("bridgerton", schema, ["gift"])).toBeNull();
-  });
-
-  test("ignores a corrupted draft", () => {
-    window.localStorage.setItem("order_draft_celestial", "{oops");
-    expect(readOrderDraft("celestial", schema, [])).toBeNull();
-  });
-
-  test("invitation data drops empty values", () => {
-    expect(toInvitationData(schema, { partner1: " Lina ", partner2: "" })).toEqual({
-      partner1: "Lina",
-    });
-  });
+test("the draft is cleared once paid", () => {
+  window.localStorage.setItem("order_draft_celestial", "{}");
+  clearOrderDraft("celestial");
+  expect(window.localStorage.getItem("order_draft_celestial")).toBeNull();
 });
 
 test("the server checks orders with the same fields as the form", () => {

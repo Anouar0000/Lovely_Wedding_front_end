@@ -1,24 +1,62 @@
 import React, { useEffect, useState } from "react";
 import { Link, Navigate, useParams } from "react-router-dom";
+import { FiCheck } from "react-icons/fi";
 import { useAuth } from "../components/auth/AuthProvider";
-import {
-  orderCardClass,
-  orderHeadingClass,
-  orderSubmitClass,
-} from "../components/digital/OrderSummary";
+import DigitalHomeFooter from "../components/home/DigitalHomeFooter";
 import SiteHeader from "../components/navigation/SiteHeader";
+import {
+  Divider,
+  OrderLayout,
+  RecapLine,
+  RecapTotal,
+  cardClass,
+  ctaClass,
+  ghostButtonClass,
+  sectionTitleClass,
+} from "../components/digital/orderDesign";
 import { CONTACT_DELAY_HOURS, SIGNATURE_DELIVERY_DAYS } from "../config/business";
+import { DIGITAL_EXTRAS, DIGITAL_PACKS } from "../data/digital/orderAddons";
 import { useT } from "../i18n/useT";
 import { track } from "../lib/analytics";
 import { watchOrder } from "../services/essentielCheckout";
 import { CHECKOUT_PATH, clearCheckout, oncePerOrder } from "../utils/checkout";
 import { clearOrderDraft } from "../utils/orderForm";
+import { DIGITAL_PRODUCTS } from "./DigitalProductDetailPage";
 
 const SLOW_AFTER_MS = 45000;
-const titleClass = "font-lora text-[28px] font-medium leading-9 lg:text-[36px] lg:leading-[44px]";
-const bodyClass = "mt-3 text-[16px] leading-6";
-const outlineClass =
-  "inline-flex min-h-[48px] items-center justify-center rounded-full border border-lw-primary bg-white px-5 text-[16px] font-bold text-lw-primary";
+const bodyClass = "mt-3 font-glacial text-[15px] leading-[22px] text-[#6E625C]";
+const stepHeadingClass = "font-lora text-[22px] font-normal leading-[29px] text-[#3A2E2A]";
+
+function PaidBadge() {
+  const t = useT();
+  return (
+    <p className="inline-flex items-center gap-2 font-glacial text-[10.5px] font-bold uppercase leading-[13px] tracking-[0.04em] text-lw-primary">
+      <span className="flex size-6 items-center justify-center rounded-full bg-[#A1092B] text-white">
+        <FiCheck className="size-3.5" strokeWidth={2.5} aria-hidden />
+      </span>
+      {t("confirm.paid_badge")}
+    </p>
+  );
+}
+
+function NextSteps({ steps }) {
+  const t = useT();
+  return (
+    <section className={`${cardClass} mt-6`}>
+      <h2 className={stepHeadingClass}>{t("confirm.next.title")}</h2>
+      <ol className="mt-5 space-y-4">
+        {steps.map((text, index) => (
+          <li key={text} className="flex gap-3.5">
+            <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-[#F7F2EC] font-lora text-[14px] font-bold text-[#8E0B29]">
+              {index + 1}
+            </span>
+            <span className="pt-1 font-glacial text-[15px] leading-[21px] text-[#3A2E2A]">{text}</span>
+          </li>
+        ))}
+      </ol>
+    </section>
+  );
+}
 
 function EssentielPublished({ order }) {
   const t = useT();
@@ -55,27 +93,35 @@ function EssentielPublished({ order }) {
 
   return (
     <>
-      <h1 className={titleClass}>{t("confirm.essentiel.title")}</h1>
+      <PaidBadge />
+      <h1 className={`${sectionTitleClass} mt-4`}>{t("confirm.essentiel.title")}</h1>
       <p className={bodyClass}>{t("confirm.essentiel.body", { email: order.customer.email })}</p>
 
-      <section className={`${orderCardClass} mt-6`}>
-        <p className="select-all break-all text-[16px] font-bold leading-6">{url}</p>
-        <div className="mt-5 flex flex-col gap-3 sm:flex-row">
+      <section className={`${cardClass} mt-6`}>
+        <p className="font-glacial text-[10.5px] font-bold uppercase leading-[13px] tracking-[0.04em] text-[#9E8B84]">
+          {t("confirm.essentiel.link_label")}
+        </p>
+        <p className="mt-2 select-all break-all border-b border-[#DFD4C9] pb-2 font-lora text-[18px] leading-[26px] text-[#3A2E2A]">
+          {url}
+        </p>
+        <div className="mt-6 flex flex-col gap-3 sm:flex-row">
           <a
             href={url}
             target="_blank"
             rel="noopener noreferrer"
-            className={`${orderSubmitClass} inline-flex`}
+            className={`${ctaClass} sm:w-auto sm:px-8`}
           >
             {t("confirm.essentiel.cta.view")}
           </a>
-          <button type="button" onClick={copy} className={outlineClass}>
+          <button type="button" onClick={copy} className={`${ghostButtonClass} h-[56px] px-6`}>
             <span aria-live="polite">
               {t(copied ? "confirm.essentiel.copied" : "confirm.essentiel.cta.copy")}
             </span>
           </button>
         </div>
-        <h2 className="mt-7 font-lora text-[18px] leading-6">{t("confirm.essentiel.share")}</h2>
+        <h2 className="mt-8 font-glacial text-[14.5px] font-bold leading-[18px] text-[#3A2E2A]">
+          {t("confirm.essentiel.share")}
+        </h2>
         <div className="mt-3 flex flex-wrap gap-3">
           {channels.map(({ id, label, href }) => (
             <a
@@ -84,7 +130,7 @@ function EssentielPublished({ order }) {
               target={id === "whatsapp" ? "_blank" : undefined}
               rel="noopener noreferrer"
               onClick={() => track("confirmation_shared", { channel: id })}
-              className={outlineClass}
+              className={ghostButtonClass}
             >
               {label}
             </a>
@@ -92,14 +138,7 @@ function EssentielPublished({ order }) {
         </div>
       </section>
 
-      <section className={`${orderCardClass} mt-5`}>
-        <h2 className={orderHeadingClass}>{t("confirm.next.title")}</h2>
-        <ol className="mt-3 list-decimal space-y-2 pl-5 text-[16px] leading-6">
-          {[1, 2, 3].map((step) => (
-            <li key={step}>{t(`confirm.essentiel.next.${step}`)}</li>
-          ))}
-        </ol>
-      </section>
+      <NextSteps steps={[1, 2, 3].map((step) => t(`confirm.essentiel.next.${step}`))} />
     </>
   );
 }
@@ -112,12 +151,12 @@ function Finalising() {
     return () => clearTimeout(timer);
   }, []);
   return (
-    <div role="status" className="py-16 text-center">
+    <div role="status" className={`${cardClass} mt-2 text-center`}>
       <span
         aria-hidden
-        className="mx-auto block size-10 animate-spin rounded-full border-4 border-[#E8E0D8] border-t-lw-primary motion-reduce:animate-none"
+        className="mx-auto block size-10 animate-spin rounded-full border-4 border-[#EDE3DC] border-t-[#A1092B] motion-reduce:animate-none"
       />
-      <p className="mt-6 font-lora text-[22px] leading-8">{t("confirm.finalising")}</p>
+      <p className="mt-6 font-lora text-[22px] leading-8 text-[#3A2E2A]">{t("confirm.finalising")}</p>
       {slow ? <p className={bodyClass}>{t("confirm.finalising_slow")}</p> : null}
     </div>
   );
@@ -126,26 +165,31 @@ function Finalising() {
 function MessageWithLink({ textKey, to, linkKey }) {
   const t = useT();
   return (
-    <div className="py-10">
-      <p className="text-[18px] leading-7">{t(textKey)}</p>
-      <Link to={to} className={`${orderSubmitClass} mt-6 inline-flex`}>
+    <div className={`${cardClass} mt-2`}>
+      <p className="font-lora text-[20px] leading-[28px] text-[#3A2E2A]">{t(textKey)}</p>
+      <Link to={to} className={`${ctaClass} mt-6 sm:w-auto sm:px-8`}>
         {t(linkKey)}
       </Link>
     </div>
   );
 }
 
-/** Signature and Sur Mesure: what happens next. Their own flow doesn't change. */
-function DesignerNext({ planId }) {
+/** Signature and Sur Mesure: what happens next. Once paid here, a designer takes over. */
+function DesignerNext({ planId, order }) {
   const t = useT();
   const isSignature = planId === "signature";
   const name = isSignature ? "confirm.signature" : "confirm.surmesure";
   const delaysKnown = CONTACT_DELAY_HOURS && (!isSignature || SIGNATURE_DELIVERY_DAYS);
+  const paid = Boolean(order?.flow && order.paid_at);
   return (
     <>
-      <h1 className={titleClass}>{t(`${name}.title`)}</h1>
-      <section className={`${orderCardClass} mt-6`}>
-        <h2 className={orderHeadingClass}>{t("confirm.next.title")}</h2>
+      {paid ? <PaidBadge /> : null}
+      <h1 className={`${sectionTitleClass} ${paid ? "mt-4" : ""}`}>{t(`${name}.title`)}</h1>
+      {paid ? (
+        <p className={bodyClass}>{t("confirm.designer.paid", { email: order.customer.email })}</p>
+      ) : null}
+      <section className={`${cardClass} mt-6`}>
+        <h2 className={stepHeadingClass}>{t("confirm.next.title")}</h2>
         <p className={bodyClass}>
           {t(`${name}.${delaysKnown ? "body" : "body_no_delay"}`, {
             hours: CONTACT_DELAY_HOURS,
@@ -153,6 +197,49 @@ function DesignerNext({ planId }) {
           })}
         </p>
       </section>
+    </>
+  );
+}
+
+/** What was paid, in the same summary column as the order steps. */
+function PaidSummary({ order }) {
+  const t = useT();
+  const money = (amount) => t("order.price", { amount });
+  const product = Object.values(DIGITAL_PRODUCTS).find((p) => p.slug === order.template_id);
+  const plan = DIGITAL_PACKS[order.plan_id];
+  const extras = (order.extras || []).map((item) => {
+    const id = typeof item === "string" ? item : item.extra_id;
+    const extra = DIGITAL_EXTRAS.find((e) => e.id === id);
+    return { id, label: extra?.label || id, price: item.price_snapshot ?? extra?.price };
+  });
+  return (
+    <>
+      <h2 className="font-lora text-[26px] font-normal leading-[33px] text-[#3A2E2A]">
+        {t("checkout.summary.title")}
+      </h2>
+      <p className="mt-2 font-glacial text-[13px] leading-[16px] text-[#766B65]">
+        {t("confirm.order_number", { id: order.id.slice(0, 8).toUpperCase() })}
+      </p>
+      <Divider />
+      <div className="space-y-5">
+        <RecapLine
+          label={`${t("checkout.summary.model", { name: product?.name || order.template_id })}${
+            plan ? ` — ${plan.label}` : ""
+          }`}
+          amount={order.plan_price_snapshot ? money(order.plan_price_snapshot) : ""}
+          notes={[t("checkout.summary.one_time")]}
+        />
+        {extras.map((extra) => (
+          <RecapLine
+            key={extra.id}
+            label={extra.label}
+            amount={extra.price === undefined ? "" : money(extra.price)}
+            notes={[t("checkout.summary.extra")]}
+          />
+        ))}
+      </div>
+      <Divider className="my-6" />
+      <RecapTotal label={t("confirm.total_paid")} amount={money(order.totals.subtotal)} />
     </>
   );
 }
@@ -184,7 +271,7 @@ function useOrderMilestones(order) {
   }, [order]);
 }
 
-/** /commande/confirmation/:orderId follows the order live: it updates by itself. */
+/** Step 4, /commande/confirmation/:orderId, follows the order live: it updates by itself. */
 function OrderSuccessPage() {
   const { orderId } = useParams();
   const { loading: authLoading } = useAuth();
@@ -198,6 +285,7 @@ function OrderSuccessPage() {
   useOrderMilestones(order);
 
   const planId = order?.plan_id || order?.items?.find((item) => item.meta?.pack)?.meta.pack;
+  const designer = planId === "signature" || planId === "sur-mesure";
   let content;
   if (order === undefined) {
     content = <div className="py-40" aria-busy />;
@@ -212,30 +300,34 @@ function OrderSuccessPage() {
   } else if (order.published_at) {
     content = <EssentielPublished order={order} />;
   } else if (order.flow) {
-    content =
-      order.status === "failed" ? (
+    if (order.status === "failed") {
+      content = (
         <MessageWithLink
           textKey="error.payment_failed"
           to={CHECKOUT_PATH}
           linkKey="confirm.retry_payment"
         />
-      ) : (
-        <Finalising />
       );
-  } else if (planId === "signature" || planId === "sur-mesure") {
+    } else if (order.paid_at && order.publish_mode === "designer") {
+      content = <DesignerNext planId={planId} order={order} />;
+    } else {
+      content = <Finalising />;
+    }
+  } else if (designer) {
     content = <DesignerNext planId={planId} />;
   } else {
     // Orders from before this flow, and printed invitations, keep their page
     return <Navigate to={`/order-confirmation/${orderId}`} replace />;
   }
 
+  const showSummary = Boolean(order?.flow && order.paid_at && order.totals);
   return (
-    <div className="flex min-h-screen flex-col bg-[#F7F2EC] font-glacial text-[#4B4242]">
-      <SiteHeader />
-      <main className="mx-auto w-full max-w-[428px] flex-1 px-4 pb-16 pt-8 md:max-w-2xl lg:pt-14">
-        {content}
-      </main>
-    </div>
+    <OrderLayout
+      header={<SiteHeader />}
+      footer={<DigitalHomeFooter />}
+      main={<div className="lg:pt-2">{content}</div>}
+      aside={showSummary ? <PaidSummary order={order} /> : null}
+    />
   );
 }
 
