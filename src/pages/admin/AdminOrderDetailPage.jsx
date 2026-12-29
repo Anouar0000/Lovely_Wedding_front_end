@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import { FiArrowLeft, FiTrash2 } from "react-icons/fi";
 import { isAbortError } from "../../lib/firebase";
 import {
+  ADMIN_ORDER_STATUSES,
   deleteOrder,
   getOrderById,
   ORDER_STATUS_LABELS,
@@ -131,7 +132,7 @@ function AdminOrderDetailPage() {
             onChange={(e) => setStatus(e.target.value)}
             className="rounded-[5px] border border-[#E8E0D8] px-3 py-2 text-sm outline-none focus:border-[#A97C72]"
           >
-            {Object.values(ORDER_STATUSES).map((s) => (
+            {[...new Set([order.status, ...ADMIN_ORDER_STATUSES])].map((s) => (
               <option key={s} value={s}>
                 {ORDER_STATUS_LABELS[s] || s}
               </option>
@@ -146,6 +147,21 @@ function AdminOrderDetailPage() {
             Enregistrer
           </button>
         </div>
+        {order.invite_slug ? (
+          <a
+            href={`/e/${order.invite_slug}`}
+            target="_blank"
+            rel="noreferrer"
+            className="mt-3 inline-block text-sm font-semibold text-[#A97C72] hover:underline"
+          >
+            Voir l&apos;invitation publiée automatiquement
+          </a>
+        ) : null}
+        {order.duplicate_payment_refs?.length ? (
+          <p className="mt-3 text-sm font-semibold text-red-700">
+            Payée deux fois : paiement Flouci à rembourser {order.duplicate_payment_refs.join(", ")}
+          </p>
+        ) : null}
       </section>
 
       <section className="mt-4 rounded-[8px] border border-[#E8E0D8] bg-white p-5">

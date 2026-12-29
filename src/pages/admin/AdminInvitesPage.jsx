@@ -331,6 +331,11 @@ function AdminInvitesPage() {
                     >
                       {isPublished ? "published" : "draft"}
                     </span>
+                    {invite.autoPublished ? (
+                      <span className="mt-1 block text-xs text-[#7D6E66]">
+                        Publiée automatiquement · lecture seule
+                      </span>
+                    ) : null}
                   </span>
                   <div className="flex flex-wrap gap-2">
                     <Link
@@ -340,6 +345,7 @@ function AdminInvitesPage() {
                     >
                       <FiUsers aria-hidden />
                     </Link>
+                    {invite.autoPublished ? null : (
                     <Link
                       to={`/dashboard/invitations/${invite.id}/edit`}
                       className="inline-flex h-10 w-10 items-center justify-center rounded-[5px] border border-[#E8E0D8] text-[#4B4242] hover:border-[#A97C72]"
@@ -347,6 +353,7 @@ function AdminInvitesPage() {
                     >
                       <FiEdit2 aria-hidden />
                     </Link>
+                    )}
                     <Link
                       to={`/dashboard/invitations/${invite.id}/preview`}
                       target="_blank"
@@ -356,7 +363,7 @@ function AdminInvitesPage() {
                     >
                       <FiEye aria-hidden />
                     </Link>
-                    {!isPublished ? (
+                    {invite.autoPublished ? null : !isPublished ? (
                       <button
                         type="button"
                         onClick={() => handlePublish(invite)}
@@ -386,6 +393,7 @@ function AdminInvitesPage() {
                     >
                       {copiedId === invite.id ? <FiCheck aria-hidden /> : <FiCopy aria-hidden />}
                     </button>
+                    {invite.autoPublished ? null : (
                     <button
                       type="button"
                       onClick={() => handleDelete(invite)}
@@ -395,6 +403,7 @@ function AdminInvitesPage() {
                     >
                       <FiTrash2 aria-hidden />
                     </button>
+                    )}
                   </div>
                 </div>
               );

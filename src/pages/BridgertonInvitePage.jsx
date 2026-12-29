@@ -35,6 +35,7 @@ import statueDoodle from "../assets/digital/bridgerton/statue-doodle.png";
 import venuePhoto from "../assets/digital/bridgerton/venue-photo.png";
 import flourishBorder from "../assets/digital/bridgerton/flourish-border.svg";
 import laceSeal from "../assets/digital/bridgerton/lace-seal.svg";
+import { fitFontSize } from "../utils/fitText";
 
 const CANVAS_WIDTH = 430;
 const CANVAS_HEIGHT = 3243;
@@ -219,7 +220,7 @@ export default function BridgertonInvitePage({
   const coupleText = (() => {
     if (!currentInvite.coupleNames) return "Karim\n&\nAzza";
     if (currentInvite.coupleNames.includes("\n")) return currentInvite.coupleNames;
-    const parts = currentInvite.coupleNames.split(/&|and|\+/i).map((s) => s.trim());
+    const parts = currentInvite.coupleNames.split(/\s*(?:&|\+|\band\b)\s*/i).map((s) => s.trim());
     if (parts.length >= 2) {
       return `${parts[0]}\n&\n${parts[1]}`;
     }
@@ -644,14 +645,15 @@ export default function BridgertonInvitePage({
           style={makeSelectable(
             "hero-names",
             figmaBox({
-              x: 137,
+              // Wider than the design's 157px, same centre: long names stay inside the photo frame
+              x: 60,
               y: 269,
-              width: 157,
+              width: 311,
               height: 134,
               zIndex: 4,
               extra: {
                 fontFamily: FONT_SCRIPT,
-                fontSize: "40px",
+                fontSize: `${fitFontSize(40, coupleText, 10)}px`,
                 lineHeight: "44px",
                 letterSpacing: "2px",
                 textAlign: "center",

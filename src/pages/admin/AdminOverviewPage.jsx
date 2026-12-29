@@ -25,6 +25,7 @@ import {
 import { isAbortError } from "../../lib/firebase";
 import { listAllDigitalInvites } from "../../services/digitalInvites";
 import {
+  isOrderPaid,
   listAllOrders,
   ORDER_STATUS_LABELS,
   ORDER_STATUSES,
@@ -40,6 +41,8 @@ const SUB = "#7D6E66";
 const STATUS_COLORS = {
   [ORDER_STATUSES.PENDING_PAYMENT]: "#E8B84A",
   [ORDER_STATUSES.PAID]: "#5B8F6B",
+  [ORDER_STATUSES.PUBLISHED]: "#3F7D8C",
+  [ORDER_STATUSES.FAILED]: "#8C6A6A",
   [ORDER_STATUSES.FULFILLED]: "#A97C72",
   [ORDER_STATUSES.CANCELLED]: "#C45C5C",
 };
@@ -179,9 +182,7 @@ function AdminOverviewPage() {
   const stats = useMemo(() => {
     const invitesPublished = invites.filter((i) => i.status === "published").length;
     const invitesDraft = invites.filter((i) => i.status !== "published").length;
-    const ordersPaid = orders.filter(
-      (o) => o.status === ORDER_STATUSES.PAID || o.status === ORDER_STATUSES.FULFILLED
-    );
+    const ordersPaid = orders.filter(isOrderPaid);
     const ordersPending = orders.filter((o) => o.status === ORDER_STATUSES.PENDING_PAYMENT);
     const revenue = ordersPaid.reduce((sum, o) => sum + orderTotal(o), 0);
     const clients = users.filter((u) => u.role !== "admin").length;
@@ -213,12 +214,7 @@ function AdminOverviewPage() {
     }
     const map = Object.fromEntries(weeks.map((w) => [w.key, w]));
     orders.forEach((order) => {
-      if (
-        order.status !== ORDER_STATUSES.PAID &&
-        order.status !== ORDER_STATUSES.FULFILLED
-      ) {
-        return;
-      }
+      if (!isOrderPaid(order)) return;
       const date = toDate(order.createdAt);
       if (!date) return;
       const key = weekKey(date);
@@ -233,12 +229,7 @@ function AdminOverviewPage() {
   }, [orders]);
 
   const statusChart = useMemo(() => {
-    const counts = {
-      [ORDER_STATUSES.PENDING_PAYMENT]: 0,
-      [ORDER_STATUSES.PAID]: 0,
-      [ORDER_STATUSES.FULFILLED]: 0,
-      [ORDER_STATUSES.CANCELLED]: 0,
-    };
+    const counts = Object.fromEntries(Object.values(ORDER_STATUSES).map((s) => [s, 0]));
     orders.forEach((o) => {
       if (counts[o.status] !== undefined) counts[o.status] += 1;
     });

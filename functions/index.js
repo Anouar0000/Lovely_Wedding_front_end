@@ -1,9 +1,12 @@
-const { onCall, HttpsError } = require("firebase-functions/v2/https");
+const { onCall, onRequest, HttpsError } = require("firebase-functions/v2/https");
+const logger = require("firebase-functions/logger");
 const { setGlobalOptions } = require("firebase-functions/v2");
 const { defineSecret } = require("firebase-functions/params");
 const { initializeApp } = require("firebase-admin/app");
 const { getFirestore, FieldValue } = require("firebase-admin/firestore");
 const { computeTrustedOrderItems } = require("./orderPricing");
+const { createEssentielService, ESSENTIEL_FLOW } = require("./essentiel");
+const { createFlouciClient, isValidSignature } = require("./flouci");
 
 initializeApp();
 setGlobalOptions({ region: "europe-west1" });
@@ -191,6 +194,9 @@ exports.createFlouciPayment = onCall(
     if (order?.status === "paid") {
       throw new HttpsError("failed-precondition", "Order already paid.");
     }
+    if (order?.flow === ESSENTIEL_FLOW) {
+      throw new HttpsError("failed-precondition", "Use startEssentielCheckout for this order.");
+    }
 
     const amount = toMillimes(order?.totals?.subtotal);
     const { publicKey, privateKey } = getFlouciKeys();
@@ -325,5 +331,55 @@ exports.verifyFlouciPayment = onCall(
       paid,
       status: status || "UNKNOWN",
     };
+  }
+);
+
+/* ---- Self-serve Essentiel (KAN-8) ---- */
+
+const essentiel = createEssentielService({
+  db,
+  flouci: createFlouciClient(getFlouciKeys),
+  webhookUrl: `https://europe-west1-${process.env.GCLOUD_PROJECT}.cloudfunctions.net/flouciWebhook`,
+  log: logger,
+});
+
+exports.startEssentielCheckout = onCall(
+  { secrets: [flouciPublicKey, flouciPrivateKey] },
+  async (request) => {
+    assertSafeRedirect(request.data?.origin, "origin");
+    const { origin } = new URL(request.data.origin);
+    try {
+      return await essentiel.start(request.data, { uid: request.auth?.uid || null, origin });
+    } catch (err) {
+      if (err.reason) throw new HttpsError(err.code, err.reason, { reason: err.reason });
+      logger.error("Essentiel checkout failed", err);
+      throw new HttpsError("internal", "Checkout failed.");
+    }
+  }
+);
+
+/**
+ * Called by Flouci (signed). The only place that confirms a payment: the
+ * browser coming back from Flouci proves nothing. Any answer other than 2xx
+ * makes Flouci call again later.
+ */
+exports.flouciWebhook = onRequest(
+  { secrets: [flouciPublicKey, flouciPrivateKey] },
+  async (req, res) => {
+    const { privateKey } = getFlouciKeys();
+    if (
+      req.method !== "POST" ||
+      !isValidSignature(req.rawBody, req.get("X-Flouci-Signature"), privateKey)
+    ) {
+      res.status(401).send("Invalid signature");
+      return;
+    }
+    try {
+      await essentiel.handleWebhook(req.body);
+      res.status(200).send("ok");
+    } catch (err) {
+      logger.error("Flouci webhook failed", err);
+      res.status(500).send("retry");
+    }
   }
 );

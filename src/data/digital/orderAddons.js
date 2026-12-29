@@ -5,6 +5,8 @@ export const DIGITAL_PACKS = {
     badge: "INSTANTANÉE",
     desc: "Instantanée · 6 sections · 1 langue",
     price: 99,
+    flowType: "self_serve",
+    isActive: true,
   },
   signature: {
     id: "signature",
@@ -12,6 +14,8 @@ export const DIGITAL_PACKS = {
     badge: "LE PLUS CHOISI",
     desc: "2 langues · Retouchée par graphiste · Save The Date",
     price: 175,
+    flowType: "designer_review",
+    isActive: true,
   },
   "sur-mesure": {
     id: "sur-mesure",
@@ -19,6 +23,8 @@ export const DIGITAL_PACKS = {
     badge: "EXPÉRIENCE VIP",
     desc: "Création unique · Designer dédié · 3 langues · Monogramme",
     price: 275,
+    flowType: "consultation",
+    isActive: true,
   },
 };
 
@@ -66,6 +72,14 @@ export const DIGITAL_SECTIONS = [
   { id: "gallery", label: "Section Galerie", price: 30 },
   { id: "rsvp", label: "Section RSVP+", price: 20 },
 ];
+
+/**
+ * Extras offered in the order form. Express delivery is left out of self-serve
+ * packs: those invitations are online in minutes anyway.
+ */
+export function getOrderFormExtras(pack) {
+  return DIGITAL_EXTRAS.filter((e) => e.id !== "express" || pack.flowType !== "self_serve");
+}
 
 export function resolveDigitalPack(packId) {
   return DIGITAL_PACKS[packId] || DIGITAL_PACKS.essentiel;

@@ -1,5 +1,5 @@
 import React, { Suspense, lazy } from 'react';
-import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
+import { BrowserRouter as Router, Navigate, Routes, Route, useParams, useSearchParams } from 'react-router-dom';
 import { AuthProvider } from './components/auth/AuthProvider';
 import { CartProvider } from './context/CartContext';
 import { FavoritesProvider } from './context/FavoritesContext';
@@ -24,6 +24,8 @@ const CelestialInvitePage = lazy(() => import('./pages/CelestialInvitePage'));
 const Roaring20sInvitePage = lazy(() => import('./pages/Roaring20sInvitePage'));
 const SharedDigitalInvitePage = lazy(() => import('./pages/SharedDigitalInvitePage'));
 const AdminLayout = lazy(() => import('./components/admin/AdminLayout'));
+const CheckoutOrderPage = lazy(() => import('./pages/CheckoutOrderPage'));
+const OrderSuccessPage = lazy(() => import('./pages/OrderSuccessPage'));
 const LoginPage = lazy(() => import('./pages/LoginPage'));
 const SignUpPage = lazy(() => import('./pages/SignUpPage'));
 const AdminOverviewPage = lazy(() => import('./pages/admin/AdminOverviewPage'));
@@ -40,6 +42,7 @@ const DigitalInviteEditorPage = lazy(() => import('./pages/DigitalInviteEditorPa
 const InvitationModelPage = lazy(() => import('./pages/InvitationModelPage'));
 const DigitalProductDetailPage = lazy(() => import('./pages/DigitalProductDetailPage'));
 const DigitalExtrasPage = lazy(() => import('./pages/DigitalExtrasPage'));
+const InvitePreviewFramePage = lazy(() => import('./pages/InvitePreviewFramePage'));
 const DigitalRecapPage = lazy(() => import('./pages/DigitalRecapPage'));
 const DigitalMerciPage = lazy(() => import('./pages/DigitalMerciPage'));
 const PersonalizeInvitationPage = lazy(() => import('./pages/PersonalizeInvitationPage'));
@@ -49,6 +52,13 @@ const CheckoutPage = lazy(() => import('./pages/CheckoutPage'));
 const OrderConfirmationPage = lazy(() => import('./pages/OrderConfirmationPage'));
 const PaymentResultPage = lazy(() => import('./pages/PaymentResultPage'));
 const TestPDFDownload = lazy(() => import('./pages/TestPDFDownload'));
+
+/** Keeps the chosen plan: ?plan=signature → state.pack on the extras page. */
+function OrderFormRedirect() {
+  const { slug } = useParams();
+  const [searchParams] = useSearchParams();
+  return <Navigate to={`/invitations-digital/${slug}/extras`} state={{ pack: searchParams.get('plan') }} replace />;
+}
 
 function RouteFallback() {
   return (
@@ -74,6 +84,8 @@ function App() {
             <Route path="/invitations-digital" element={<InvitationsDigitalPage />} />
             <Route path="/invitations-digital/e/:slug" element={<SharedDigitalInvitePage />} />
             <Route path="/invitations-digital/:slug/extras" element={<DigitalExtrasPage />} />
+            {/* Old order-form address (KAN-7): the form is now the extras page */}
+            <Route path="/invitations-digital/:slug/commander" element={<OrderFormRedirect />} />
             <Route path="/invitations-digital/:slug/checkout" element={<DigitalRecapPage />} />
             <Route path="/invitations-digital/:slug/merci" element={<DigitalMerciPage />} />
             <Route path="/invitations-digital/:slug" element={<DigitalProductDetailPage />} />
@@ -92,6 +104,10 @@ function App() {
             <Route path="/cart" element={<CartPage />} />
             <Route path="/favoris" element={<FavoritesPage />} />
             <Route path="/checkout" element={<CheckoutPage />} />
+            <Route path="/commande/paiement" element={<CheckoutOrderPage />} />
+            {/* Inside the preview iframe only (KAN-9) */}
+            <Route path="/apercu-invitation" element={<InvitePreviewFramePage />} />
+            <Route path="/commande/confirmation/:orderId" element={<OrderSuccessPage />} />
             <Route path="/payment/result" element={<PaymentResultPage />} />
             <Route path="/order-confirmation/:orderId" element={<OrderConfirmationPage />} />
             <Route
