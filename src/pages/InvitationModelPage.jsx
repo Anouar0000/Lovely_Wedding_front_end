@@ -10,7 +10,7 @@ import {
 } from "react-icons/fi";
 import SiteHeader from "../components/navigation/SiteHeader";
 import DigitalHomeFooter from "../components/home/DigitalHomeFooter";
-import ReviewsSection from "../components/home/ReviewsSection";
+import ReviewsSection, { STANDARD_REVIEWS_COUNT } from "../components/home/ReviewsSection";
 import WriteReviewModal from "../components/catalog/WriteReviewModal";
 import FavoritesHeartIcon from "../components/icons/FavoritesHeartIcon";
 import {
@@ -25,9 +25,8 @@ import { useFavorites } from "../context/FavoritesContext";
 import { isFirebaseConfigured } from "../lib/firebase";
 import {
   createProductReview,
-  DEFAULT_PRODUCT_REVIEWS,
-  ensureDefaultProductReviews,
   listProductReviews,
+  normalizeReviewSlug,
 } from "../services/productReviews";
 
 const FIGMA = "/assets/home-physical/figma";
@@ -140,11 +139,12 @@ function InvitationModelPage() {
   const [popup, setPopup] = useState(null);
   const [openAcc, setOpenAcc] = useState(-1);
   const [heroSlide, setHeroSlide] = useState(0);
-  const [reviews, setReviews] = useState(DEFAULT_PRODUCT_REVIEWS);
+  const [reviews, setReviews] = useState([]);
   const [reviewOpen, setReviewOpen] = useState(false);
 
   const popupRef = useRef(null);
   const reviewsRef = useRef(null);
+  const reviewProductSlug = normalizeReviewSlug(catalogProductId || model?.name || resolvedName);
 
   useEffect(() => {
     setHeroSlide(0);
@@ -153,22 +153,25 @@ function InvitationModelPage() {
   useEffect(() => {
     let active = true;
     const loadReviews = async () => {
-      if (!isFirebaseConfigured) {
-        if (active) setReviews(DEFAULT_PRODUCT_REVIEWS);
+      if (!isFirebaseConfigured || !reviewProductSlug) {
+        if (active) setReviews([]);
         return;
       }
       try {
-        const items = await ensureDefaultProductReviews();
-        if (active) setReviews(items.length ? items : await listProductReviews());
+        const items = await listProductReviews({
+          productSlug: reviewProductSlug,
+          productType: "physical",
+        });
+        if (active) setReviews(items);
       } catch {
-        if (active) setReviews(DEFAULT_PRODUCT_REVIEWS);
+        if (active) setReviews([]);
       }
     };
     loadReviews();
     return () => {
       active = false;
     };
-  }, []);
+  }, [reviewProductSlug]);
 
   const unitPrice = Number(model?.price) || UNIT_PRICE;
   const imageSrc = useMemo(() => {
@@ -436,7 +439,7 @@ function InvitationModelPage() {
                     }
                     className="font-lora text-[18px] font-medium leading-none text-lw-primary underline underline-offset-2 transition-opacity hover:opacity-80"
                   >
-                    {reviews.length} Avis
+                    {reviews.length + STANDARD_REVIEWS_COUNT} Avis
                   </button>
                 </div>
 
@@ -550,11 +553,12 @@ function InvitationModelPage() {
           </div>
         </section>
 
-        {/* Reviews Band — même design Témoignages / Lettres d'amour que la page d'accueil */}
+        {/* Reviews Band — avis standards + nouveaux avis propres à ce modèle uniquement */}
         <ReviewsSection
           sectionRef={reviewsRef}
           sectionId="avis"
           customReviews={reviews}
+          includeStandardReviews
           ctaLabel="Écrire un avis"
           onCtaClick={() => setReviewOpen(true)}
         />
@@ -752,21 +756,16 @@ function InvitationModelPage() {
         onClose={() => setReviewOpen(false)}
         productName={model?.name || ""}
         onSubmit={async (review) => {
-          const optimistic = { ...review, id: `local-${Date.now()}` };
-          setReviews((prev) => [optimistic, ...prev]);
-          if (!isFirebaseConfigured) return;
-          try {
-            const saved = await createProductReview({
-              ...review,
-              productSlug: catalogProductId || model?.name || "",
-              productType: "physical",
-            });
-            setReviews((prev) =>
-              prev.map((item) => (item.id === optimistic.id ? saved : item))
-            );
-          } catch {
-            /* garde l’avis local si Firestore échoue */
+          if (!isFirebaseConfigured) {
+            setReviews((prev) => [{ ...review, id: `local-${Date.now()}` }, ...prev]);
+            return;
           }
+          const saved = await createProductReview({
+            ...review,
+            productSlug: reviewProductSlug,
+            productType: "physical",
+          });
+          setReviews((prev) => [saved, ...prev]);
         }}
       />
     </>

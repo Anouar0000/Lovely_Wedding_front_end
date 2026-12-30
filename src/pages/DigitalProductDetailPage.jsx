@@ -11,7 +11,7 @@ import {
 } from "react-icons/fi";
 import SiteHeader from "../components/navigation/SiteHeader";
 import DigitalHomeFooter from "../components/home/DigitalHomeFooter";
-import ReviewsSection from "../components/home/ReviewsSection";
+import ReviewsSection, { STANDARD_REVIEWS_COUNT } from "../components/home/ReviewsSection";
 import { PacksComparisonTable, ShiningStarsOverlay } from "../components/home/PacksSection";
 import {
   DIGITAL_CATALOG_PRODUCTS,
@@ -25,8 +25,6 @@ import WriteReviewModal from "../components/catalog/WriteReviewModal";
 import { isFirebaseConfigured } from "../lib/firebase";
 import {
   createProductReview,
-  DEFAULT_PRODUCT_REVIEWS,
-  ensureDefaultProductReviews,
   listProductReviews,
 } from "../services/productReviews";
 
@@ -203,7 +201,7 @@ function DigitalProductDetailPage() {
   const [packId, setPackId] = useState("signature");
   const [openAcc, setOpenAcc] = useState(-1);
   const [heroSlide, setHeroSlide] = useState(0);
-  const [reviews, setReviews] = useState(DEFAULT_PRODUCT_REVIEWS);
+  const [reviews, setReviews] = useState([]);
   const [reviewOpen, setReviewOpen] = useState(false);
 
   const [isPlayingVideo, setIsPlayingVideo] = useState(false);
@@ -222,21 +220,24 @@ function DigitalProductDetailPage() {
     let active = true;
     const loadReviews = async () => {
       if (!isFirebaseConfigured) {
-        if (active) setReviews(DEFAULT_PRODUCT_REVIEWS);
+        if (active) setReviews([]);
         return;
       }
       try {
-        const items = await ensureDefaultProductReviews();
-        if (active) setReviews(items.length ? items : await listProductReviews());
+        const items = await listProductReviews({
+          productSlug: product.slug,
+          productType: "digital",
+        });
+        if (active) setReviews(items);
       } catch {
-        if (active) setReviews(DEFAULT_PRODUCT_REVIEWS);
+        if (active) setReviews([]);
       }
     };
     loadReviews();
     return () => {
       active = false;
     };
-  }, []);
+  }, [product.slug]);
 
   const selectedPack = useMemo(
     () => PACKS.find((p) => p.id === packId) || PACKS[1],
@@ -680,7 +681,7 @@ function DigitalProductDetailPage() {
                     }
                     className="font-lora text-[18px] font-medium leading-none text-lw-primary underline underline-offset-2 transition-opacity hover:opacity-80"
                   >
-                    {reviews.length} Avis
+                    {reviews.length + STANDARD_REVIEWS_COUNT} Avis
                   </button>
                 </div>
 
@@ -860,11 +861,12 @@ function DigitalProductDetailPage() {
           </div>
         </section>
 
-        {/* Reviews Band — même design Témoignages / Lettres d'amour que la page d'accueil */}
+        {/* Reviews Band — avis standards + nouveaux avis propres à ce modèle uniquement */}
         <ReviewsSection
           sectionRef={reviewsRef}
           sectionId="avis"
           customReviews={reviews}
+          includeStandardReviews
           ctaLabel="Écrire un avis"
           onCtaClick={() => setReviewOpen(true)}
         />
@@ -929,21 +931,16 @@ function DigitalProductDetailPage() {
         onClose={() => setReviewOpen(false)}
         productName={product.name}
         onSubmit={async (review) => {
-          const optimistic = { ...review, id: `local-${Date.now()}` };
-          setReviews((prev) => [optimistic, ...prev]);
-          if (!isFirebaseConfigured) return;
-          try {
-            const saved = await createProductReview({
-              ...review,
-              productSlug: product.slug,
-              productType: "digital",
-            });
-            setReviews((prev) =>
-              prev.map((item) => (item.id === optimistic.id ? saved : item))
-            );
-          } catch {
-            /* garde l’avis local si Firestore échoue */
+          if (!isFirebaseConfigured) {
+            setReviews((prev) => [{ ...review, id: `local-${Date.now()}` }, ...prev]);
+            return;
           }
+          const saved = await createProductReview({
+            ...review,
+            productSlug: product.slug,
+            productType: "digital",
+          });
+          setReviews((prev) => [saved, ...prev]);
         }}
       />
     </>

@@ -156,18 +156,26 @@ function ReviewBriefCard({ review, opened, onOpen }) {
   );
 }
 
+export const STANDARD_REVIEWS_COUNT = REVIEWS.length;
+
 /** Témoignages / Lettres d'amour — Mobile carousel + rose (Figma 2239:1139..1217) · Desktop 3 cartes */
 function ReviewsSection({
   sectionId = "our-story",
   sectionRef = null,
   customReviews = null,
+  includeStandardReviews = false,
   ctaLabel = "Lire tous les avis",
   ctaHref = "#communaute",
   onCtaClick = null,
 } = {}) {
-  const items =
-    Array.isArray(customReviews) && customReviews.length > 0
-      ? customReviews.map(normalizeReview)
+  const normalizedCustom = Array.isArray(customReviews)
+    ? customReviews.map(normalizeReview)
+    : [];
+
+  const items = includeStandardReviews
+    ? [...normalizedCustom, ...REVIEWS]
+    : normalizedCustom.length > 0
+      ? normalizedCustom
       : REVIEWS;
 
   const [openedIds, setOpenedIds] = useState(() =>

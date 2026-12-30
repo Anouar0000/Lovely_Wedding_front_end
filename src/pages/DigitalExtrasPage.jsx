@@ -78,9 +78,9 @@ const DETAIL_MAX = {
 };
 
 const nameInputClass =
-  "mt-1.5 w-full bg-transparent pb-1.5 font-lora text-[22px] font-normal leading-[30px] text-[#3A2E2A] placeholder:text-[#3A2E2A]/45 transition-colors focus:border-[#8E0B29] focus:outline-none sm:text-[26px] sm:leading-[33px]";
+  "mt-1.5 w-full bg-transparent pb-1.5 font-lora text-[22px] font-normal leading-[30px] text-[#3A2E2A] placeholder:text-[#78716C] transition-colors focus:border-[#8E0B29] focus:outline-none sm:text-[26px] sm:leading-[33px]";
 const ceremonyInputClass =
-  "min-w-0 border-b border-[#DFD4C9] bg-transparent pb-1.5 font-glacial text-[16px] text-[#3A2E2A] placeholder:text-[#9E8B84] focus:border-[#8E0B29] focus:outline-none";
+  "min-w-0 border-b border-[#DFD4C9] bg-transparent pb-1.5 font-glacial text-[16px] text-[#3A2E2A] placeholder:text-[#78716C] focus:border-[#8E0B29] focus:outline-none";
 
 function ExtraIcon({ type }) {
   switch (type) {
@@ -774,7 +774,7 @@ function DigitalExtrasPage() {
                   <h2 className="font-lora text-[22px] font-normal leading-[29px] text-[#3A2E2A]">
                     Les détails de votre modèle
                   </h2>
-                  <p className="mt-1 font-glacial text-[13px] leading-[18px] text-[#766B65]">
+                  <p className="mt-1 font-glacial text-[13px] leading-[18px] text-[#78716C]">
                     Ils s&apos;affichent tels quels sur votre invitation, en ligne juste après le
                     paiement.
                   </p>
@@ -798,7 +798,7 @@ function DigitalExtrasPage() {
                   <p className="font-glacial text-[12.5px] font-bold leading-[17px] text-[#8E0B29]">
                     ✦ Pas besoin de tout préparer maintenant : vous enverrez vos photos,
                   </p>
-                  <p className="pl-3.5 font-glacial text-[12.5px] font-normal leading-[17px] text-[#6E625C]">
+                  <p className="pl-3.5 font-glacial text-[12.5px] font-normal leading-[17px] text-[#78716C]">
                     programme &amp; musique directement à votre designer juste après.
                   </p>
                 </div>

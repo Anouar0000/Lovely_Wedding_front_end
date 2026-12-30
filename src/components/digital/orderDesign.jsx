@@ -5,11 +5,11 @@ import React from "react";
  * Two columns on desktop: #F7F2EC form on the left, #EDE3DC summary on the right.
  */
 export const labelClass =
-  "block font-glacial text-[10.5px] font-bold uppercase leading-[13px] tracking-[0.04em] text-[#9E8B84]";
+  "block font-glacial text-[10.5px] font-bold uppercase leading-[13px] tracking-[0.04em] text-[#78716C]";
 
 // 16px text: iOS zooms into smaller inputs
 export const underlineInputClass =
-  "mt-2 w-full min-w-0 appearance-none rounded-none border-b bg-transparent pb-2 font-glacial text-[16px] font-normal leading-[19px] text-[#3A2E2A] placeholder:text-[#3A2E2A]/45 transition-colors focus:border-[#8E0B29] focus:outline-none";
+  "mt-2 w-full min-w-0 appearance-none rounded-none border-b bg-transparent pb-2 font-glacial text-[16px] font-normal leading-[19px] text-[#3A2E2A] placeholder:text-[#78716C] transition-colors focus:border-[#8E0B29] focus:outline-none";
 
 export const borderClass = (error) => (error ? "border-[#8E0B29]" : "border-[#DFD4C9]");
 
