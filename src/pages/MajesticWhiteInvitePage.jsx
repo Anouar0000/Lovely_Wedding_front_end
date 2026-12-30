@@ -54,6 +54,17 @@ const MAJESTIC_PACK_RANGES = [
   { id: "footer", y0: 3869, y1: CANVAS_HEIGHT },
 ];
 
+// invite.singleCelebration: the second event is left out and its space closed
+// (an ID that is never active is packed away like a hidden section)
+const SINGLE_CELEBRATION_RANGES = MAJESTIC_PACK_RANGES.flatMap((range) =>
+  range.id === "celebrations"
+    ? [
+        { ...range, y1: 2370 },
+        { id: "second-celebration", y0: 2370, y1: range.y1 },
+      ]
+    : [range]
+);
+
 // Colors
 const COLOR_WHITE = "#FFFFFF";
 const COLOR_TAUPE = "#977F6D";
@@ -93,7 +104,10 @@ export default function MajesticWhiteInvitePage({
     template: currentInvite?.template || templateConfig.id,
   };
   const { shifts: packShifts, packedHeight, collapsed: packCollapsed } =
-    getAbsoluteSectionPacking(sectionInvite, MAJESTIC_PACK_RANGES);
+    getAbsoluteSectionPacking(
+      sectionInvite,
+      currentInvite.singleCelebration ? SINGLE_CELEBRATION_RANGES : MAJESTIC_PACK_RANGES
+    );
   const showAmbientPearls = packCollapsed === 0;
   const overrides = currentInvite.styleOverrides || {};
 
@@ -269,6 +283,13 @@ export default function MajesticWhiteInvitePage({
 
   // Dynamic values
   const coupleNames = currentInvite.coupleNames || "Damon & Alice";
+  const initials = coupleNames.split("&").map((name) => name.trim().charAt(0).toUpperCase());
+  const monogramSrc =
+    overrides["hero-monogram"]?.image ||
+    overrides["hero-monogram"]?.url ||
+    currentInvite.monogramImg ||
+    // The drawn logo reads "D A"
+    (initials.join("") === "DA" ? monogramLogo : "");
   const eventDate = currentInvite.eventDate || "2026-09-15";
 
   // Format date as "15 . 09 . 2026"
@@ -537,16 +558,29 @@ export default function MajesticWhiteInvitePage({
               },
             })}
           >
-            <img
-              src={
-                overrides["hero-monogram"]?.image ||
-                overrides["hero-monogram"]?.url ||
-                currentInvite.monogramImg ||
-                monogramLogo
-              }
-              alt="Damon & Alice Monogram"
-              style={{ width: "100%", height: "100%", objectFit: "contain" }}
-            />
+            {monogramSrc ? (
+              <img
+                src={monogramSrc}
+                alt=""
+                style={{ width: "100%", height: "100%", objectFit: "contain" }}
+              />
+            ) : (
+              // Same staggered layout as the logo
+              <div
+                style={{
+                  position: "relative",
+                  width: "100%",
+                  height: "100%",
+                  fontFamily: FONT_SLOOP,
+                  fontSize: "84px",
+                  lineHeight: 1,
+                  color: COLOR_TAUPE,
+                }}
+              >
+                <span style={{ position: "absolute", left: 10, top: -8 }}>{initials[0]}</span>
+                <span style={{ position: "absolute", right: 10, bottom: -8 }}>{initials[1]}</span>
+              </div>
+            )}
           </div>
 
           {/* Date: "15 . 09 . 2026" (y: 415 optical match, x: 121, 188 x 27) */}
@@ -1183,6 +1217,8 @@ export default function MajesticWhiteInvitePage({
             Open In Maps
           </a>
 
+          {currentInvite.singleCelebration ? null : (
+          <>
           {/* Subtitle 2 (y: 2370, x: 82, 266 x 47) */}
           <div
             id="preview-el-celebration2-subtitle"
@@ -1326,6 +1362,8 @@ export default function MajesticWhiteInvitePage({
           >
             Open In Maps
           </a>
+          </>
+          )}
           </div>
           ) : null}
 

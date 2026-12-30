@@ -43,6 +43,7 @@ import stripesBottom from "../assets/digital/club-capri/stripes-bottom.svg";
 import arrowDownSvg from "../assets/digital/club-capri/arrow-down.svg";
 import DigitalInviteEntrance from "../components/digital/DigitalInviteEntrance";
 import AudioPlayer from "../components/audio/AudioPlayer";
+import { fitFontSize } from "../utils/fitText";
 
 const ENTRANCE_VIDEO = "/assets/digital/club-capri/entrance.mp4";
 
@@ -415,7 +416,7 @@ function ClubCapriInvitePage({
       stampA: stampCocktailImg,
       stampB: stampCapriImg,
     },
-  ];
+  ].slice(0, invite.singleCelebration ? 1 : 2);
 
   const handleRsvpSubmit = async (event) => {
     event.preventDefault();
@@ -568,25 +569,25 @@ function ClubCapriInvitePage({
 
         {/* Names — Figma x:125 / x:219 y:201 */}
         <div
-          className="lw-capri-reveal absolute left-[125px] top-[201px] z-[4] flex h-[40px] w-[73px] items-center justify-center"
+          className="lw-capri-reveal absolute left-[116px] top-[201px] z-[4] flex h-[40px] w-[90px] items-center justify-center"
           style={{ "--lw-reveal-delay": "0.2s" }}
         >
           {names.left.toLowerCase() === "chedy" ? (
             <img src={chedySvg} alt={names.left} className="block h-[12px] w-[47px] max-w-none" draggable={false} />
           ) : (
-            <span className="text-[14px] uppercase leading-none tracking-[0.05em]" style={{ color: C.soft }}>
+            <span className="whitespace-nowrap uppercase leading-none tracking-[0.05em]" style={{ color: C.soft, fontSize: fitFontSize(14, names.left, 9) }}>
               {names.left}
             </span>
           )}
         </div>
         <div
-          className="lw-capri-reveal absolute left-[219px] top-[201px] z-[4] flex h-[40px] w-[73px] items-center justify-center"
+          className="lw-capri-reveal absolute left-[210px] top-[201px] z-[4] flex h-[40px] w-[90px] items-center justify-center"
           style={{ "--lw-reveal-delay": "0.32s" }}
         >
           {names.right.toLowerCase() === "hela" ? (
             <img src={helaSvg} alt={names.right} className="block h-[12px] w-[37px] max-w-none" draggable={false} />
           ) : (
-            <span className="text-[14px] uppercase leading-none tracking-[0.05em]" style={{ color: C.soft }}>
+            <span className="whitespace-nowrap uppercase leading-none tracking-[0.05em]" style={{ color: C.soft, fontSize: fitFontSize(14, names.right, 9) }}>
               {names.right}
             </span>
           )}

@@ -20,6 +20,7 @@ import rect118 from "../assets/digital/sidi-bousaid/exported/rect-118.png";
 import rect119 from "../assets/digital/sidi-bousaid/exported/rect-119.png";
 import rect120 from "../assets/digital/sidi-bousaid/exported/rect-120.png";
 import rect121 from "../assets/digital/sidi-bousaid/exported/rect-121.png";
+import { fitFontSize } from "../utils/fitText";
 
 /** Welcome / ouverture — même pattern Capri & Sakura */
 const ENTRANCE_VIDEO = "/assets/digital/sidi-bousaid/entrance.mp4";
@@ -399,6 +400,11 @@ function SidiBouSaidInvitePage({
   }, [effectiveEventDate]);
   const rsvpDeadline = useMemo(() => getRsvpDeadline(effectiveEventDate), [effectiveEventDate]);
   const names = useMemo(() => getNames(invite.coupleNames), [invite.coupleNames]);
+  // Long names: smaller text, and the month / year beside the second name move outwards
+  const heroNameSize = fitFontSize(46, `${names.firstName}\n${names.secondName}`, 11);
+  const secondNameHalf = (names.secondName.length * 0.42 * heroNameSize) / 2;
+  const heroDateLeft = secondNameHalf > 60 ? Math.max(4, 215 - secondNameHalf - 8 - 75) : 80;
+  const heroDateRight = secondNameHalf > 60 ? Math.min(351, 215 + secondNameHalf + 8) : 275;
   const countdown = useMemo(() => getCountdownParts(effectiveEventDate), [effectiveEventDate]);
 
   useEffect(() => {
@@ -544,14 +550,14 @@ function SidiBouSaidInvitePage({
                 </div>
 
                 {/* Names */}
-                {textLayer({ left: 85, top: 168, width: 260, fontSize: 46, lineHeight: 46, family: "Cormorant Infant, serif", color: "#fff", children: `${names.firstName}\n${names.secondName}` })}
+                {textLayer({ left: 85, top: 168, width: 260, fontSize: heroNameSize, lineHeight: 46, family: "Cormorant Infant, serif", color: "#fff", children: `${names.firstName}\n${names.secondName}` })}
 
                 {/* Subtitle */}
                 {textLayer({ left: 85, top: 285, width: 260, fontSize: 16, lineHeight: 18, family: "Cormorant Infant, serif", color: "#fff", letterSpacing: "0.1em", children: "Welcome To Our\nMediterranean Abode" })}
 
                 {/* Dates Left and Right */}
-                {textLayer({ left: 80, top: 216, width: 75, fontSize: 17, lineHeight: 18, family: "Cormorant Infant, serif", style: "italic", color: "#fff", transform: "uppercase", letterSpacing: "0.15em", align: "right", children: dateParts.month })}
-                {textLayer({ left: 275, top: 216, width: 75, fontSize: 17, lineHeight: 18, family: "Cormorant Infant, serif", style: "italic", color: "#fff", transform: "uppercase", letterSpacing: "0.15em", align: "left", children: dateParts.year })}
+                {textLayer({ left: heroDateLeft, top: 216, width: 75, fontSize: 17, lineHeight: 18, family: "Cormorant Infant, serif", style: "italic", color: "#fff", transform: "uppercase", letterSpacing: "0.15em", align: "right", children: dateParts.month })}
+                {textLayer({ left: heroDateRight, top: 216, width: 75, fontSize: 17, lineHeight: 18, family: "Cormorant Infant, serif", style: "italic", color: "#fff", transform: "uppercase", letterSpacing: "0.15em", align: "left", children: dateParts.year })}
 
                 {/* Scroll down button */}
                 <button
@@ -831,7 +837,7 @@ function SidiBouSaidInvitePage({
 
                   <div style={{ display: "flex", flexDirection: "column", alignItems: "center", marginTop: "40px" }}>
                     <span style={{ fontFamily: "Cormorant Infant, serif", fontSize: `clamp(10px, calc(${(13 / pageWidth) * 100} * var(--vwu, 1vw)), 13px)`, color: blue, letterSpacing: "0.15em", textTransform: "uppercase", textAlign: "center", lineHeight: "1.4", whiteSpace: "pre-wrap" }}>{`${event.venue || ""}\n${event.city || ""}`}</span>
-                    <span style={{ fontFamily: "Gulzar, serif", fontSize: `clamp(14px, calc(${(18 / pageWidth) * 100} * var(--vwu, 1vw)), 18px)`, color: blue, textAlign: "center", marginTop: "10px", lineHeight: "1.4" }}>{getArabicVenueAndCity(event.venue, event.city)}</span>
+                    <span style={{ fontFamily: "Gulzar, serif", fontSize: `clamp(14px, calc(${(18 / pageWidth) * 100} * var(--vwu, 1vw)), 18px)`, color: blue, textAlign: "center", marginTop: "10px", lineHeight: "1.4" }}>{event.venueAr ?? getArabicVenueAndCity(event.venue, event.city)}</span>
                   </div>
 
                   <button

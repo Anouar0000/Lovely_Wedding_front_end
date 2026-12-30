@@ -154,6 +154,25 @@ export const digitalInviteTemplates = [
   },
 ];
 
+/** The demo content shown on each template's page (the editor's `defaults` can be blank). */
+const TEMPLATE_SAMPLES = Object.fromEntries(
+  [
+    clubCapriTemplate,
+    dolceVitaTemplate,
+    sakuraKoiTemplate,
+    sidiBouSaidTemplate,
+    bridgertonTemplate,
+    majesticWhiteTemplate,
+    brezzaMarinaTemplate,
+    celestialTemplate,
+    roaring20sTemplate,
+  ].map((template) => [template.id, template.sample || template.defaults || {}])
+);
+
+export function getDigitalInviteTemplateSample(templateId) {
+  return TEMPLATE_SAMPLES[templateId] || {};
+}
+
 export function getDigitalInviteTemplate(templateId) {
   return digitalInviteTemplates.find((template) => template.id === templateId) || null;
 }

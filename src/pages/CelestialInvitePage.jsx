@@ -43,6 +43,7 @@ import principlesTitleSvg from "../assets/digital/celestial/svg_text/principles-
 import rsvpTitleSvg from "../assets/digital/celestial/svg_text/rsvp-title.svg";
 import untillInfinitySvg from "../assets/digital/celestial/svg_text/untill-infinity.svg";
 import footerNamesSvg from "../assets/digital/celestial/svg_text/footer-names.svg";
+import { fitFontSize } from "../utils/fitText";
 
 const CANVAS_WIDTH = 430;
 const CANVAS_HEIGHT = 4604;
@@ -521,7 +522,7 @@ export default function CelestialInvitePage({
                 ...getStyle("hero-names", {
                   fontFamily: FONT_ONIROM,
                   fontWeight: 400,
-                  fontSize: "22px",
+                  fontSize: `${fitFontSize(22, `${groomName}\n${brideName}`, 7)}px`,
                   lineHeight: "1.15",
                   letterSpacing: "0.1333em",
                   textAlign: "center",
