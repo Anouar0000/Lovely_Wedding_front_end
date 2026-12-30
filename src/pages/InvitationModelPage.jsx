@@ -1,13 +1,27 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
-import { FiChevronDown, FiStar, FiX } from "react-icons/fi";
+import {
+  FiCheck,
+  FiChevronDown,
+  FiClock,
+  FiLayers,
+  FiShield,
+  FiX,
+} from "react-icons/fi";
 import SiteHeader from "../components/navigation/SiteHeader";
 import DigitalHomeFooter from "../components/home/DigitalHomeFooter";
+import ReviewsSection from "../components/home/ReviewsSection";
 import WriteReviewModal from "../components/catalog/WriteReviewModal";
+import FavoritesHeartIcon from "../components/icons/FavoritesHeartIcon";
+import {
+  PHYSICAL_CATALOG_PRODUCTS,
+  PhysicalCatalogCard,
+} from "../components/physical/PhysicalCatalogCard";
 import {
   PERSONALIZE_CARD_BACK,
   PERSONALIZE_CARD_FRONT,
 } from "../components/home/homePhysicalAssets";
+import { useFavorites } from "../context/FavoritesContext";
 import { isFirebaseConfigured } from "../lib/firebase";
 import {
   createProductReview,
@@ -31,34 +45,34 @@ const FORMAT_OPTIONS = [
 
 const MOTIF_OPTIONS = ["Bagues Or", "Bagues Doré", "Fleurs Blanches", "Motif Classique"];
 
-const ACCORDIONS = [
+const TRUST_HIGHLIGHTS = [
   {
-    title: "Comment ça marche",
-    body: "Choisissez quantité, format et motif, puis validez votre commande. Nous préparons l'invitation pour vous.",
+    icon: FiClock,
+    title: "Impression 7–14j",
+    subLines: ["Façonnage artisanal", "en atelier"],
   },
   {
-    title: "Délai de livraison",
-    body: "Impression et expédition sous 7 à 14 jours ouvrés après validation.",
+    icon: FiLayers,
+    title: "Papier premium",
+    subLines: ["300g texturé", "& enveloppes"],
   },
   {
-    title: "Ce qui est inclu",
-    body: "Invitation imprimée, enveloppe assortie et finitions selon le motif choisi.",
+    icon: FiShield,
+    title: "Aperçu validé",
+    subLines: ["Contrôle qualité", "avant impression"],
   },
-];
-
-const PHYSICAL_PRODUCTS = [
-  { id: "versailles", name: "Versailles", img: `${FIGMA}/catalog-4.png`, category: "Rustique", unitPrice: 1.5 },
-  { id: "sacre-coeur", name: "Sacré cœur", img: `${FIGMA}/catalog-1.png`, category: "Outeya", unitPrice: 1.5 },
-  { id: "aime", name: "Aimé", img: `${FIGMA}/catalog-5.png`, category: "Cire", unitPrice: 1.5 },
-  { id: "passeport-rose", name: "Passeport Rosé", img: `${FIGMA}/catalog-2.png`, category: "Rustique", unitPrice: 1.5 },
-  { id: "rustique-3", name: "Rustique 3", img: `${FIGMA}/catalog-6.png`, category: "Rustique", unitPrice: 1.5 },
-  { id: "arabesque-1", name: "Arabesque 1", img: `${FIGMA}/catalog-3.png`, category: "Outeya", unitPrice: 1.5 },
 ];
 
 const CATALOG_BY_NAME = Object.fromEntries(
-  PHYSICAL_PRODUCTS.map((p) => [
+  PHYSICAL_CATALOG_PRODUCTS.map((p) => [
     p.name,
-    { id: p.id, img: p.img, category: p.category, unitPrice: p.unitPrice },
+    {
+      id: p.id,
+      img: p.img,
+      category: p.category,
+      unitPrice: p.unitPrice,
+      desc: p.desc,
+    },
   ]).concat([
     [
       "Passeport rosé",
@@ -67,18 +81,40 @@ const CATALOG_BY_NAME = Object.fromEntries(
         img: `${FIGMA}/catalog-2.png`,
         category: "Rustique",
         unitPrice: 1.5,
+        desc: "Format passeport original · teintes poudrées",
       },
     ],
   ])
 );
 
-/** Product overview physique — détails Figma (dropdowns + Personnalise) */
+function GoldStarsRow() {
+  return (
+    <span className="inline-flex items-center gap-0.5 text-[#D4A43C]" aria-hidden>
+      {Array.from({ length: 5 }).map((_, i) => (
+        <svg key={i} viewBox="0 0 16 16" className="h-[14px] w-[14px] fill-current">
+          <path d="M8 1.2l2.06 4.18 4.61.67-3.34 3.25.79 4.6L8 11.73l-4.12 2.17.79-4.6L1.33 6.05l4.61-.67L8 1.2z" />
+        </svg>
+      ))}
+    </span>
+  );
+}
+
+function formatDt(value) {
+  if (value == null) return "";
+  const formatted = value % 1 === 0 ? String(value) : value.toFixed(1).replace(".", ",");
+  return `${formatted} DT`;
+}
+
+/** Product overview physique — aligné sur DigitalProductDetailPage (Figma Product overview 2282:440) */
 function InvitationModelPage() {
   const location = useLocation();
   const navigate = useNavigate();
   const { modelName: routeName } = useParams();
-    const resolvedName = location.state?.model?.name || decodeURIComponent(routeName || "");
+  const { isFavorite, toggleFavorite } = useFavorites();
+
+  const resolvedName = location.state?.model?.name || decodeURIComponent(routeName || "");
   const catalogHit = CATALOG_BY_NAME[resolvedName];
+
   const model = useMemo(
     () =>
       location.state?.model ||
@@ -86,25 +122,33 @@ function InvitationModelPage() {
         ? {
             name: resolvedName,
             price: Number(catalogHit?.unitPrice) || UNIT_PRICE,
-            image: catalogHit?.img || `${FIGMA}/catalog-6.png`,
+            image: catalogHit?.img || `${FIGMA}/catalog-4.png`,
             templateId: resolvedName,
           }
         : null),
     [location.state?.model, resolvedName, catalogHit]
   );
+
   const selectedCategory =
     location.state?.selectedCategory || catalogHit?.category || "Rustique";
   const catalogProductId =
-    location.state?.productId || catalogHit?.id || model?.slug || null;
+    location.state?.productId || catalogHit?.id || model?.slug || resolvedName;
 
   const [qty, setQty] = useState(100);
   const [format, setFormat] = useState(FORMAT_OPTIONS[0]);
   const [motif, setMotif] = useState(MOTIF_OPTIONS[0]);
   const [popup, setPopup] = useState(null);
   const [openAcc, setOpenAcc] = useState(-1);
+  const [heroSlide, setHeroSlide] = useState(0);
   const [reviews, setReviews] = useState(DEFAULT_PRODUCT_REVIEWS);
   const [reviewOpen, setReviewOpen] = useState(false);
+
   const popupRef = useRef(null);
+  const reviewsRef = useRef(null);
+
+  useEffect(() => {
+    setHeroSlide(0);
+  }, [resolvedName]);
 
   useEffect(() => {
     let active = true;
@@ -128,20 +172,51 @@ function InvitationModelPage() {
 
   const unitPrice = Number(model?.price) || UNIT_PRICE;
   const imageSrc = useMemo(() => {
-    if (!model) return `${FIGMA}/catalog-6.png`;
-    return model.image || catalogHit?.img || `${FIGMA}/catalog-6.png`;
+    if (!model) return `${FIGMA}/catalog-4.png`;
+    return model.image || catalogHit?.img || `${FIGMA}/catalog-4.png`;
   }, [model, catalogHit]);
 
+  const heroSlides = useMemo(
+    () => [
+      { label: "Modèle", src: imageSrc, isFullPhoto: true },
+      { label: "Recto", src: model?.modelImage || PERSONALIZE_CARD_FRONT, isFullPhoto: false },
+      { label: "Verso", src: model?.modelImagep2 || PERSONALIZE_CARD_BACK, isFullPhoto: false },
+    ],
+    [imageSrc, model?.modelImage, model?.modelImagep2]
+  );
+
+  const activeSlide = heroSlides[heroSlide] || heroSlides[0];
   const total = qty ? qty * unitPrice : null;
   const isFormValid = Boolean(qty && format && motif);
+  const liked = isFavorite(catalogProductId);
 
-  const recommendations = useMemo(() => {
-    const sameCat = PHYSICAL_PRODUCTS.filter(
-      (p) => p.category === selectedCategory && p.name !== model?.name
-    );
-    const pool = sameCat.length >= 2 ? sameCat : PHYSICAL_PRODUCTS.filter((p) => p.name !== model?.name);
-    return pool.slice(0, 2);
-  }, [selectedCategory, model?.name]);
+  const description =
+    model?.description ||
+    catalogHit?.desc ||
+    "Un faire-part de mariage imprimé sur papier texturé haute qualité, façonné avec soin dans notre atelier avec enveloppes assorties.";
+
+  const recommendations = useMemo(
+    () => PHYSICAL_CATALOG_PRODUCTS.filter((p) => p.name !== model?.name).slice(0, 4),
+    [model?.name]
+  );
+
+  const accordions = useMemo(
+    () => [
+      {
+        title: `Ce qui est inclus dans ${model?.name || "ce modèle"}`,
+        body: "Invitation imprimée sur papier premium 300g, enveloppe assortie, mise en page personnalisée par notre atelier et finitions selon le motif choisi.",
+      },
+      {
+        title: "Comment se passe la personnalisation ?",
+        body: "Choisissez votre quantité, format et motif, puis personnalisez directement vos textes dans notre studio avant validation finale avec notre équipe.",
+      },
+      {
+        title: "Délais de livraison & contrôle qualité",
+        body: "Impression et façonnage artisanal sous 7 à 14 jours ouvrés après validation de votre bon à tirer. Livraison partout en Tunisie.",
+      },
+    ],
+    [model?.name]
+  );
 
   const closePopup = () => setPopup(null);
 
@@ -159,7 +234,8 @@ function InvitationModelPage() {
       state: {
         model: {
           name: p.name,
-          price: Number(p.unitPrice) || Number(p.price) || UNIT_PRICE,
+          price: Number(p.unitPrice) || UNIT_PRICE,
+          unitPrice: Number(p.unitPrice) || UNIT_PRICE,
           image: p.img,
           templateId: p.name,
         },
@@ -203,402 +279,496 @@ function InvitationModelPage() {
     );
   }
 
-  const rows = [
+  const configRows = [
     {
       key: "Quantité",
-      label: "Quantité :",
-      value: qty ? `${qty} (à ${unitPrice}DT l'unité)` : "Choisissez votre quantité",
-      muted: !qty,
+      label: "Quantité",
+      value: `${qty} invitations`,
+      sub: `${String(unitPrice).replace(".", ",")} DT / unité`,
+      rightLabel: formatDt(total),
     },
-    { key: "Format", label: "Format :", value: format, muted: false },
-    { key: "Motif", label: "Motif :", value: motif, muted: false },
+    {
+      key: "Format",
+      label: "Format",
+      value: format,
+      sub: "Papier premium 300g & enveloppe assortie",
+      rightLabel: "Modifier",
+    },
+    {
+      key: "Motif",
+      label: "Finition & Motif",
+      value: motif,
+      sub: "Détails façonnés en atelier",
+      rightLabel: "Modifier",
+    },
   ];
-
-  const orderSummary = (
-    <>
-      <div className="min-w-0">
-        <p className="truncate font-lora text-[16px] font-medium leading-6 text-lw-text">
-          {model.name}
-        </p>
-        <p className="mt-0.5 font-glacial text-[18px] font-bold leading-[24px] tracking-normal text-lw-text">
-          {total != null
-            ? `${total % 1 === 0 ? total : total.toFixed(1)}dt`
-            : `${unitPrice}dt`}
-        </p>
-      </div>
-      <button
-        type="button"
-        disabled={!isFormValid}
-        onClick={handlePersonalize}
-        className={`inline-flex h-[48px] shrink-0 items-center justify-center gap-2 rounded-full px-5 font-glacial text-[14px] font-semibold text-white ${
-          isFormValid
-            ? "bg-[#A97C72] hover:bg-[#966B62]"
-            : "cursor-not-allowed bg-[#D9D9D9]"
-        }`}
-      >
-        Passer la commande
-        <span aria-hidden>→</span>
-      </button>
-    </>
-  );
 
   return (
     <>
-    <div className="flex min-h-screen flex-col overflow-x-hidden bg-white pb-[max(96px,calc(72px+env(safe-area-inset-bottom,0px)))] font-glacial text-lw-text lg:pb-0">
-      <SiteHeader />
+      <div className="flex min-h-screen flex-col overflow-x-hidden bg-white pb-[max(96px,calc(72px+env(safe-area-inset-bottom,0px)))] font-glacial text-lw-text lg:pb-0">
+        <SiteHeader />
 
-      <nav className="mx-auto flex w-full max-w-[428px] flex-wrap items-center gap-x-2 gap-y-1 px-4 pt-6 text-[14px] text-lw-text lg:max-w-none lg:px-12 lg:pt-10 xl:px-[160px]">
-        <Link to="/imprimee" className="hover:text-lw-accent">
-          Accueil
-        </Link>
-        <span aria-hidden className="text-lw-muted">
-          ›
-        </span>
-        <Link to="/invitations-physique" className="hover:text-lw-accent">
-          Invitations Physique
-        </Link>
-        <span aria-hidden className="text-lw-muted">
-          ›
-        </span>
-        <Link
-          to="/invitations-physique"
-          state={{ filter: selectedCategory }}
-          className="hover:text-lw-accent"
-        >
-          {selectedCategory}
-        </Link>
-        <span aria-hidden className="text-lw-muted">
-          ›
-        </span>
-        <span className="font-bold">{model.name}</span>
-      </nav>
-
-      <div className="mx-auto w-full max-w-[428px] px-4 pb-0 pt-5 lg:max-w-none lg:px-12 lg:pb-0 lg:pt-8 xl:px-[160px]">
-        <div className="lg:grid lg:grid-cols-2 lg:items-start lg:gap-12">
-          <div>
-            <div className="mx-auto h-[537px] w-[396px] max-w-full overflow-hidden rounded-[20px] bg-[#fffaed] lg:mx-0">
-              <img src={imageSrc} alt={model.name} className="h-full w-full object-cover" />
-            </div>
-          </div>
-
-          <section className="mt-6 lg:mt-0">
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-              <h1 className="font-lora text-[28px] font-medium leading-[30px] tracking-[-0.28px] text-lw-text lg:text-[40px] lg:leading-tight">
-                {model.name}
-              </h1>
-              <p
-                className="inline-flex items-center gap-1 font-glacial text-[14px] text-lw-muted"
-                aria-label="Note 4,7 sur 5, 21 avis"
+        {/* Top Cream Product Overview Section — matching DigitalProductDetailPage */}
+        <section className="bg-[#F7F2EC] px-4 pb-12 pt-5 md:px-6 lg:px-12 lg:pb-20 lg:pt-8 xl:px-[160px]">
+          <div className="mx-auto w-full max-w-[428px] md:max-w-3xl lg:max-w-none">
+            {/* Breadcrumb */}
+            <nav className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[14px] leading-[18px] text-[#4B4242]">
+              <Link to="/imprimee" className="transition-colors hover:text-lw-primary">
+                Accueil
+              </Link>
+              <span aria-hidden>›</span>
+              <Link to="/invitations-physique" className="transition-colors hover:text-lw-primary">
+                Invitations Physique
+              </Link>
+              <span aria-hidden>›</span>
+              <Link
+                to="/invitations-physique"
+                state={{ filter: selectedCategory }}
+                className="transition-colors hover:text-lw-primary"
               >
-                <FiStar className="size-4 fill-[#E8B84A] text-[#E8B84A]" aria-hidden />
-                <span className="font-medium text-lw-text">4.7</span>
-                <span className="underline underline-offset-2">(21)</span>
-              </p>
-            </div>
+                {selectedCategory}
+              </Link>
+              <span aria-hidden>›</span>
+              <span className="font-bold text-[#4B4242]">{model.name}</span>
+            </nav>
 
-            <p className="mt-2 font-glacial text-[14px] leading-5 text-lw-muted">
-              Classic stationery-inspired design.
-            </p>
-
-            {/* Amount — Value: Lora Medium 22/34 -1% · Currency Sub 2 Glacial 16/24 #7D6E66 */}
-            <p className="mt-3 inline-flex items-baseline gap-1">
-              <span className="font-lora text-[22px] font-medium leading-[34px] tracking-[-0.01em] text-lw-text">
-                {unitPrice}
-              </span>
-              <span className="font-glacial text-[16px] font-normal leading-6 text-[#7D6E66]">
-                DT
-              </span>
-            </p>
-
-            <div className="mt-6 border-t border-[#E8E0D8]">
-              {rows.map((row) => (
-                <button
-                  key={row.key}
-                  type="button"
-                  onClick={() => setPopup(row.key)}
-                  className="flex w-full items-center justify-between gap-3 border-b border-[#E8E0D8] py-4 text-left"
-                >
-                  <span className="shrink-0 font-glacial text-[14px] font-bold text-lw-text">
-                    {row.label}
-                  </span>
-                  <span
-                    className={`flex min-w-0 items-center gap-2 font-glacial text-[14px] ${
-                      row.muted ? "text-lw-muted" : "text-lw-text"
-                    }`}
-                  >
-                    <span className="truncate">{row.value}</span>
-                    <FiChevronDown className="size-4 shrink-0" aria-hidden />
-                  </span>
-                </button>
-              ))}
-            </div>
-
-            {/* CTA toujours visible sous Motif (Safari iPhone : sticky parfois invisible) */}
-            <div className="mt-[18px] flex items-center justify-between gap-3">
-              {orderSummary}
-            </div>
-
-            {/* Accordéons + avis — fond beige Figma #F7F2EC */}
-            <div className="-mx-4 mt-8 bg-[#F7F2EC] px-4 pb-8 pt-2 lg:-mx-0 lg:rounded-[24px] lg:px-5">
+            {/* 2-Column Overview Grid (matching 526px gallery + details) */}
+            <div className="mt-6 lg:grid lg:grid-cols-[minmax(0,526px)_minmax(0,1fr)] lg:items-start lg:gap-12 xl:gap-[71px]">
+              {/* Left Gallery Column: #EDE3DC stage + thumbnails */}
               <div>
-                {ACCORDIONS.map((item, i) => {
-                  const open = openAcc === i;
-                  return (
-                    <div key={item.title} className="border-b border-[#E8E0D8]">
-                      <button
-                        type="button"
-                        className="flex w-full items-center justify-between gap-4 py-[18px] text-left font-glacial text-[14px] font-medium leading-5 text-lw-text"
-                        aria-expanded={open}
-                        onClick={() => setOpenAcc(open ? -1 : i)}
-                      >
-                        <span>{item.title}</span>
-                        <span
-                          className="flex size-5 shrink-0 items-center justify-center text-[20px] font-light leading-none text-lw-text"
-                          aria-hidden
-                        >
-                          {open ? "−" : "+"}
-                        </span>
-                      </button>
-                      {open ? (
-                        <p className="pb-4 font-glacial text-[14px] leading-5 text-[#7D6E66]">
-                          {item.body}
-                        </p>
-                      ) : null}
-                    </div>
-                  );
-                })}
-              </div>
-
-              <div className="mt-[52px] flex flex-col gap-[18px]">
-                {reviews.map((r, i) => (
-                  <article
-                    key={`${r.name}-${i}-${r.date}`}
-                    className="rounded-[24px] border border-[#C4A69C] bg-white px-5 py-5"
-                  >
-                    <div className="flex items-start justify-between gap-3">
-                      <p className="font-lora text-[18px] font-normal leading-[34px] tracking-[-0.18px] text-[#4B4242]">
-                        {r.name}
-                      </p>
-                      <div
-                        className="mt-2 flex shrink-0 gap-0 text-[12px] leading-none text-[#FFD220]"
-                        aria-label={`${r.rating || 5} étoiles`}
-                      >
-                        {Array.from({ length: 5 }).map((_, j) => (
-                          <span key={j} className={j < (r.rating || 5) ? "" : "text-[#E8E0D8]"}>
-                            ★
-                          </span>
-                        ))}
-                      </div>
-                    </div>
-                    <p className="font-glacial text-[14px] font-normal leading-[18px] text-[#78716C]">
-                      {r.meta}
-                    </p>
-                    <p className="mt-3 font-glacial text-[14px] font-normal leading-[18px] text-[#1C1917]">
-                      {r.text}
-                    </p>
-                    <p className="mt-4 font-glacial text-[12px] font-normal leading-6 text-[#A89F91]">
-                      {r.date}
-                    </p>
-                  </article>
-                ))}
-
-                <div className="flex justify-center pb-28 lg:pb-4">
+                <div className="relative flex aspect-[526/673] w-full items-center justify-center overflow-hidden rounded-[20px] bg-[#EDE3DC]">
+                  {/* Top-right Favorite button */}
                   <button
                     type="button"
-                    onClick={() => setReviewOpen(true)}
-                    className="inline-flex h-12 items-center justify-center rounded-full border border-[#A97C72] bg-transparent px-6 font-glacial text-[14px] font-bold leading-6 text-[#A97C72] hover:bg-white/60"
+                    aria-label={liked ? "Retirer des favoris" : "Ajouter aux favoris"}
+                    aria-pressed={liked}
+                    onClick={() =>
+                      toggleFavorite({
+                        id: catalogProductId,
+                        title: model.name,
+                        to: `/invitation-model/${encodeURIComponent(model.name)}`,
+                        image: imageSrc,
+                        productType: "print",
+                      })
+                    }
+                    className="absolute right-4 top-4 z-20 flex h-[38px] w-[38px] items-center justify-center rounded-full bg-white shadow-sm transition-transform duration-200 hover:scale-105 active:scale-95 lg:right-5 lg:top-5"
                   >
-                    Ecrire un avis
+                    <FavoritesHeartIcon width={16} height={14} filled={liked} />
                   </button>
+
+                  {activeSlide.isFullPhoto ? (
+                    <img
+                      src={activeSlide.src}
+                      alt={model.name}
+                      className="h-full w-full object-cover"
+                      draggable={false}
+                    />
+                  ) : (
+                    <div className="flex h-full w-full items-center justify-center p-8 lg:p-12">
+                      <img
+                        src={activeSlide.src}
+                        alt={`${model.name} — ${activeSlide.label}`}
+                        className="max-h-full max-w-full rounded-[6px] object-contain shadow-[0_24px_48px_-14px_rgba(51,43,41,0.32)]"
+                        draggable={false}
+                      />
+                    </div>
+                  )}
+                </div>
+
+                {/* Horizontal Thumbnail Strip Below Stage */}
+                <div
+                  className="mt-6 flex items-center justify-center gap-3"
+                  role="tablist"
+                  aria-label="Aperçus du modèle"
+                >
+                  {heroSlides.map((slide, i) => {
+                    const active = heroSlide === i;
+                    return (
+                      <button
+                        key={slide.label}
+                        type="button"
+                        role="tab"
+                        aria-selected={active}
+                        aria-label={slide.label}
+                        onClick={() => setHeroSlide(i)}
+                        className="group relative shrink-0 pb-2 focus-visible:outline-none"
+                      >
+                        <span
+                          className={`block h-[74px] w-[54px] overflow-hidden rounded-[8px] bg-white transition-all sm:h-[88px] sm:w-[68px] sm:rounded-[10px] ${
+                            active
+                              ? "border-[1.5px] border-lw-primary shadow-[0_4px_14px_rgba(161,9,43,0.18)]"
+                              : "border border-[#D8CEC4] opacity-85 group-hover:border-[#B5A8A0] group-hover:opacity-100"
+                          }`}
+                        >
+                          <img
+                            src={slide.src}
+                            alt=""
+                            draggable={false}
+                            className="h-full w-full object-cover"
+                          />
+                        </span>
+                        {active ? (
+                          <span className="pointer-events-none absolute bottom-0 left-1/2 flex h-[17px] min-w-[48px] -translate-x-1/2 items-center justify-center whitespace-nowrap rounded-full bg-lw-primary px-2 font-glacial text-[11px] font-normal leading-none text-white sm:min-w-[56px] sm:px-2.5 sm:text-[12px]">
+                            {slide.label}
+                          </span>
+                        ) : null}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Right Details Column */}
+              <div className="mt-8 lg:mt-0">
+                <h1 className="font-lora text-[34px] font-normal leading-tight text-[#3A2E2A] lg:text-[38px]">
+                  {model.name}
+                </h1>
+
+                <div className="mt-2 flex items-center gap-2.5">
+                  <span className="font-lora text-[20px] font-normal leading-none text-[#332B29]">
+                    4.7
+                  </span>
+                  <GoldStarsRow />
+                  <button
+                    type="button"
+                    onClick={() =>
+                      reviewsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" })
+                    }
+                    className="font-lora text-[18px] font-medium leading-none text-lw-primary underline underline-offset-2 transition-opacity hover:opacity-80"
+                  >
+                    {reviews.length} Avis
+                  </button>
+                </div>
+
+                <p className="mt-4 max-w-[490px] font-glacial text-[16px] font-normal leading-[24px] text-[#78716C]">
+                  {description}
+                </p>
+
+                {/* Configuration Selector Cards (Quantité · Format · Motif) */}
+                <div className="mt-7">
+                  <p className="font-glacial text-[16px] font-bold uppercase tracking-normal text-[#332B29]">
+                    CONFIGURER VOTRE IMPRESSION
+                  </p>
+
+                  <div className="mt-3 flex flex-col gap-[11px]">
+                    {configRows.map((row) => (
+                      <button
+                        key={row.key}
+                        type="button"
+                        onClick={() => setPopup(row.key)}
+                        className="group flex min-h-[76px] w-full items-center justify-between gap-4 rounded-[20px] border border-[#B5A8A0] bg-white/60 px-5 py-3.5 text-left transition-all duration-200 hover:border-lw-primary hover:bg-white hover:shadow-[0_4px_18px_rgba(62,53,49,0.08)]"
+                      >
+                        <span className="min-w-0">
+                          <span className="block font-glacial text-[11.5px] font-bold uppercase tracking-[0.06em] text-[#8A7E78]">
+                            {row.label}
+                          </span>
+                          <span className="mt-0.5 block truncate font-lora text-[17px] font-medium leading-tight text-[#3A2E2A]">
+                            {row.value}
+                          </span>
+                          <span className="mt-0.5 block font-glacial text-[13px] leading-[18px] text-[#766B65]">
+                            {row.sub}
+                          </span>
+                        </span>
+
+                        <span className="flex shrink-0 items-center gap-2">
+                          <span className="font-lora text-[16px] font-medium text-[#3A2E2A] group-hover:text-lw-primary">
+                            {row.rightLabel}
+                          </span>
+                          <FiChevronDown
+                            className="size-4 shrink-0 text-[#766B65] transition-colors group-hover:text-lw-primary"
+                            aria-hidden
+                          />
+                        </span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Primary Crimson Pill CTA (desktop) */}
+                <button
+                  type="button"
+                  disabled={!isFormValid}
+                  onClick={handlePersonalize}
+                  className="mt-7 hidden h-[48px] w-full items-center justify-center rounded-full bg-lw-primary px-6 font-glacial text-[16px] font-bold text-white shadow-none transition-[background-color,box-shadow] duration-200 hover:bg-lw-primaryHover hover:shadow-[0_8px_20px_rgba(168,125,115,0.28)] disabled:cursor-not-allowed disabled:opacity-50 lg:inline-flex"
+                >
+                  {`Personnaliser Ce Modèle - ${formatDt(total)}`}
+                </button>
+
+                {/* 3 Trust Highlights (white circle behind crimson icon, matching DigitalProductDetailPage) */}
+                <div className="mt-7 grid grid-cols-3 gap-3 pb-6 text-center">
+                  {TRUST_HIGHLIGHTS.map((item) => {
+                    const Icon = item.icon;
+                    return (
+                      <div key={item.title} className="flex flex-col items-center">
+                        <span className="flex size-[34px] items-center justify-center rounded-full bg-white text-lw-primary shadow-[0_2px_8px_rgba(62,53,49,0.06)]">
+                          <Icon size={17} strokeWidth={1.6} aria-hidden />
+                        </span>
+                        <p className="mt-2 font-glacial text-[13px] font-bold leading-tight text-[#3A2E2A]">
+                          {item.title}
+                        </p>
+                        <p className="mt-1 font-glacial text-[13px] leading-[17px] tracking-[0.02em] text-[#766B65]">
+                          {item.subLines[0]}
+                          <br />
+                          {item.subLines[1]}
+                        </p>
+                      </div>
+                    );
+                  })}
+                </div>
+
+                {/* Accordions (Lora 14px + crimson plus, matching DigitalProductDetailPage) */}
+                <div className="mt-2 border-t border-[#D8CEC4]">
+                  {accordions.map((item, i) => {
+                    const open = openAcc === i;
+                    return (
+                      <div key={item.title} className="border-b border-[#D8CEC4]">
+                        <button
+                          type="button"
+                          className="flex w-full items-center justify-between gap-4 py-3.5 text-left font-lora text-[14px] font-normal leading-5 text-[#3A2E2A] transition-colors hover:text-lw-primary"
+                          aria-expanded={open}
+                          onClick={() => setOpenAcc(open ? -1 : i)}
+                        >
+                          <span>{item.title}</span>
+                          <span
+                            className="flex size-5 shrink-0 items-center justify-center font-glacial text-[19px] font-normal leading-none text-lw-primary"
+                            aria-hidden
+                          >
+                            {open ? "−" : "+"}
+                          </span>
+                        </button>
+                        {open ? (
+                          <p className="pb-4 font-glacial text-[14px] leading-6 text-[#6E625C]">
+                            {item.body}
+                          </p>
+                        ) : null}
+                      </div>
+                    );
+                  })}
                 </div>
               </div>
             </div>
-          </section>
-        </div>
+          </div>
+        </section>
+
+        {/* Reviews Band — même design Témoignages / Lettres d'amour que la page d'accueil */}
+        <ReviewsSection
+          sectionRef={reviewsRef}
+          sectionId="avis"
+          customReviews={reviews}
+          ctaLabel="Écrire un avis"
+          onCtaClick={() => setReviewOpen(true)}
+        />
+
+        {/* Other Recommendations — 4-Column Grid matching DigitalProductDetailPage */}
+        <section className="bg-white px-4 pb-14 pt-12 md:px-6 lg:px-12 lg:pb-24 lg:pt-16 xl:px-[160px]">
+          <div className="mx-auto w-full max-w-[428px] md:max-w-3xl lg:max-w-none">
+            <h2 className="text-center font-lora text-[26px] font-medium leading-9 text-[#332B29] lg:text-[36px]">
+              Autres créations qui pourraient vous plaire
+            </h2>
+            <div className="mt-10 grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-3 md:gap-x-6 lg:mt-12 lg:grid-cols-4 lg:gap-x-[29px] lg:gap-y-12">
+              {recommendations.map((p) => (
+                <PhysicalCatalogCard
+                  key={p.id}
+                  product={p}
+                  liked={isFavorite(p.id)}
+                  onToggleFavorite={(item) =>
+                    toggleFavorite({
+                      id: item.id,
+                      title: item.name,
+                      to: `/invitation-model/${encodeURIComponent(item.name)}`,
+                      image: item.img,
+                      productType: "print",
+                    })
+                  }
+                  onOpen={openProduct}
+                />
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* Option Selector Modal */}
+        {popup ? (
+          <div
+            className="fixed inset-0 z-50 flex items-end justify-center bg-[#332B29]/45 backdrop-blur-[2px] sm:items-center sm:p-4"
+            role="presentation"
+            onClick={closePopup}
+          >
+            <div
+              ref={popupRef}
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="popup-title"
+              onClick={(e) => e.stopPropagation()}
+              className="max-h-[85vh] w-full max-w-[440px] overflow-hidden rounded-t-[24px] bg-white shadow-[0_16px_48px_rgba(51,43,41,0.22)] sm:rounded-[24px]"
+            >
+              <div className="flex items-center justify-between border-b border-[#EAE0D5] px-6 py-4">
+                <h2
+                  id="popup-title"
+                  className="font-lora text-[20px] font-medium leading-7 text-[#332B29]"
+                >
+                  {popup}
+                </h2>
+                <button
+                  type="button"
+                  onClick={closePopup}
+                  aria-label="Fermer"
+                  className="flex size-8 items-center justify-center rounded-full text-[#766B65] transition-colors hover:bg-[#F7F2EC] hover:text-[#332B29]"
+                >
+                  <FiX className="size-5" strokeWidth={1.6} />
+                </button>
+              </div>
+              <div className="max-h-[65vh] space-y-2 overflow-y-auto px-5 py-4">
+                {popup === "Quantité" &&
+                  QUANTITY_OPTIONS.map((option) => {
+                    const lineTotal = option * unitPrice;
+                    const active = qty === option;
+                    return (
+                      <button
+                        key={option}
+                        type="button"
+                        className={`flex w-full items-center justify-between gap-3 rounded-[14px] border px-4 py-3.5 text-left transition-all ${
+                          active
+                            ? "border-lw-primary bg-[#FCF6F7] text-[#332B29]"
+                            : "border-[#E8DDD3] bg-white text-[#332B29] hover:border-[#C4A69C] hover:bg-[#FAF7F4]"
+                        }`}
+                        onClick={() => {
+                          setQty(option);
+                          closePopup();
+                        }}
+                      >
+                        <span className="flex items-center gap-2.5">
+                          <span
+                            className={`flex size-5 items-center justify-center rounded-full border ${
+                              active
+                                ? "border-lw-primary bg-lw-primary text-white"
+                                : "border-[#C4B8B0] bg-white"
+                            }`}
+                          >
+                            {active ? <FiCheck className="size-3" strokeWidth={2.5} /> : null}
+                          </span>
+                          <span className="font-glacial text-[15px] font-medium">
+                            {option} invitations{" "}
+                            <span className="text-[13px] font-normal text-[#766B65]">
+                              ({String(unitPrice).replace(".", ",")} DT / u)
+                            </span>
+                          </span>
+                        </span>
+                        <span className="shrink-0 font-lora text-[16px] font-bold text-[#332B29]">
+                          {formatDt(lineTotal)}
+                        </span>
+                      </button>
+                    );
+                  })}
+
+                {popup === "Format" &&
+                  FORMAT_OPTIONS.map((option) => {
+                    const active = format === option;
+                    return (
+                      <button
+                        key={option}
+                        type="button"
+                        className={`flex w-full items-center justify-between gap-3 rounded-[14px] border px-4 py-3.5 text-left transition-all ${
+                          active
+                            ? "border-lw-primary bg-[#FCF6F7] text-[#332B29]"
+                            : "border-[#E8DDD3] bg-white text-[#332B29] hover:border-[#C4A69C] hover:bg-[#FAF7F4]"
+                        }`}
+                        onClick={() => {
+                          setFormat(option);
+                          closePopup();
+                        }}
+                      >
+                        <span className="font-glacial text-[15px] font-medium">{option}</span>
+                        {active ? (
+                          <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-lw-primary text-white">
+                            <FiCheck className="size-3" strokeWidth={2.5} />
+                          </span>
+                        ) : null}
+                      </button>
+                    );
+                  })}
+
+                {popup === "Motif" &&
+                  MOTIF_OPTIONS.map((option) => {
+                    const active = motif === option;
+                    return (
+                      <button
+                        key={option}
+                        type="button"
+                        className={`flex w-full items-center justify-between gap-3 rounded-[14px] border px-4 py-3.5 text-left transition-all ${
+                          active
+                            ? "border-lw-primary bg-[#FCF6F7] text-[#332B29]"
+                            : "border-[#E8DDD3] bg-white text-[#332B29] hover:border-[#C4A69C] hover:bg-[#FAF7F4]"
+                        }`}
+                        onClick={() => {
+                          setMotif(option);
+                          closePopup();
+                        }}
+                      >
+                        <span className="font-glacial text-[15px] font-medium">{option}</span>
+                        {active ? (
+                          <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-lw-primary text-white">
+                            <FiCheck className="size-3" strokeWidth={2.5} />
+                          </span>
+                        ) : null}
+                      </button>
+                    );
+                  })}
+              </div>
+            </div>
+          </div>
+        ) : null}
+
+        <DigitalHomeFooter />
       </div>
 
-      <section className="mt-[53px] bg-white px-4 pb-[max(100px,calc(80px+env(safe-area-inset-bottom,0px)))] pt-0 lg:px-8 lg:pb-[53px]">
-        <div className="mx-auto w-full max-w-[428px] lg:max-w-3xl">
-          <h2 className="text-center font-lora text-[26px] font-medium leading-9 tracking-[-0.26px] text-lw-text lg:text-[36px]">
-            Autres recommandations
-          </h2>
-          <div className="mt-[53px] grid grid-cols-2 gap-x-3 gap-y-10 sm:gap-x-5 lg:gap-x-10 lg:gap-y-12">
-            {recommendations.map((r) => (
-              <button
-                key={r.name}
-                type="button"
-                className="lw-product-card group w-full min-w-0 max-w-[189px] justify-self-center p-1 text-left"
-                onClick={() => openProduct(r)}
-              >
-                <div className="lw-product-card-media relative aspect-[189/224] w-full overflow-hidden rounded-[5px] bg-[#fffaed]">
-                  <img
-                    src={r.img}
-                    alt={r.name}
-                    width={189}
-                    height={224}
-                    className="h-full w-full object-cover"
-                  />
-                </div>
-                <h3 className="mt-3 font-lora text-[16px] font-normal leading-6 tracking-[-0.18px] text-lw-text sm:text-[18px] sm:leading-[34px]">
-                  {r.name}
-                </h3>
-                <p className="font-glacial text-[13px] leading-[18px] text-[#78716c] sm:text-[14px]">
-                  Includes music, animations
-                  <br />
-                  {"& guestbook"}
-                </p>
-                <p className="mt-2 font-glacial text-[14px] font-bold leading-6 text-lw-text">
-                  À partir de 1,5 DT
-                </p>
-              </button>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {popup ? (
-        <div
-          className="fixed inset-0 z-50 flex items-end justify-center bg-[#C4A69C]/50 sm:items-center"
-          role="presentation"
-          onClick={closePopup}
-        >
-          <div
-            ref={popupRef}
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="popup-title"
-            onClick={(e) => e.stopPropagation()}
-            className="max-h-[85vh] w-full max-w-[428px] overflow-hidden rounded-none bg-white shadow-[0_-8px_32px_rgba(75,66,66,0.18)]"
-          >
-            <div className="flex items-center justify-between px-5 pb-1 pt-5">
-              <h2
-                id="popup-title"
-                className="font-glacial text-[20px] font-semibold leading-7 text-lw-text"
-              >
-                {popup}
-              </h2>
-              <button
-                type="button"
-                onClick={closePopup}
-                aria-label="Fermer"
-                className="flex size-8 items-center justify-center text-lw-text"
-              >
-                <FiX className="size-5" strokeWidth={1.5} />
-              </button>
+      {/* Sticky mobile CTA bar — matching DigitalProductDetailPage */}
+      {!reviewOpen ? (
+        <div className="fixed inset-x-0 bottom-0 z-[60] border-t border-[#EAE0D5] bg-white px-4 pt-3 pb-[max(12px,env(safe-area-inset-bottom,0px))] shadow-[0_-4px_24px_rgba(75,66,66,0.12)] lg:hidden">
+          <div className="mx-auto flex w-full max-w-[428px] items-center justify-between gap-3">
+            <div className="min-w-0">
+              <p className="truncate font-lora text-[18px] font-medium leading-tight text-[#332B29]">
+                {model.name}
+              </p>
+              <p className="font-glacial text-[16px] font-bold leading-5 text-lw-primary">
+                {formatDt(total)}
+              </p>
             </div>
-            <div className="max-h-[70vh] overflow-y-auto px-5 pb-8">
-              {popup === "Quantité" &&
-                QUANTITY_OPTIONS.map((option) => {
-                  const lineTotal = option * unitPrice;
-                  const active = qty === option;
-                  const totalLabel =
-                    lineTotal % 1 === 0 ? `${lineTotal}DT` : `${lineTotal.toFixed(1)}DT`;
-                  return (
-                    <button
-                      key={option}
-                      type="button"
-                      className={`flex w-full items-center justify-between gap-3 px-4 py-4 text-left transition-colors ${
-                        active
-                          ? "border border-[#C4A69C] bg-white"
-                          : "border-b border-[#E8E0D8] border-x-0 border-t-0 hover:bg-[#F7F2EC]/40"
-                      }`}
-                      onClick={() => {
-                        setQty(option);
-                        closePopup();
-                      }}
-                    >
-                      <span className="font-glacial text-[14px] font-normal leading-5 text-[#7D6E66]">
-                        {option} (à {unitPrice}DT l&apos;unité)
-                      </span>
-                      <span className="shrink-0 font-glacial text-[14px] font-bold leading-5 text-lw-text">
-                        {totalLabel}
-                      </span>
-                    </button>
-                  );
-                })}
-              {popup === "Format" &&
-                FORMAT_OPTIONS.map((option) => {
-                  const active = format === option;
-                  return (
-                    <button
-                      key={option}
-                      type="button"
-                      className={`flex w-full px-4 py-4 text-left font-glacial text-[14px] text-lw-text transition-colors ${
-                        active
-                          ? "border border-[#C4A69C] bg-white font-medium"
-                          : "border-b border-[#E8E0D8] border-x-0 border-t-0 hover:bg-[#F7F2EC]/40"
-                      }`}
-                      onClick={() => {
-                        setFormat(option);
-                        closePopup();
-                      }}
-                    >
-                      {option}
-                    </button>
-                  );
-                })}
-              {popup === "Motif" &&
-                MOTIF_OPTIONS.map((option) => {
-                  const active = motif === option;
-                  return (
-                    <button
-                      key={option}
-                      type="button"
-                      className={`flex w-full px-4 py-4 text-left font-glacial text-[14px] text-lw-text transition-colors ${
-                        active
-                          ? "border border-[#C4A69C] bg-white font-medium"
-                          : "border-b border-[#E8E0D8] border-x-0 border-t-0 hover:bg-[#F7F2EC]/40"
-                      }`}
-                      onClick={() => {
-                        setMotif(option);
-                        closePopup();
-                      }}
-                    >
-                      {option}
-                    </button>
-                  );
-                })}
-            </div>
+            <button
+              type="button"
+              disabled={!isFormValid}
+              onClick={handlePersonalize}
+              className="inline-flex h-[48px] shrink-0 items-center justify-center gap-2 rounded-full bg-lw-primary px-5 font-glacial text-[14px] font-bold text-white shadow-none transition-[background-color,box-shadow] duration-200 hover:bg-lw-primaryHover hover:shadow-[0_8px_10px_#a87d7347] disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              Personnaliser
+              <span aria-hidden>→</span>
+            </button>
           </div>
         </div>
       ) : null}
 
-      <DigitalHomeFooter />
-    </div>
-
-    {/* Barre sticky mobile — masquée si modale avis ouverte */}
-    {!reviewOpen ? (
-      <div className="pointer-events-none fixed inset-x-0 bottom-0 z-[60] lg:hidden">
-        <div className="pointer-events-auto border-t border-[#C4BBB3] bg-white px-4 pt-3 pb-[max(12px,env(safe-area-inset-bottom,0px))] shadow-[0_-4px_24px_rgba(75,66,66,0.12)]">
-          <div className="mx-auto flex w-full max-w-[428px] items-center justify-between gap-3">
-            {orderSummary}
-          </div>
-        </div>
-      </div>
-    ) : null}
-
-    <WriteReviewModal
-      open={reviewOpen}
-      onClose={() => setReviewOpen(false)}
-      productName={model?.name || ""}
-      onSubmit={async (review) => {
-        const optimistic = { ...review, id: `local-${Date.now()}` };
-        setReviews((prev) => [optimistic, ...prev]);
-        if (!isFirebaseConfigured) return;
-        try {
-          const saved = await createProductReview({
-            ...review,
-            productSlug: catalogProductId || model?.name || "",
-            productType: "physical",
-          });
-          setReviews((prev) =>
-            prev.map((item) => (item.id === optimistic.id ? saved : item))
-          );
-        } catch {
-          /* garde l’avis local si Firestore échoue */
-        }
-      }}
-    />
+      <WriteReviewModal
+        open={reviewOpen}
+        onClose={() => setReviewOpen(false)}
+        productName={model?.name || ""}
+        onSubmit={async (review) => {
+          const optimistic = { ...review, id: `local-${Date.now()}` };
+          setReviews((prev) => [optimistic, ...prev]);
+          if (!isFirebaseConfigured) return;
+          try {
+            const saved = await createProductReview({
+              ...review,
+              productSlug: catalogProductId || model?.name || "",
+              productType: "physical",
+            });
+            setReviews((prev) =>
+              prev.map((item) => (item.id === optimistic.id ? saved : item))
+            );
+          } catch {
+            /* garde l’avis local si Firestore échoue */
+          }
+        }}
+      />
     </>
   );
 }
