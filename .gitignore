@@ -25,6 +25,8 @@ functions/node_modules/
 .env
 .env.*
 !.env.example
+# Build settings for the live site: no secrets in it
+!.env.production
 
 # personal reports & docs — do not push
 /docs/
