@@ -202,10 +202,8 @@ function PhysicalExperienceSection() {
               alt=""
               aria-hidden
               draggable={false}
-              className="pointer-events-none absolute z-0 w-[83.6%] max-w-none object-contain transition-transform duration-700 ease-out"
+              className="pointer-events-none absolute -bottom-[16%] -left-[54px] z-0 w-[calc(61%+54px)] max-w-none object-contain transition-transform duration-700 ease-out xl:-left-[166px] xl:w-[calc(61%+166px)]"
               style={{
-                left: "-22.8%",
-                bottom: "-16%",
                 transform: `translateY(${activeIdx * 3}px)`,
               }}
             />

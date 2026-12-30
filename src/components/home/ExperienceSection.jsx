@@ -197,16 +197,14 @@ function ExperienceSection() {
         <div className="grid grid-cols-[minmax(0,460px)_minmax(0,1fr)] items-start gap-12 min-[1440px]:grid-cols-[minmax(0,593px)_minmax(0,1fr)] min-[1440px]:gap-[67px] lg:sticky lg:top-24">
           {/* Left Visual Showcase Card (Figma 2146:1024 ruban derrière → 2108:770 écrin → 2146:1025 cœur) */}
           <div className="relative aspect-[593/559] w-full">
-            {/* Ruban satin bordeaux "lovely wedding LW" derrière l'écrin (Figma 2146:1024) */}
+            {/* Ruban satin bordeaux "lovely wedding LW" derrière l'écrin (Figma 2146:1024) — collé au bord gauche */}
             <img
               src={a.expRibbonBurgundy}
               alt=""
               aria-hidden
               draggable={false}
-              className="pointer-events-none absolute z-0 w-[83.6%] max-w-none object-contain transition-transform duration-700 ease-out"
+              className="pointer-events-none absolute -bottom-[16%] -left-[54px] z-0 w-[calc(61%+54px)] max-w-none object-contain transition-transform duration-700 ease-out xl:-left-[166px] xl:w-[calc(61%+166px)]"
               style={{
-                left: "-22.8%",
-                bottom: "-16%",
                 transform: `translateY(${activeIdx * 3}px)`,
               }}
             />
